@@ -159,7 +159,7 @@ broken.
 
 ### 3.2 The dataset
 
-Not vendored. Download the figshare package and unpack to `spinning_dataset/`:
+Committed in `spinning_dataset/` (the figshare package, unpacked):
 
 ```
 spinning_dataset/
@@ -168,8 +168,8 @@ spinning_dataset/
 └── 3rd_A22C/...
 ```
 
-Tests that need it skip cleanly when it is absent, so `pytest` still runs on a
-fresh clone.
+Tests that need it skip cleanly if it is absent, so `pytest` still runs in a
+checkout without it.
 
 ---
 

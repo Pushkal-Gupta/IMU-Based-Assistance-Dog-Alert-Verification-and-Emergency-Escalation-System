@@ -231,9 +231,8 @@ Only the ML layer needs third-party packages. `escalation/`, `gateway/` and
 `tools/` are standard-library only — deliberately, so the safety path carries no
 dependency and the relay can run on a handset with nothing installed.
 
-The dataset is not vendored. Download
-[figshare 30022441](https://doi.org/10.6084/m9.figshare.30022441) and unpack it
-to `spinning_dataset/`.
+The dataset ([figshare 30022441](https://doi.org/10.6084/m9.figshare.30022441))
+is committed in `spinning_dataset/`, so a fresh clone has it.
 
 ### Where to make a change
 
