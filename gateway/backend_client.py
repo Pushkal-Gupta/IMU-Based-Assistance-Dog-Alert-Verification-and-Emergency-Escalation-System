@@ -51,16 +51,27 @@ class BackendClient:
         """
         return self._post("/api/v1/alerts", alert_payload)
 
-    def report_heartbeat(self, dog_id: str, relay_id: str, open_alerts: int) -> bool:
-        """Tell the backend the relay is alive.
+    def report_heartbeat(
+        self, dog_id: str, relay_id: str, open_alerts: int, open_alert_ids: list[str] | None = None
+    ) -> bool:
+        """Tell the backend the relay is alive, and which alerts it still holds.
 
         This is what lets the backend escalate on the relay's behalf when the
         owner's phone dies mid-alert -- the failure mode a phone-only design
-        cannot cover.
+        cannot cover.  The ids matter as much as the liveness: the relay keeps
+        alerts in memory, so a phone that restarts mid-alert heartbeats again
+        but has forgotten the alert.  The backend recognises such an orphan only
+        by its id; a count cannot tell which alert was lost when another one is
+        open (formal/EscalationMulti.tla).
         """
         return self._post(
             "/api/v1/heartbeats",
-            {"dog_id": dog_id, "relay_id": relay_id, "open_alerts": open_alerts},
+            {
+                "dog_id": dog_id,
+                "relay_id": relay_id,
+                "open_alerts": open_alerts,
+                "open_alert_ids": list(open_alert_ids or []),
+            },
         )
 
     def report_suppressed(self, detection: dict[str, Any], reason: str) -> bool:
@@ -147,7 +158,9 @@ class NullBackendClient:
     def report_alert(self, alert_payload: dict[str, Any]) -> bool:  # noqa: ARG002
         return True
 
-    def report_heartbeat(self, dog_id: str, relay_id: str, open_alerts: int) -> bool:  # noqa: ARG002
+    def report_heartbeat(  # noqa: ARG002
+        self, dog_id: str, relay_id: str, open_alerts: int, open_alert_ids: list[str] | None = None
+    ) -> bool:
         return True
 
     def report_suppressed(self, detection: dict[str, Any], reason: str) -> bool:  # noqa: ARG002

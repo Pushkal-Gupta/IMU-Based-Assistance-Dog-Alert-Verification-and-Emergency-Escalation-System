@@ -6,6 +6,7 @@ import ie.dcu.canine.alert.domain.RelayHeartbeat;
 import jakarta.annotation.PostConstruct;
 import jakarta.enterprise.context.ApplicationScoped;
 
+import java.time.Clock;
 import java.time.Instant;
 import java.util.ArrayList;
 import java.util.Comparator;
@@ -38,6 +39,9 @@ public class AlertRepository {
     private final Map<String, AlertRecord> alerts = new ConcurrentHashMap<>();
     private final Map<String, RelayHeartbeat> heartbeats = new ConcurrentHashMap<>();
 
+    /** The backend's wall clock; replaced by a fixed clock in tests. */
+    Clock clock = Clock.systemUTC();
+
     @PostConstruct
     void warn() {
         LOG.warning("AlertRepository is in-memory; alert history will not survive a restart");
@@ -51,10 +55,49 @@ public class AlertRepository {
      * after an outage replays into the same row instead of creating a duplicate
      * that would page a caregiver twice.
      */
-    public AlertRecord upsert(AlertRecord record) {
-        record.setReceivedAt(Instant.now());
+    public synchronized AlertRecord upsert(AlertRecord record) {
+        Instant now = clock.instant();
+        AlertRecord existing = alerts.get(record.getAlertId());
+        if (existing == record) {
+            // The watchdog saving its own change: not a relay update.
+            return record;
+        }
+        if (existing == null) {
+            record.setFirstReceivedAt(now);
+        } else {
+            mergeBackendHistory(existing, record);
+        }
+        record.setReceivedAt(now);
         alerts.put(record.getAlertId(), record);
         return record;
+    }
+
+    /**
+     * Carry what the backend itself decided across a relay update.
+     *
+     * <p>A relay update replaces the record, but three things belong to the
+     * backend and must survive it: when the alert was first heard of, what the
+     * watchdog did, and a terminal state. The last is the model's
+     * BackendTerminalAbsorbing property: a relay that was partitioned while
+     * the watchdog closed the alert will, on reconnecting, flush a stale open
+     * state, and reopening the alert would let the watchdog page again.
+     * The relay's own transitions are still kept, so the log shows, say, that
+     * the owner did answer after the watchdog had escalated.
+     */
+    private static void mergeBackendHistory(AlertRecord existing, AlertRecord incoming) {
+        incoming.setFirstReceivedAt(existing.getFirstReceivedAt());
+        if (existing.isEscalatedByWatchdog()) {
+            incoming.setEscalatedByWatchdog(true);
+        }
+        existing.getTransitions().stream()
+                .filter(t -> t.isByBackend())
+                .forEach(incoming.getTransitions()::add);
+        existing.getNotifications().stream()
+                .filter(n -> n.isByBackend())
+                .forEach(incoming.getNotifications()::add);
+        if (existing.getState() != null && existing.getState().isTerminal()) {
+            incoming.setState(existing.getState());
+        }
     }
 
     public Optional<AlertRecord> find(String alertId) {
@@ -80,8 +123,18 @@ public class AlertRepository {
         return open;
     }
 
+    /** The most recent heartbeat from any relay serving this dog. */
+    public Optional<RelayHeartbeat> latestHeartbeatForDog(String dogId) {
+        if (dogId == null) {
+            return Optional.empty();
+        }
+        return heartbeats.values().stream()
+                .filter(h -> dogId.equals(h.getDogId()))
+                .max(Comparator.comparing(RelayHeartbeat::getReceivedAt));
+    }
+
     public RelayHeartbeat recordHeartbeat(RelayHeartbeat heartbeat) {
-        heartbeat.setReceivedAt(Instant.now());
+        heartbeat.setReceivedAt(clock.instant());
         heartbeats.put(heartbeat.getRelayId(), heartbeat);
         return heartbeat;
     }

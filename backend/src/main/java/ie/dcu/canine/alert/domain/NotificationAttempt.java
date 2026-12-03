@@ -25,6 +25,9 @@ public class NotificationAttempt {
 
     private String detail = "";
 
+    /** "backend" for a page the watchdog sent; absent for the relay's own. */
+    private String source;
+
     public NotificationAttempt() {
         // Required by JSON-B.
     }
@@ -75,6 +78,18 @@ public class NotificationAttempt {
 
     public void setDetail(String detail) {
         this.detail = detail == null ? "" : detail;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public boolean isByBackend() {
+        return "backend".equals(source);
     }
 
     public boolean isDelivered() {

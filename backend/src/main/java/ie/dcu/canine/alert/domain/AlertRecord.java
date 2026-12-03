@@ -48,9 +48,18 @@ public class AlertRecord {
 
     private List<NotificationAttempt> notifications = new ArrayList<>();
 
-    /** Backend wall-clock arrival time; not part of the relay's payload. */
+    /** Backend wall-clock time of the relay's latest update of this alert. */
     @JsonbProperty("received_at")
     private Instant receivedAt = Instant.now();
+
+    /**
+     * Backend wall-clock time the alert was first heard of. Kept across
+     * updates: the watchdog's ceiling and ladder deadlines run from here. It is
+     * never earlier than the moment the relay raised the alert, so deadlines
+     * measured from it can be late but never early.
+     */
+    @JsonbProperty("first_received_at")
+    private Instant firstReceivedAt;
 
     public AlertRecord() {
         // Required by JSON-B.
@@ -145,7 +154,20 @@ public class AlertRecord {
         this.receivedAt = receivedAt;
     }
 
+    public Instant getFirstReceivedAt() {
+        return firstReceivedAt != null ? firstReceivedAt : receivedAt;
+    }
+
+    public void setFirstReceivedAt(Instant firstReceivedAt) {
+        this.firstReceivedAt = firstReceivedAt;
+    }
+
     // -- behaviour --------------------------------------------------------- //
+
+    /** True when the watchdog has already paged this channel for this alert. */
+    public boolean backendPaged(Channel channel) {
+        return notifications.stream().anyMatch(n -> n.isByBackend() && channel == n.getChannel());
+    }
 
     /** True when a human beyond the owner has already been paged. */
     public boolean reachedBeyondOwner() {
@@ -159,7 +181,9 @@ public class AlertRecord {
      * Relay-driven changes arrive already carrying their transitions.
      */
     public void recordTransition(AlertState to, String reason, double atSeconds) {
-        transitions.add(new Transition(atSeconds, state, to, reason));
+        Transition transition = new Transition(atSeconds, state, to, reason);
+        transition.setSource("backend");
+        transitions.add(transition);
         state = to;
     }
 }

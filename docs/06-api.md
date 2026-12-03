@@ -99,11 +99,19 @@ The dashboard renders monotonic values as `t+NNN s`.
 ## 4. `POST /heartbeats`
 
 ```json
-{ "dog_id": "stuart", "relay_id": "relay-1", "open_alerts": 1 }
+{ "dog_id": "stuart", "relay_id": "relay-1", "open_alerts": 1,
+  "open_alert_ids": ["stuart-17"] }
 ```
 
 Every 15 s. Silence for longer than the watchdog tolerance (60 s) **while an
-alert is open** causes the backend to escalate on the relay's behalf. This is the
+alert is open** causes the backend to escalate on the relay's behalf. So does a
+live relay whose latest heartbeat no longer lists an alert the backend still
+holds open: the relay keeps alerts in memory, so a phone that restarts
+mid-alert has forgotten it (an *orphan*). `open_alert_ids` is optional; without
+it the backend falls back to `open_alerts == 0`, which cannot tell which alert
+was lost when another is open. The backend continues the ladder on the relay's
+behalf -- caregiver at T1, emergency contact at T1 + T2 -- rather than paging
+the emergency contact at once. This is the
 mechanism that covers a dead phone; see
 [04-escalation-protocol.md §5](04-escalation-protocol.md#5-the-watchdog-when-the-phone-itself-dies).
 

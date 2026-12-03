@@ -393,6 +393,7 @@ class Relay:
                 dog_id=self.dog_id,
                 relay_id=self.relay_id,
                 open_alerts=len(self.engine.open_alerts()),
+                open_alert_ids=[a.alert_id for a in self.engine.open_alerts()],
             )
         if self.backend.pending:
             self.backend.flush()

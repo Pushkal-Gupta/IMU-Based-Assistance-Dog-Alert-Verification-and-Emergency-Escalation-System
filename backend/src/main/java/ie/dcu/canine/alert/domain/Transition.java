@@ -22,6 +22,9 @@ public class Transition {
 
     private String reason;
 
+    /** "backend" for a change the watchdog made; absent for the relay's own. */
+    private String source;
+
     public Transition() {
         // Required by JSON-B.
     }
@@ -63,5 +66,17 @@ public class Transition {
 
     public void setReason(String reason) {
         this.reason = reason;
+    }
+
+    public String getSource() {
+        return source;
+    }
+
+    public void setSource(String source) {
+        this.source = source;
+    }
+
+    public boolean isByBackend() {
+        return "backend".equals(source);
     }
 }

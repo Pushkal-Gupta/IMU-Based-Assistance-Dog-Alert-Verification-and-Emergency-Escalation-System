@@ -16,7 +16,8 @@ import java.util.logging.Logger;
  * <p>Almost all paging is done by the relay, over SMS, without the backend
  * involved -- that is what keeps the safety path independent of the network.
  * This gateway exists for the one case the relay cannot cover: the watchdog
- * escalating because the relay itself has gone silent.
+ * continuing the ladder because the relay has gone silent or has forgotten
+ * the alert.
  *
  * <p>The default implementation logs. Wiring a real SMS provider means
  * replacing {@link #send} (or producing an alternative CDI bean); the escalation
@@ -32,8 +33,18 @@ public class NotificationGateway {
     String emergencyContactId;
 
     @Inject
+    @ConfigProperty(name = "escalation.caregiver.contact.id", defaultValue = "care-1")
+    String caregiverContactId;
+
+    @Inject
     @ConfigProperty(name = "escalation.owner.name", defaultValue = "the owner")
     String ownerName;
+
+    /** False when the policy has no caregiver tier ("none" or blank). */
+    public boolean caregiverConfigured() {
+        return caregiverContactId != null && !caregiverContactId.isBlank()
+                && !"none".equalsIgnoreCase(caregiverContactId.trim());
+    }
 
     /**
      * Page the emergency contact and record the attempt on the alert.
@@ -43,22 +54,36 @@ public class NotificationGateway {
      * if only successes are stored.
      */
     public void notifyEmergency(AlertRecord alert, String reason) {
-        String message = compose(alert, reason);
+        deliver(alert, Channel.EMERGENCY, emergencyContactId, compose(alert, reason));
+    }
+
+    /**
+     * Page the caregiver on the relay's behalf: the ladder's second tier,
+     * which the watchdog as first built skipped (formal/Escalation.tla).
+     */
+    public void notifyCaregiver(AlertRecord alert, String reason) {
+        String message = ownerName + "'s seizure-alert dog signalled an alert and the owner has not "
+                + "responded. Please check on them now. (Sent by the backend: " + reason + ".)";
+        deliver(alert, Channel.CAREGIVER, caregiverContactId, message);
+    }
+
+    private void deliver(AlertRecord alert, Channel channel, String contactId, String message) {
         boolean delivered;
         String detail = "";
         try {
-            delivered = send(emergencyContactId, message);
+            delivered = send(contactId, message);
         } catch (RuntimeException error) {
             // A broken transport must not abort an escalation sweep that may
             // still have other alerts to handle.
-            LOG.severe(() -> "emergency notification threw: " + error);
+            LOG.severe(() -> channel + " notification threw: " + error);
             delivered = false;
             detail = error.getClass().getSimpleName() + ": " + error.getMessage();
         }
 
         NotificationAttempt attempt = new NotificationAttempt();
-        attempt.setChannel(Channel.EMERGENCY);
-        attempt.setContactId(emergencyContactId);
+        attempt.setChannel(channel);
+        attempt.setContactId(contactId);
+        attempt.setSource("backend");
         attempt.setAttempt(1);
         attempt.setAtSeconds(alert.getRaisedAtSeconds());
         attempt.setStatus(delivered ? DeliveryStatus.DELIVERED : DeliveryStatus.FAILED);

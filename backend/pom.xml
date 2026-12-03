@@ -65,6 +65,12 @@
     <finalName>alert-backend</finalName>
     <plugins>
       <plugin>
+        <!-- Pinned: Maven's default compiler plugin ignores maven.compiler.release. -->
+        <groupId>org.apache.maven.plugins</groupId>
+        <artifactId>maven-compiler-plugin</artifactId>
+        <version>3.8.1</version>
+      </plugin>
+      <plugin>
         <groupId>org.apache.maven.plugins</groupId>
         <artifactId>maven-war-plugin</artifactId>
         <version>3.4.0</version>

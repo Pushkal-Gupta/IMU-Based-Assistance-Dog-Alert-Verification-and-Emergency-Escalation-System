@@ -1,0 +1,17 @@
+{
+  "tests": 26,
+  "failures": 0,
+  "errors": 0,
+  "skipped": 0,
+  "passed": 26,
+  "conformance_episodes": 12000,
+  "suites": [
+    "ie.dcu.canine.alert.service.EscalationWatchdogTest$Ceiling",
+    "ie.dcu.canine.alert.service.EscalationWatchdogTest$Merge",
+    "ie.dcu.canine.alert.service.EscalationWatchdogTest$Orphans",
+    "ie.dcu.canine.alert.service.EscalationWatchdogTest$SilentRelay",
+    "ie.dcu.canine.alert.service.EscalationWatchdogTest",
+    "ie.dcu.canine.alert.service.WatchdogConformanceTest"
+  ],
+  "maven_exit_code": 0
+}

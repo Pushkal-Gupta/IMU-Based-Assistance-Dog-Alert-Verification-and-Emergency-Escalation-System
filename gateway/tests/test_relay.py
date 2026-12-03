@@ -23,8 +23,9 @@ class SpyBackend:
         self.alerts.append(payload)
         return True
 
-    def report_heartbeat(self, dog_id, relay_id, open_alerts):
-        self.heartbeats.append({"dog_id": dog_id, "relay_id": relay_id, "open_alerts": open_alerts})
+    def report_heartbeat(self, dog_id, relay_id, open_alerts, open_alert_ids=None):
+        self.heartbeats.append({"dog_id": dog_id, "relay_id": relay_id, "open_alerts": open_alerts,
+                                "open_alert_ids": list(open_alert_ids or [])})
         return True
 
     def report_suppressed(self, detection, reason):
@@ -66,3 +67,6 @@ def test_heartbeat_carries_the_dog_id_the_watchdog_matches_alerts_on():
     assert backend.heartbeats[-1]["dog_id"] == alert.dog_id == "stuart"
     assert backend.heartbeats[-1]["relay_id"] == "relay-9"
     assert backend.alerts[-1]["dog_id"] == backend.heartbeats[-1]["dog_id"]
+    # The heartbeat names the alert it still holds, so the backend can tell a
+    # restarted relay that forgot it from one that is still escalating it.
+    assert backend.heartbeats[-1]["open_alert_ids"] == [alert.alert_id]
