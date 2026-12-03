@@ -1,0 +1,20 @@
+{
+  "fqbn": "esp32:esp32:esp32",
+  "board_platform": "esp32:esp32 3.3.7",
+  "image_flash_bytes": 1204706,
+  "image_flash_max_bytes": 1310720,
+  "image_static_ram_bytes": 60136,
+  "image_static_ram_max_bytes": 327680,
+  "core_code_bytes": 3035,
+  "core_rodata_bytes": 40584,
+  "core_static_ram_bytes": 1284,
+  "sketch_core_buffers_bytes": {
+    "g_features": 636,
+    "g_gate": 76,
+    "g_ring": 4804,
+    "g_window": 3192,
+    "g_scratch": 6724
+  },
+  "sketch_core_buffers_total_bytes": 15432,
+  "note": "Compiled, not executed: sizes are from the linker and the compiled objects."
+}

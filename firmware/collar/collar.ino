@@ -153,6 +153,28 @@ static const uint32_t TEST_COOLDOWN_MS = 6000u;
 
 static bool g_sd_available = false;
 
+/* On-device performance counters, printed by the PERF serial command.  They
+ * are what the paper reports as on-device cost, so they time exactly the work
+ * done per stride: feature extraction, scaling/selection and the forest walk
+ * (ring copy and gate excluded), plus the sampler's achieved rate and jitter
+ * and the BLE alert -> relay ACK round trip. */
+static uint32_t g_perf_windows = 0u;
+static uint64_t g_perf_us_sum = 0u;
+static uint64_t g_perf_us_sq_sum = 0u;
+static uint32_t g_perf_us_max = 0u;
+static uint32_t g_perf_us_min = UINT32_MAX;
+static volatile uint32_t g_perf_samples = 0u;
+static volatile uint32_t g_perf_missed = 0u;
+static volatile uint32_t g_perf_first_sample_us = 0u;
+static volatile uint32_t g_perf_last_sample_us = 0u;
+static volatile uint32_t g_perf_interval_max_us = 0u;
+static volatile uint32_t g_perf_late_intervals = 0u; /* > 1.5 x nominal period */
+static uint32_t g_ack_pending_since_us = 0u;
+static uint32_t g_ack_n = 0u;
+static uint32_t g_ack_ms_sum = 0u;
+static uint32_t g_ack_ms_max = 0u;
+static uint32_t g_ack_ms_min = UINT32_MAX;
+
 /* ------------------------------------------------------------------------ */
 /* MPU6050                                                                  */
 /* ------------------------------------------------------------------------ */
@@ -258,6 +280,15 @@ class AlertAckCallbacks : public BLECharacteristicCallbacks {
         String value = characteristic->getValue();
         if (value.startsWith("ACK:")) {
             Serial.printf("relay acknowledged: %s\n", value.c_str());
+            if (g_ack_pending_since_us != 0u) {
+                const uint32_t rtt_ms = (micros() - g_ack_pending_since_us) / 1000u;
+                g_ack_pending_since_us = 0u;
+                ++g_ack_n;
+                g_ack_ms_sum += rtt_ms;
+                if (rtt_ms > g_ack_ms_max) g_ack_ms_max = rtt_ms;
+                if (rtt_ms < g_ack_ms_min) g_ack_ms_min = rtt_ms;
+                Serial.printf("PERF ack_rtt_ms=%lu\n", (unsigned long)rtt_ms);
+            }
             g_alert_outstanding = false;
             digitalWrite(PIN_LED_ALERT, LOW);
         }
@@ -350,6 +381,7 @@ static void raise_alert(const ca_alert &alert)
 
     g_alert_outstanding = true;
     g_alert_send_count = 0u;
+    g_ack_pending_since_us = 0u;
     g_alert_last_sent_ms = 0u; /* forces an immediate first transmission */
 
     digitalWrite(PIN_LED_ALERT, HIGH);
@@ -362,6 +394,52 @@ static void raise_alert(const ca_alert &alert)
     digitalWrite(PIN_LED_STATUS,HIGH);
     Serial.printf("ALERT %s\n", g_alert_payload);
     log_line(g_alert_payload);
+}
+
+static void reset_perf()
+{
+    g_perf_windows = 0u;
+    g_perf_us_sum = 0u;
+    g_perf_us_sq_sum = 0u;
+    g_perf_us_max = 0u;
+    g_perf_us_min = UINT32_MAX;
+    g_perf_samples = 0u;
+    g_perf_missed = 0u;
+    g_perf_interval_max_us = 0u;
+    g_perf_late_intervals = 0u;
+    g_ack_n = 0u;
+    g_ack_ms_sum = 0u;
+    g_ack_ms_max = 0u;
+    g_ack_ms_min = UINT32_MAX;
+}
+
+/* One machine-readable line; paste it into firmware/test/esp32_perf.txt. */
+static void print_perf()
+{
+    const double n = (double)g_perf_windows;
+    const double mean = n > 0 ? (double)g_perf_us_sum / n : 0.0;
+    const double var = n > 1 ? ((double)g_perf_us_sq_sum - n * mean * mean) / (n - 1.0) : 0.0;
+    const uint32_t samples = g_perf_samples;
+    const double span_s = samples > 1u
+        ? (double)(g_perf_last_sample_us - g_perf_first_sample_us) / 1e6 : 0.0;
+    const double rate_hz = span_s > 0.0 ? (double)(samples - 1u) / span_s : 0.0;
+    Serial.printf("PERF {\"cpu_mhz\":%lu,\"sketch_bytes\":%lu,\"free_sketch_bytes\":%lu,"
+                  "\"heap_free\":%lu,\"heap_min_free\":%lu,"
+                  "\"windows\":%lu,\"window_us_mean\":%.1f,\"window_us_sd\":%.1f,"
+                  "\"window_us_min\":%lu,\"window_us_max\":%lu,"
+                  "\"samples\":%lu,\"missed_reads\":%lu,\"rate_hz\":%.3f,"
+                  "\"nominal_hz\":%.3f,\"interval_max_us\":%lu,\"late_intervals\":%lu,"
+                  "\"acks\":%lu,\"ack_ms_mean\":%.1f,\"ack_ms_min\":%lu,\"ack_ms_max\":%lu}\n",
+                  (unsigned long)getCpuFrequencyMhz(), (unsigned long)ESP.getSketchSize(),
+                  (unsigned long)ESP.getFreeSketchSpace(), (unsigned long)ESP.getFreeHeap(),
+                  (unsigned long)ESP.getMinFreeHeap(), (unsigned long)g_perf_windows, mean,
+                  var > 0.0 ? sqrt(var) : 0.0,
+                  (unsigned long)(g_perf_windows ? g_perf_us_min : 0u),
+                  (unsigned long)g_perf_us_max, (unsigned long)samples,
+                  (unsigned long)g_perf_missed, rate_hz, (double)CA_SAMPLE_RATE_HZ,
+                  (unsigned long)g_perf_interval_max_us, (unsigned long)g_perf_late_intervals,
+                  (unsigned long)g_ack_n, g_ack_n ? (double)g_ack_ms_sum / g_ack_n : 0.0,
+                  (unsigned long)(g_ack_n ? g_ack_ms_min : 0u), (unsigned long)g_ack_ms_max);
 }
 
 #if ENABLE_SERIAL_TEST_ALERTS
@@ -407,6 +485,11 @@ static void service_serial_test_command()
                 Serial.printf("test_mode=%s threshold=%.1f deg/s latest_gyro_magnitude=%.1f deg/s\n",
                               g_threshold_test_mode ? "ON" : "OFF", g_test_gyro_threshold_dps,
                               (double)g_latest_gyro_mag_dps);
+            } else if (strcmp(g_serial_command, "PERF") == 0) {
+                print_perf();
+            } else if (strcmp(g_serial_command, "PERF_RESET") == 0) {
+                reset_perf();
+                Serial.println("PERF counters reset");
             } else if (strcmp(g_serial_command, "TEST_ALERT") == 0) {
                 if (!g_alert_outstanding) {
                     ca_alert test = {};
@@ -422,7 +505,7 @@ static void service_serial_test_command()
                 }
             } else if (g_serial_command_len > 0) {
                 Serial.printf("Unknown serial command: %s\n", g_serial_command);
-                Serial.println("Commands: TEST_ALERT | TEST_MODE ON | TEST_MODE OFF | THRESHOLD <deg/s> | TEST_STATUS");
+                Serial.println("Commands: PERF | PERF_RESET | TEST_ALERT | TEST_MODE ON | TEST_MODE OFF | THRESHOLD <deg/s> | TEST_STATUS");
             }
             g_serial_command_len = 0;
         } else if (g_serial_command_len < sizeof(g_serial_command) - 1) {
@@ -455,6 +538,10 @@ static void service_outstanding_alert()
         g_alert_characteristic->setValue((uint8_t *)g_alert_payload,
                                          strlen(g_alert_payload));
         g_alert_characteristic->notify();
+        if (g_ack_pending_since_us == 0u) {
+            /* Round trip is timed from the first notification actually sent. */
+            g_ack_pending_since_us = micros();
+        }
     }
     g_alert_last_sent_ms = now;
     ++g_alert_send_count;
@@ -493,12 +580,22 @@ static void sampling_task(void *parameter)
 
         if (mpu_read_sample(sample)) {
             ca_ring_push(&g_ring, sample);
+            const uint32_t t_us = micros();
+            if (g_perf_samples == 0u) {
+                g_perf_first_sample_us = t_us;
+            } else {
+                const uint32_t dt = t_us - g_perf_last_sample_us;
+                if (dt > g_perf_interval_max_us) g_perf_interval_max_us = dt;
+                if (dt * 2u > SAMPLE_PERIOD_US * 3u) ++g_perf_late_intervals;
+            }
+            g_perf_last_sample_us = t_us;
+            ++g_perf_samples;
             const float gx = (float)sample[3];
             const float gy = (float)sample[4];
             const float gz = (float)sample[5];
             g_latest_gyro_mag_dps = sqrtf(gx * gx + gy * gy + gz * gz);
             ++g_sample_counter;
-        } else if (++missed % 50u == 1u) {
+        } else if ((++g_perf_missed, ++missed) % 50u == 1u) {
             /* An I2C read can fail transiently; a *sustained* failure means the
              * sensor has come loose, which is worth saying out loud rather than
              * silently classifying stale data. */
@@ -587,10 +684,17 @@ void loop()
 
         if (ca_ring_copy_window(&g_ring, g_window)) {
             ca_real selected[CA_N_FEATURES];
+            const uint32_t t0_us = micros();
             if (ca_extract(g_window, CA_WINDOW_SAMPLES, CA_SAMPLE_RATE_HZ, &g_scratch,
                            g_features) == 0) {
                 ca_prepare_features(g_features, selected);
                 ca_real probability = ca_forest_predict(selected);
+                const uint32_t dt_us = micros() - t0_us;
+                ++g_perf_windows;
+                g_perf_us_sum += dt_us;
+                g_perf_us_sq_sum += (uint64_t)dt_us * dt_us;
+                if (dt_us > g_perf_us_max) g_perf_us_max = dt_us;
+                if (dt_us < g_perf_us_min) g_perf_us_min = dt_us;
 
                 ca_alert alert;
                 if (ca_verify_push(&g_gate, probability, now, &alert)) {

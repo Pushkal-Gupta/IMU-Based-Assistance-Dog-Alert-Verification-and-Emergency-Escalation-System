@@ -19,7 +19,7 @@ The dashboard is an alert-history/audit dashboard, not a live XYZ plot. The proj
 
 1. Extract this ZIP to a simple folder, for example `C:\Projects\dog-alert`.
 2. Install Python 3.11 (64-bit) and ensure `py -3.11 --version` works.
-3. In Arduino IDE 2.3.x, use **ESP32 by Espressif Systems 2.0.x** (the source uses the legacy ESP32 timer API; 2.0.17 is a suitable version). Select **ESP32 Dev Module**.
+3. In Arduino IDE 2.3.x, use **ESP32 by Espressif Systems 3.x** (the source uses the 3.x timer API; it is built and size-checked with 3.3.7). Select **ESP32 Dev Module**.
 4. Bluetooth must be enabled on Windows. Keep the ESP32 within BLE range of this PC.
 
 The backend and dashboard use only Python's standard library. BLE mode additionally needs `bleak`; full ML/data-analysis dependencies are only needed if retraining or running dataset replay scripts.
@@ -113,7 +113,22 @@ ALERT {"dog_id":"stuart", ...}
 
 No alert from casual hand movement can be normal. If real detector performance needs evaluation, record representative movements and compare them with the training sensor/data. The model was trained from Shimmer3 recordings, not calibrated on your specific IMU module; the project README documents this as an unverified hardware risk.
 
-## 8. Test the escalation ladder (optional)
+## 8. Measure on-device performance (for the paper)
+
+The firmware keeps counters for the work done per stride (feature extraction,
+scaling and the forest walk), the IMU sampler's achieved rate and jitter, memory,
+and the BLE alert -> relay ACK round trip. With the relay connected:
+
+1. Let the collar run, armed, for at least 10 minutes (move it around for part of it).
+2. Send `TEST_ALERT` 20 times, a few seconds apart, waiting for `relay acknowledged`
+   each time (each prints `PERF ack_rtt_ms=...`).
+3. Send `PERF`. Copy the single `PERF {...}` line into `firmware/test/esp32_perf.json`
+   (just the JSON object). `PERF_RESET` zeroes the counters.
+
+Note the module's WHO_AM_I in the boot log, and, if you have a USB power meter,
+the current while armed and idle.
+
+## 9. Test the escalation ladder (optional)
 
 The relay terminal prints each local notification attempt and the dashboard tracks transitions. This prototype does **not** include the phone UI needed for a real owner acknowledgement, real GPS acquisition, or a real SMS/push provider. For a controlled ladder demo only, use fake contact information and temporarily set short timers, e.g. owner 10 seconds and caregiver 15 seconds. After the demo, restore safe/long bench values.
 
@@ -123,7 +138,7 @@ The relay terminal prints each local notification attempt and the dashboard trac
 - **No `armed` in Serial Monitor / red LED keeps blinking:** check I²C wiring and that the sensor still responds at `0x68` with identity `0x70`.
 - **`TEST_ALERT` prints but nothing reaches dashboard:** verify Terminal 1 is running at port 8080, Terminal 2 includes `--backend http://127.0.0.1:8080`, and the relay printed `subscribed`.
 - **Dashboard looks empty:** the dashboard shows alerts, not continuous IMU readings. Use `TEST_ALERT` while BLE is connected, then wait up to 15 seconds or refresh.
-- **Compile errors for `timerBegin`, `timerAlarmWrite`, or `timerAlarmEnable`:** select an ESP32 board package from the 2.0.x line as specified above; package 3.x changed these timer APIs.
+- **Compile errors for `timerBegin` or `timerAlarm`:** select an ESP32 board package from the 3.x line as specified above; the 2.0.x line used a different timer API.
 - **Board won't upload:** close Serial Monitor while uploading, reselect the correct COM port, and retry.
 
 ## Safety and deployment limitations
