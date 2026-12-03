@@ -14,6 +14,12 @@
 (* sweep is pending, which models drivers that run at least once per tick. *)
 (* Everything else -- the owner, the caregiver, the network, the phone     *)
 (* battery -- is free to act, or not, at any moment.                       *)
+(*                                                                         *)
+(* With Restarts, a dead phone may come back.  The relay keeps alerts in   *)
+(* memory only (gateway/relay.py), so a restarted relay has forgotten the  *)
+(* alert: it heartbeats again, but reports no open alert.  With           *)
+(* OrphanCheck, the watchdog treats an open alert that a live relay no     *)
+(* longer reports as abandoned, exactly as it treats a silent relay.       *)
 (***************************************************************************)
 EXTENDS Naturals
 
@@ -23,16 +29,20 @@ CONSTANTS
     W,                    \* watchdog silence tolerance, ticks
     MaxTime,              \* horizon of the bounded check
     CaregiverConfigured,  \* is a caregiver in the policy at all?
-    WatchdogMode          \* "Direct": page emergency on silence (as built)
+    WatchdogMode,         \* "Direct": page emergency on silence (as built)
                           \* "Ladder": continue the ladder on the relay's behalf
+    Restarts,             \* may a dead relay restart (with its memory lost)?
+    OrphanCheck           \* does the watchdog act on alerts a live relay disowns?
 
 ASSUME T1 > 0 /\ T2 > 0 /\ W > 0 /\ MaxTime > T1 + T2 + W
 ASSUME WatchdogMode \in {"Direct", "Ladder"}
+ASSUME Restarts \in BOOLEAN /\ OrphanCheck \in BOOLEAN
 
 None     == "None"
 Pending  == {"PendingOwner", "PendingCaregiver"}
 Terminal == {"AckOwner", "AckCaregiver", "Emergency", "Dismissed"}
 States   == Pending \cup Terminal
+Forgotten == "Forgotten"         \* relay state after a restart: alert unknown
 Channels == {"Owner", "Caregiver", "Emergency"}
 Never    == MaxTime + 1          \* "this has not happened"
 
@@ -51,14 +61,17 @@ VARIABLES
     lastHB,        \* time of the last heartbeat the backend received
     bpages,        \* emergency pages sent by the watchdog
     bcare,         \* caregiver pages sent by the watchdog (Ladder mode)
-    backendEmergAt \* when the watchdog paged, or Never
+    backendEmergAt,\* when the watchdog paged, or Never
+    hbOwns         \* did the last heartbeat list this alert as open?
 
 vars == << now, st, deadline, pages, careReachable, ownerAckAt, relayEmergAt,
-           relayUp, netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt >>
+           relayUp, netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt,
+           hbOwns >>
 
 TypeOK ==
     /\ now \in 0..MaxTime
-    /\ st \in States
+    /\ st \in States \cup {Forgotten}
+    /\ hbOwns \in BOOLEAN
     /\ pages \in [Channels -> 0..3]
     /\ careReachable \in BOOLEAN
     /\ relayUp \in BOOLEAN /\ netUp \in BOOLEAN /\ synced \in BOOLEAN
@@ -84,12 +97,18 @@ Init ==
     /\ bpages = 0
     /\ bcare = 0
     /\ backendEmergAt = Never
+    /\ hbOwns = TRUE
 
 -----------------------------------------------------------------------------
 (* Obligations that must be discharged before time may pass. *)
 RelayTimerDue  == relayUp /\ st \in Pending /\ now >= deadline
-SyncDue        == relayUp /\ netUp /\ (~synced \/ bst # st \/ now > lastHB)
-Silent         == synced /\ bst \in Pending /\ now - lastHB > W
+SyncDue        == relayUp /\ netUp /\
+                    IF st = Forgotten THEN now > lastHB
+                                      ELSE (~synced \/ bst # st \/ now > lastHB)
+\* Abandoned: the relay is silent, or (OrphanCheck) it is alive but its last
+\* heartbeat no longer lists the alert as open.
+Silent         == synced /\ bst \in Pending /\
+                    (now - lastHB > W \/ (OrphanCheck /\ ~hbOwns))
 \* Ladder mode only acts when the ladder itself would have: the caregiver at
 \* T1, the emergency contact at T1 + T2 (measured from the alert).
 LadderStepDue  ==
@@ -102,7 +121,7 @@ Tick ==
     /\ ~RelayTimerDue /\ ~SyncDue /\ ~WatchdogDue
     /\ now' = now + 1
     /\ UNCHANGED << st, deadline, pages, careReachable, ownerAckAt, relayEmergAt,
-                    relayUp, netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt >>
+                    relayUp, netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt, hbOwns >>
 
 (* engine.tick(): PENDING_OWNER -> PENDING_CAREGIVER -> ESCALATED_EMERGENCY *)
 RelayTimer ==
@@ -117,7 +136,7 @@ RelayTimer ==
               /\ pages' = [pages EXCEPT !["Emergency"] = @ + 1]
               /\ relayEmergAt' = now
     /\ UNCHANGED << now, careReachable, ownerAckAt, relayUp, netUp, synced, bst,
-                    lastHB, bpages, bcare, backendEmergAt >>
+                    lastHB, bpages, bcare, backendEmergAt, hbOwns >>
 
 (* engine.acknowledge(OWNER) / engine.dismiss(): the owner taps the phone. *)
 OwnerResponds ==
@@ -126,7 +145,7 @@ OwnerResponds ==
     /\ \E outcome \in {"AckOwner", "Dismissed"} : st' = outcome
     /\ ownerAckAt' = now
     /\ UNCHANGED << now, deadline, pages, careReachable, relayEmergAt, relayUp,
-                    netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt >>
+                    netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt, hbOwns >>
 
 (* engine.acknowledge(CAREGIVER): only a caregiver whose page arrived can. *)
 CaregiverResponds ==
@@ -135,15 +154,22 @@ CaregiverResponds ==
     /\ careReachable
     /\ st' = "AckCaregiver"
     /\ UNCHANGED << now, deadline, pages, careReachable, ownerAckAt, relayEmergAt,
-                    relayUp, netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt >>
+                    relayUp, netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt, hbOwns >>
 
-(* The relay mirrors every transition and heartbeats every tick. *)
+(* The relay mirrors every transition and heartbeats every tick.  Mirror  *)
+(* and heartbeat are one step because the relay sends them through one    *)
+(* in-order queue (gateway/backend_client.py): a heartbeat never overtakes *)
+(* the transition before it.  A restarted relay only heartbeats.           *)
 Sync ==
     /\ SyncDue
-    /\ synced' = TRUE
     /\ lastHB' = now
-    \* The backend never moves an alert it has already closed back to open.
-    /\ bst' = IF bst \in Terminal THEN bst ELSE st
+    /\ IF st = Forgotten
+         THEN /\ hbOwns' = FALSE
+              /\ UNCHANGED << synced, bst >>
+         ELSE /\ synced' = TRUE
+              \* The backend never moves an alert it has already closed back to open.
+              /\ bst' = IF bst \in Terminal THEN bst ELSE st
+              /\ hbOwns' = (st \in Pending)
     /\ UNCHANGED << now, st, deadline, pages, careReachable, ownerAckAt,
                     relayEmergAt, relayUp, netUp, bpages, bcare, backendEmergAt >>
 
@@ -159,22 +185,32 @@ Watchdog ==
               /\ backendEmergAt' = now
               /\ UNCHANGED bcare
     /\ UNCHANGED << now, st, deadline, pages, careReachable, ownerAckAt,
-                    relayEmergAt, relayUp, netUp, synced, lastHB >>
+                    relayEmergAt, relayUp, netUp, synced, lastHB, hbOwns >>
 
 RelayDies ==
     /\ relayUp
     /\ relayUp' = FALSE
     /\ UNCHANGED << now, st, deadline, pages, careReachable, ownerAckAt,
-                    relayEmergAt, netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt >>
+                    relayEmergAt, netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt, hbOwns >>
+
+(* The phone comes back, without the alert: gateway/relay.py keeps alerts  *)
+(* in memory only.  The owner can no longer answer it on the phone.        *)
+RelayRestarts ==
+    /\ Restarts
+    /\ ~relayUp
+    /\ relayUp' = TRUE
+    /\ st' = Forgotten
+    /\ UNCHANGED << now, deadline, pages, careReachable, ownerAckAt, relayEmergAt,
+                    netUp, synced, bst, lastHB, bpages, bcare, backendEmergAt, hbOwns >>
 
 NetworkFlaps ==
     /\ netUp' = ~netUp
     /\ UNCHANGED << now, st, deadline, pages, careReachable, ownerAckAt,
-                    relayEmergAt, relayUp, synced, bst, lastHB, bpages, bcare, backendEmergAt >>
+                    relayEmergAt, relayUp, synced, bst, lastHB, bpages, bcare, backendEmergAt, hbOwns >>
 
 Next ==
     \/ Tick \/ RelayTimer \/ OwnerResponds \/ CaregiverResponds
-    \/ Sync \/ Watchdog \/ RelayDies \/ NetworkFlaps
+    \/ Sync \/ Watchdog \/ RelayDies \/ RelayRestarts \/ NetworkFlaps
 
 Spec == Init /\ [][Next]_vars
 
@@ -254,6 +290,7 @@ NeverEmergency      == st # "Emergency"
 NeverAckCaregiver   == st # "AckCaregiver"
 NeverWatchdogPage   == bpages = 0
 NeverDismissed      == st # "Dismissed"
+NeverForgotten      == st # Forgotten
 
 \* Action property: terminal states absorb (a late tap does not unring the bell).
 TerminalAbsorbing == [][(st \in Terminal) => (st' = st)]_vars

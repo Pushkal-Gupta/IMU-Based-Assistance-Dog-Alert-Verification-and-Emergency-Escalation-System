@@ -28,8 +28,11 @@ LOGS = HERE / "logs"
 TICK_SECONDS = 15
 CONSTANTS = {"T1": 4, "T2": 8, "W": 4, "MaxTime": 20}
 
-#: (property, kind, spec, caregiver configured, watchdog mode, expected to hold, meaning)
+#: (property, kind, spec, caregiver configured, watchdog mode, expected to hold, meaning
+#:  [, options]).  Options switch on relay restarts ("restarts") and the
+#:  watchdog's orphan check ("orphan"); both are off unless listed.
 D, L = "Direct", "Ladder"
+R, RO = ("restarts",), ("restarts", "orphan")
 CHECKS = [
     # -- safety of the ladder itself --------------------------------------
     ("AtMostOncePerChannel", "INVARIANT", "Spec", True, D, True,
@@ -88,14 +91,76 @@ CHECKS = [
      "Ladder watchdog: duplicate emergency pages remain possible (needs idempotent paging)"),
     ("NoEmergencyAfterOwnerResponse", "INVARIANT", "Spec", True, L, False,
      "Ladder watchdog: a lost acknowledgement can still cause an emergency page"),
+    # -- relay restarts: the phone comes back without the alert -----------
+    ("NeverForgotten", "INVARIANT", "Spec", True, L, False,
+     "Witness: a relay can restart and forget an open alert", R),
+    ("BoundedResponseWithWatchdog", "INVARIANT", "Spec", True, D, False,
+     "Restarts, as built: a restarted relay heartbeats normally, so the watchdog never acts", R),
+    ("BoundedResponseWithWatchdog", "INVARIANT", "Spec", True, L, False,
+     "Restarts, Ladder watchdog without orphan check: the alert is stranded", R),
+    ("BoundedResponseWithWatchdog", "INVARIANT", "Spec", True, L, True,
+     "Restarts, Ladder watchdog with orphan check: bounded response is restored", RO),
+    ("NoPrematureEmergency", "INVARIANT", "Spec", True, L, True,
+     "Restarts, Ladder watchdog with orphan check: the caregiver tier is never skipped", RO),
+    ("AtMostOncePerChannel", "INVARIANT", "Spec", True, L, True,
+     "Restarts, Ladder watchdog with orphan check: no channel paged twice by either party", RO),
+    ("BackendTerminalAbsorbing", "PROPERTY", "Spec", True, L, True,
+     "Restarts, Ladder watchdog with orphan check: backend terminal states are absorbing", RO),
 ]
 
 
-def config_text(kind: str, prop: str, spec: str, caregiver: bool, mode: str) -> str:
+#: Two overlapping alerts (EscalationMulti.tla), Ladder watchdog, relay
+#: restarts.  Constants are scaled down (one tick = 30 s) to keep the state
+#: space tractable, preserving the shipped ratio T1 : T2 : W = 1 : 2 : 1; the
+#: second alert may be raised up to RaiseBy ticks after the first.
+MULTI_CONSTANTS = {"T1": 2, "T2": 4, "W": 2, "MaxTime": 14, "RaiseBy": 4}
+MULTI_TICK_SECONDS = 30
+#: (property, orphan mode, expected to hold, meaning)
+MULTI_CHECKS = [
+    ("NeverTwoOpen", "Ids", False, "Witness: two alerts can be open at once"),
+    ("NeverForgottenThenRaised", "Ids", False,
+     "Witness: a restart can strand one alert while a second is raised"),
+    ("BoundedResponseEach", "None", False,
+     "No orphan check: a forgotten alert is stranded"),
+    ("BoundedResponseEach", "Count", False,
+     "Orphan check by open-alert count: a newer open alert hides the forgotten one"),
+    ("BoundedResponseEach", "Ids", True,
+     "Orphan check by alert id: every alert is closed in time"),
+    ("NoPrematureEmergencyEach", "Ids", True,
+     "Orphan check by alert id: no alert's caregiver tier is skipped"),
+    ("AtMostOncePerChannelEach", "Ids", True,
+     "Orphan check by alert id: per alert, no party pages a channel twice"),
+]
+
+
+def multi_config_text(prop: str, orphan: str) -> str:
+    lines = ["SPECIFICATION Spec", "CONSTANTS"]
+    lines += [f"    {k} = {v}" for k, v in MULTI_CONSTANTS.items()]
+    lines.append(f'    OrphanMode = "{orphan}"')
+    lines.append(f"INVARIANT {prop}")
+    lines.append("CHECK_DEADLOCK FALSE")
+    return "\n".join(lines) + "\n"
+
+
+def run_tlc(module: str, cfg: Path, tag: str) -> str:
+    proc = subprocess.run(
+        ["java", "-XX:+UseParallelGC", "-cp", str(JAR), "tlc2.TLC",
+         "-workers", "auto", "-nowarning", "-noGenerateSpecTE", "-config", str(cfg),
+         "-metadir", str(LOGS / f"states_{tag}"), str(HERE / module)],
+        capture_output=True, text=True, cwd=HERE,
+    )
+    return proc.stdout + proc.stderr
+
+
+def config_text(kind: str, prop: str, spec: str, caregiver: bool, mode: str,
+                options: tuple = ()) -> str:
+    tla = lambda b: "TRUE" if b else "FALSE"
     lines = [f"SPECIFICATION {spec}", "CONSTANTS"]
     lines += [f"    {k} = {v}" for k, v in CONSTANTS.items()]
-    lines.append(f"    CaregiverConfigured = {'TRUE' if caregiver else 'FALSE'}")
+    lines.append(f"    CaregiverConfigured = {tla(caregiver)}")
     lines.append(f'    WatchdogMode = "{mode}"')
+    lines.append(f"    Restarts = {tla('restarts' in options)}")
+    lines.append(f"    OrphanCheck = {tla('orphan' in options)}")
     lines.append("INVARIANT TypeOK")
     lines.append(f"{kind} {prop}")
     # The horizon ends every behaviour, which TLC would otherwise report as a
@@ -128,7 +193,7 @@ def parse(log: str) -> dict:
 def _trace(log: str) -> list[dict]:
     """The counterexample as a list of states, keeping the variables that tell
     the story (TLC prints every variable in every state)."""
-    keep = ("now", "st", "relayUp", "netUp", "synced", "bst", "lastHB", "pages", "bpages",
+    keep = ("now", "st", "relayUp", "hbOwns", "netUp", "synced", "bst", "lastHB", "pages", "bpages",
             "ownerAckAt", "relayEmergAt", "backendEmergAt", "careReachable")
     states = []
     for block in re.split(r"^State \d+:.*$", log, flags=re.M)[1:]:
@@ -148,18 +213,14 @@ def main() -> int:
         return 2
     LOGS.mkdir(exist_ok=True)
     results = []
-    for prop, kind, spec, caregiver, mode, expected, description in CHECKS:
-        tag = f"{prop}_{spec}_{mode}{'' if caregiver else '_nocaregiver'}"
+    for prop, kind, spec, caregiver, mode, expected, description, *rest in CHECKS:
+        options = rest[0] if rest else ()
+        tag = (f"{prop}_{spec}_{mode}{'' if caregiver else '_nocaregiver'}"
+               + "".join(f"_{o}" for o in options))
         cfg = LOGS / f"{tag}.cfg"
-        cfg.write_text(config_text(kind, prop, spec, caregiver, mode))
+        cfg.write_text(config_text(kind, prop, spec, caregiver, mode, options))
         started = time.time()
-        proc = subprocess.run(
-            ["java", "-XX:+UseParallelGC", "-cp", str(JAR), "tlc2.TLC",
-             "-workers", "auto", "-nowarning", "-noGenerateSpecTE", "-config", str(cfg),
-             "-metadir", str(LOGS / f"states_{tag}"), str(HERE / "Escalation.tla")],
-            capture_output=True, text=True, cwd=HERE,
-        )
-        log = proc.stdout + proc.stderr
+        log = run_tlc("Escalation.tla", cfg, tag)
         (LOGS / f"{tag}.log").write_text(log)
         parsed = parse(log)
         holds = parsed["completed"] and not parsed["violated"]
@@ -169,6 +230,8 @@ def main() -> int:
             "spec": spec,
             "caregiver_configured": caregiver,
             "watchdog_mode": mode,
+            "restarts": "restarts" in options,
+            "orphan_check": "orphan" in options,
             "description": description,
             "holds": holds,
             "expected_to_hold": expected,
@@ -183,13 +246,41 @@ def main() -> int:
         if parsed.get("error"):
             print(parsed["error"], file=sys.stderr)
 
+    multi = []
+    for prop, orphan, expected, description in MULTI_CHECKS:
+        tag = f"multi_{prop}_{orphan}"
+        cfg = LOGS / f"{tag}.cfg"
+        cfg.write_text(multi_config_text(prop, orphan))
+        started = time.time()
+        log = run_tlc("EscalationMulti.tla", cfg, tag)
+        (LOGS / f"{tag}.log").write_text(log)
+        parsed = parse(log)
+        parsed.pop("counterexample", None)
+        holds = parsed["completed"] and not parsed["violated"]
+        multi.append({
+            "property": prop, "orphan_mode": orphan, "description": description,
+            "holds": holds, "expected_to_hold": expected, "as_expected": holds == expected,
+            "seconds": round(time.time() - started, 2), **parsed,
+        })
+        verdict = "holds" if holds else ("VIOLATED" if parsed["violated"] else "ERROR")
+        flag = "" if holds == expected else "   <-- UNEXPECTED"
+        print(f"{tag:55s} {verdict:9s} {parsed.get('distinct_states', '?'):>8} states{flag}")
+        if parsed.get("error"):
+            print(parsed["error"], file=sys.stderr)
+
     summary = {
         "tool": "TLC (tla2tools.jar)",
         "constants_ticks": CONSTANTS,
         "tick_seconds": TICK_SECONDS,
         "checks": results,
-        "all_as_expected": all(r["as_expected"] for r in results),
+        "all_as_expected": all(r["as_expected"] for r in results + multi),
         "max_distinct_states": max((r.get("distinct_states") or 0) for r in results),
+        "multi": {
+            "constants_ticks": MULTI_CONSTANTS,
+            "tick_seconds": MULTI_TICK_SECONDS,
+            "checks": multi,
+            "max_distinct_states": max((r.get("distinct_states") or 0) for r in multi),
+        },
     }
     (HERE / "results.json").write_text(json.dumps(summary, indent=2) + "\n")
     return 0 if summary["all_as_expected"] else 1
