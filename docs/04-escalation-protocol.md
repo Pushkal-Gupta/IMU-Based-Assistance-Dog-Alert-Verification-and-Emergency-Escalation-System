@@ -190,14 +190,19 @@ The ladder runs on the owner's phone. That is the right place for it — the ale
 matters most where connectivity is worst, and a cloud-arbitrated escalation would
 add a network dependency to a path that does not need one.
 
-It has one hole. **If the phone dies while an alert is open, the ladder stops.**
-The dog signalled, the owner did not respond, and the system quietly does
-nothing.
+It has two holes. **If the phone dies while an alert is open, the ladder
+stops.** And because the relay keeps alerts in memory, **a phone that restarts
+mid-alert comes back having forgotten it**. Its heartbeats look normal, but the
+ladder is gone. Either way the dog signalled, the owner did not respond, and the
+system quietly does nothing.
 
-The backend closes it. While any alert is open the relay heartbeats every 15 s.
-If heartbeats stop for longer than the tolerance *and* an alert is still open,
-the backend escalates directly to the emergency contact and marks the alert
-`escalated_by_watchdog`.
+The backend closes both. The relay heartbeats every 15 s with the ids of the
+alerts it still holds. An open alert is *abandoned* in either of two cases:
+heartbeats have stopped for longer than the tolerance, or the latest heartbeat
+no longer lists the alert (an *orphan*). The backend then continues the ladder
+on the relay's behalf: it pages the caregiver once T1 has elapsed since the
+alert first arrived, and the emergency contact once T1 + T2 has. It marks the
+alert `escalated_by_watchdog`.
 
 The watchdog **errs towards escalating**. A spurious escalation caused by a
 dropped network costs a caregiver a phone call; a missed one costs considerably
@@ -209,7 +214,8 @@ Two independent triggers:
 
 | Trigger | Condition |
 |---|---|
-| Relay silent | No heartbeat for `relay.timeout.seconds` (60 s) while an alert is open |
+| Relay silent | No heartbeat for `relay.timeout.seconds` (60 s) while an alert is open; the ladder continues |
+| Orphaned alert | A heartbeat newer than the alert's latest update omits its id; the ladder continues |
 | Ceiling exceeded | Alert open longer than `alert.max.open.seconds` (600 s), regardless of heartbeats |
 
 The second covers a relay that is alive and heartbeating but has somehow stalled.
@@ -217,7 +223,8 @@ The second covers a relay that is alive and heartbeating but has somehow stalled
 ### 5.1 What model checking found (see `formal/` and the paper)
 
 The TLA⁺ model in `formal/Escalation.tla` checks this design under arbitrary
-phone deaths and network partitions. The watchdog as built:
+phone deaths, restarts and network partitions. `formal/EscalationMulti.tla`
+checks two concurrent alerts. The watchdog as first built:
 
 - **skips the caregiver tier.** A phone that dies shortly after mirroring an
   alert gets the emergency contact paged at about 75 s, and the caregiver is
@@ -226,22 +233,36 @@ phone deaths and network partitions. The watchdog as built:
 - **can page after an acknowledgement.** If the owner acknowledges and the phone
   dies before that reaches the backend, the watchdog still escalates. This is
   the designed "err towards escalating" behaviour, now with its cost stated.
+- **ignores a restarted phone.** The restarted relay heartbeats normally but has
+  forgotten the alert, so only the 600 s ceiling closes it, and it does so by
+  paging the emergency contact directly.
 - **cannot prevent silent loss.** If the network is down when the gate fires
   and the phone dies before reconnecting, the backend never hears of the alert.
   Only a second path from the collar can fix this.
 
-The proposed **ladder-aware watchdog** continues the ladder on the relay's
-behalf instead of jumping to the emergency contact. It pages the caregiver once
-T1 has elapsed and the emergency contact once T1 + T2 has elapsed, both measured
-from the alert. It is verified never to skip the caregiver tier. It is not yet
-implemented in `EscalationWatchdog.java`.
+The **ladder-aware watchdog with the orphan check** fixes the first and third
+problems. It is verified never to skip the caregiver tier, and to close every
+alert the backend knows of in bounded time, including after a restart. The
+two-alert model shows that the orphan check needs alert ids. A bare count of
+open alerts lets a newer alert hide the forgotten one. This is the shipped
+default in `EscalationWatchdog.java`; `direct` mode keeps the old behaviour for
+comparison.
+
+Porting it to Java exposed two more mismatches with the model:
+- A relay update could reopen an alert the backend had closed.
+- The 600 s ceiling ran from the alert's latest update rather than its first
+  arrival.
+
+Both are fixed.
 
 Writing the model also exposed a real bug: the relay heartbeated with the
 owner's contact id while the watchdog matched heartbeats by dog id, so the
 watchdog never saw a heartbeat. This is fixed in `gateway/relay.py`, and
 `gateway/tests/test_relay.py` is the regression test.
 
-> `backend/src/test/java/.../EscalationWatchdogTest.java` — 9 tests
+> `backend/src/test/java/.../service/EscalationWatchdogTest.java`, and
+> `WatchdogConformanceTest.java`, which checks the model's properties on 12,000
+> random fault schedules (`make backend-test`).
 
 ---
 

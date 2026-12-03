@@ -47,13 +47,17 @@ All numbers come from `make all-research` and are cited from
 
 Bracketed values are 95% cluster-bootstrap intervals over recording groups.
 
-- **The curated-clip protocol understates false alarms.** Scored on continuous
-  recordings, the detector raises 2.7× the false alarms the
-  curated protocol implies (22.1/h).
-- **Escalation is formally verified.** 26 TLA⁺/TLC checks
-  confirm the ladder's safety. They also exposed a watchdog flaw that bypasses
-  the caregiver when the phone fails, and an integration bug that disabled the
-  watchdog; the bug is now fixed.
+- **Curated clips cannot see re-firing.** On continuous recordings the detector
+  raises 28.6 false alarms/h with its 60 s refractory period, which matches the
+  curated estimate, and 60.4/h without it (about 2.3× the curated rate), which
+  curated scoring cannot reveal.
+- **Escalation is model-checked.** 40 TLA⁺/TLC checks cover phone death and
+  restart, network partitions and two concurrent alerts. They exposed two
+  watchdog flaws: it bypassed the caregiver when the phone failed, and it ignored
+  an alert that a restarted phone had forgotten. Both are fixed in the Java
+  backend, which a conformance test checks against the model on 12,000 random
+  fault schedules. Model-to-code checks also found three integration bugs, all
+  fixed.
 - **Detection is the bottleneck.** In simulation, escalation reaches a human
   within 5 minutes for 99.2% of
   *detected* alerts when the owner cannot respond. Keeping caregiver pages to
@@ -203,13 +207,13 @@ the case where the phone itself dies. Full rationale in
 | Component | Status |
 |---|---|
 | `ml/` (114 tests) | Passing |
-| `escalation/` (71 tests, incl. 10k-example property tests) | Passing |
+| `escalation/` (72 tests, incl. 10k-example property tests) | Passing |
 | `gateway/` (relay regression test) | Passing |
-| `formal/` (26 TLC checks) | All as expected |
+| `formal/` (40 TLC checks, one- and two-alert models) | All as expected |
 | `firmware/` core (240 checks) | Passing — C verified against Python on 64 real windows |
 | Replay, 4 scenarios | Passing on real recordings |
 | Dev server + dashboard | Verified in-browser |
-| `backend/` (Java) | **Not built** — no Maven in this environment; syntax-checked only |
+| `backend/` (Java, 26 tests incl. 12,000-schedule model conformance) | Passing (`make backend-test`) |
 
 Run everything with `make test`.
 
@@ -305,7 +309,8 @@ development, CI and demos. They implement the **same** contract in
 [docs/06-api.md](docs/06-api.md) — a behavioural difference between them is a bug
 in one of them, so change both or neither.
 
-The Java side needs Maven and is not built by `make`:
+The Java side needs Maven and a JDK 17+. `make backend-test` builds it and runs
+its tests (including the watchdog's conformance test against `formal/`):
 
 ```bash
 mvn -f backend/pom.xml package
@@ -327,7 +332,7 @@ figshare release, collected under Dublin City University REC approval
 (DCUREC/2025/065) and Beaumont Hospital REC 25/16.
 
 **This is a research prototype, not a medical device.** It carries no regulatory
-approval, has not been clinically validated, has never run on hardware, and has a
+approval, has not been clinically validated, has run only on a bench prototype (never worn by a dog), and has a
 measured false-alarm rate roughly two orders of magnitude worse than
 clinically-validated human-worn seizure wearables. It must not be relied upon for
 medical decisions. See [docs/09-limitations.md](docs/09-limitations.md).

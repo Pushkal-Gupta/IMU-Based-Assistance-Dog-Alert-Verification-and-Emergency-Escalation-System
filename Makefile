@@ -11,7 +11,7 @@ PORT   ?= 8080
 
 .PHONY: help artifacts experiments export vectors figures test test-ml \
         test-escalation test-gateway test-firmware demo replay serve seed clean clean-all \
-        all-research research ablations simulation formal properties bench numbers \
+        all-research research ablations simulation formal properties bench esp32-size backend-test numbers \
         paper-figures paper paper-check
 
 help:
@@ -35,6 +35,8 @@ help:
 	@echo "  make formal          TLC model checking                   -> formal/results.json"
 	@echo "  make properties      10k-example property tests on the engine"
 	@echo "  make bench           host benchmark of the C core         -> firmware/test/bench*.json"
+	@echo "  make esp32-size      ESP32 cross-compile footprint        -> firmware/test/esp32_build.json"
+	@echo "  make backend-test    Java backend + watchdog conformance  -> backend/test-results.json"
 	@echo "  make paper           numbers, figures, PDF                -> paper/build/main.pdf"
 	@echo
 	@echo "  backend/ (Jakarta EE) needs Maven and is not built by these targets:"
@@ -109,6 +111,16 @@ properties:
 
 bench:
 	$(MAKE) -C firmware/test bench bench-direct
+
+# Java backend tests, including the watchdog's conformance to formal/ (needs
+# Maven and a JDK 17+).  Writes backend/test-results.json.
+backend-test:
+	$(PYTHON) tools/backend_tests.py
+
+# ESP32 flash/RAM footprint from a real cross-compile (needs arduino-cli and the
+# esp32 board package; no hardware).  Writes firmware/test/esp32_build.json.
+esp32-size:
+	$(PYTHON) tools/esp32_footprint.py
 
 numbers:
 	$(PYTHON) paper/scripts/make_numbers.py

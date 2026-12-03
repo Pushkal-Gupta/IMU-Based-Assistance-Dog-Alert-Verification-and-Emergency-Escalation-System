@@ -62,12 +62,17 @@ def main() -> int:
            "n_episodes", "episodes_detected", "false_alarms", "alert_times_s"], rows)
 
     # S2: every TLC check, and the simulation outcomes.
+    rows = [["Escalation", c["property"], c["kind"], c["spec"], c["watchdog_mode"], c.get("orphan_check", False),
+             c.get("restarts", False), c["caregiver_configured"], c["holds"], c["expected_to_hold"],
+             c.get("distinct_states"), c.get("states_generated"), c.get("counterexample_length"), c["description"]]
+            for c in tlc["checks"]]
+    rows += [["EscalationMulti", c["property"], "invariant", "Spec", "Ladder", c["orphan_mode"], True, True,
+              c["holds"], c["expected_to_hold"], c.get("distinct_states"), c.get("states_generated"),
+              c.get("counterexample_length"), c["description"]] for c in tlc.get("multi", {}).get("checks", [])]
     write("TableS2a_tlc_checks.csv",
-          ["property", "kind", "spec", "watchdog_mode", "caregiver_configured", "holds", "expected_to_hold",
-           "distinct_states", "states_generated", "counterexample_length", "description"],
-          [[c["property"], c["kind"], c["spec"], c["watchdog_mode"], c["caregiver_configured"], c["holds"],
-            c["expected_to_hold"], c.get("distinct_states"), c.get("states_generated"),
-            c.get("counterexample_length"), c["description"]] for c in tlc["checks"]])
+          ["module", "property", "kind", "spec", "watchdog_mode", "orphan_check", "restarts",
+           "caregiver_configured", "holds", "expected_to_hold", "distinct_states", "states_generated",
+           "counterexample_length", "description"], rows)
     rows = []
     for name, s in sim["scenarios"].items():
         rows.append([name, s["n"], s["p_detected"], s["p_human_within"]["60"], s["p_human_within"]["180"],
@@ -109,7 +114,8 @@ def main() -> int:
             r["event_f1"]] for r in abl["embedded_front"]])
 
     shutil.copy(REPO / "formal" / "Escalation.tla", OUT / "FileS1_Escalation.tla")
-    print("  FileS1_Escalation.tla")
+    shutil.copy(REPO / "formal" / "EscalationMulti.tla", OUT / "FileS1_EscalationMulti.tla")
+    print("  FileS1_Escalation.tla, FileS1_EscalationMulti.tla")
     return 0
 
 

@@ -1,21 +1,33 @@
-\texttt{At\allowbreak{}Most\allowbreak{}Once\allowbreak{}Per\allowbreak{}Channel} & faults & Direct & holds & 195{,}824\\
-\texttt{Emergency\allowbreak{}Only\allowbreak{}After\allowbreak{}Windows} & faults & Direct & holds & 195{,}824\\
+\texttt{At\allowbreak{}Most\allowbreak{}Once\allowbreak{}Per\allowbreak{}Channel} & faults & Direct & holds & 204{,}560\\
+\texttt{Emergency\allowbreak{}Only\allowbreak{}After\allowbreak{}Windows} & faults & Direct & holds & 204{,}560\\
 \texttt{Emergency\allowbreak{}Only\allowbreak{}After\allowbreak{}Windows} (no caregiver) & faults & Direct & holds & 56{,}084\\
-\texttt{No\allowbreak{}Relay\allowbreak{}Page\allowbreak{}After\allowbreak{}Owner\allowbreak{}Response} & faults & Direct & holds & 195{,}824\\
-\texttt{Bounded\allowbreak{}Response} & faults & Direct & holds & 195{,}824\\
-\texttt{Bounded\allowbreak{}Response\allowbreak{}With\allowbreak{}Watchdog} & faults & Direct & holds & 195{,}824\\
-\texttt{Terminal\allowbreak{}Absorbing} & faults & Direct & holds & 195{,}824\\
-\texttt{Backend\allowbreak{}Terminal\allowbreak{}Absorbing} & faults & Direct & holds & 195{,}824\\
+\texttt{No\allowbreak{}Relay\allowbreak{}Page\allowbreak{}After\allowbreak{}Owner\allowbreak{}Response} & faults & Direct & holds & 204{,}560\\
+\texttt{Bounded\allowbreak{}Response} & faults & Direct & holds & 204{,}560\\
+\texttt{Bounded\allowbreak{}Response\allowbreak{}With\allowbreak{}Watchdog} & faults & Direct & holds & 204{,}560\\
+\texttt{Terminal\allowbreak{}Absorbing} & faults & Direct & holds & 204{,}560\\
+\texttt{Backend\allowbreak{}Terminal\allowbreak{}Absorbing} & faults & Direct & holds & 204{,}560\\
 \texttt{At\allowbreak{}Most\allowbreak{}One\allowbreak{}Emergency\allowbreak{}Page} & reliable & Direct & holds & 1{,}904\\
 \texttt{No\allowbreak{}Emergency\allowbreak{}After\allowbreak{}Owner\allowbreak{}Response} & reliable & Direct & holds & 1{,}904\\
 \texttt{No\allowbreak{}Silent\allowbreak{}Loss} & reliable & Direct & holds & 1{,}904\\
 \texttt{No\allowbreak{}Premature\allowbreak{}Emergency} & reliable & Direct & holds & 1{,}904\\
-\texttt{No\allowbreak{}Premature\allowbreak{}Emergency} & faults & Direct & \textbf{violated} (9 states) & 4{,}339\\
-\texttt{At\allowbreak{}Most\allowbreak{}One\allowbreak{}Emergency\allowbreak{}Page} & faults & Direct & \textbf{violated} (19 states) & 24{,}748\\
-\texttt{No\allowbreak{}Emergency\allowbreak{}After\allowbreak{}Owner\allowbreak{}Response} & faults & Direct & \textbf{violated} (10 states) & 3{,}700\\
-\texttt{No\allowbreak{}Silent\allowbreak{}Loss} & faults & Direct & \textbf{violated} (22 states) & 47{,}745\\
-\texttt{No\allowbreak{}Premature\allowbreak{}Emergency} & faults & Ladder & holds & 128{,}620\\
-\texttt{At\allowbreak{}Most\allowbreak{}Once\allowbreak{}Per\allowbreak{}Channel} & faults & Ladder & holds & 128{,}620\\
-\texttt{Bounded\allowbreak{}Response\allowbreak{}With\allowbreak{}Watchdog} & faults & Ladder & holds & 128{,}620\\
-\texttt{At\allowbreak{}Most\allowbreak{}One\allowbreak{}Emergency\allowbreak{}Page} & faults & Ladder & \textbf{violated} (19 states) & 21{,}746\\
-\texttt{No\allowbreak{}Emergency\allowbreak{}After\allowbreak{}Owner\allowbreak{}Response} & faults & Ladder & \textbf{violated} (19 states) & 16{,}634\\
+\texttt{No\allowbreak{}Premature\allowbreak{}Emergency} & faults & Direct & \textbf{violated} (9 states) & 4{,}264\\
+\texttt{At\allowbreak{}Most\allowbreak{}One\allowbreak{}Emergency\allowbreak{}Page} & faults & Direct & \textbf{violated} (19 states) & 24{,}840\\
+\texttt{No\allowbreak{}Emergency\allowbreak{}After\allowbreak{}Owner\allowbreak{}Response} & faults & Direct & \textbf{violated} (10 states) & 5{,}410\\
+\texttt{No\allowbreak{}Silent\allowbreak{}Loss} & faults & Direct & \textbf{violated} (22 states) & 42{,}014\\
+\texttt{No\allowbreak{}Premature\allowbreak{}Emergency} & faults & Ladder & holds & 129{,}124\\
+\texttt{At\allowbreak{}Most\allowbreak{}Once\allowbreak{}Per\allowbreak{}Channel} & faults & Ladder & holds & 129{,}124\\
+\texttt{Bounded\allowbreak{}Response\allowbreak{}With\allowbreak{}Watchdog} & faults & Ladder & holds & 129{,}124\\
+\texttt{At\allowbreak{}Most\allowbreak{}One\allowbreak{}Emergency\allowbreak{}Page} & faults & Ladder & \textbf{violated} (19 states) & 21{,}450\\
+\texttt{No\allowbreak{}Emergency\allowbreak{}After\allowbreak{}Owner\allowbreak{}Response} & faults & Ladder & \textbf{violated} (19 states) & 20{,}884\\
+\texttt{Bounded\allowbreak{}Response\allowbreak{}With\allowbreak{}Watchdog} & faults, restarts & Direct & \textbf{violated} (25 states) & 143{,}633\\
+\texttt{Bounded\allowbreak{}Response\allowbreak{}With\allowbreak{}Watchdog} & faults, restarts & Ladder & \textbf{violated} (25 states) & 122{,}086\\
+\texttt{Bounded\allowbreak{}Response\allowbreak{}With\allowbreak{}Watchdog} & faults, restarts & Ladder+orphan & holds & 262{,}856\\
+\texttt{No\allowbreak{}Premature\allowbreak{}Emergency} & faults, restarts & Ladder+orphan & holds & 262{,}856\\
+\texttt{At\allowbreak{}Most\allowbreak{}Once\allowbreak{}Per\allowbreak{}Channel} & faults, restarts & Ladder+orphan & holds & 262{,}856\\
+\texttt{Backend\allowbreak{}Terminal\allowbreak{}Absorbing} & faults, restarts & Ladder+orphan & holds & 262{,}856\\
+\midrule
+\texttt{Bounded\allowbreak{}Response\allowbreak{}Each} & two alerts & Ladder & \textbf{violated} (17 states) & 473{,}650\\
+\texttt{Bounded\allowbreak{}Response\allowbreak{}Each} & two alerts & Ladder+count & \textbf{violated} (22 states) & 1{,}677{,}801\\
+\texttt{Bounded\allowbreak{}Response\allowbreak{}Each} & two alerts & Ladder+ids & holds & 8{,}719{,}832\\
+\texttt{No\allowbreak{}Premature\allowbreak{}Emergency\allowbreak{}Each} & two alerts & Ladder+ids & holds & 8{,}719{,}832\\
+\texttt{At\allowbreak{}Most\allowbreak{}Once\allowbreak{}Per\allowbreak{}Channel\allowbreak{}Each} & two alerts & Ladder+ids & holds & 8{,}719{,}832\\

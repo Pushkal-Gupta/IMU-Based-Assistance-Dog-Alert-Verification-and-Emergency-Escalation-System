@@ -18,3 +18,10 @@ tectonic -X compile main.tex --keep-logs
 cp main.pdf ../main.pdf
 cp main.log ../main.log
 echo "wrote paper/build/main.pdf"
+
+# A copy without MDPI's review line numbers, for sharing outside the journal
+# submission (the submitted PDF keeps them; reviewers cite them).
+sed -i.bak2 's/{\\linenumbers}{}/{}{}/g' ../src/Definitions/mdpi.cls
+tectonic -X compile main.tex
+cp main.pdf ../main-no-line-numbers.pdf
+echo "wrote paper/build/main-no-line-numbers.pdf"

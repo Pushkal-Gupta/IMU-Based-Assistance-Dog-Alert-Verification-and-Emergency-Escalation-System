@@ -1,10 +1,11 @@
 \section{The Counterexample to \texttt{NoPrematureEmergency}}
 \label{app:cex}
-Table~\ref{tab:cex} reproduces TLC's shortest counterexample for the system as built, keeping only the states in which something other than the clock changed. One tick is \R{tlc.tick}\,s. The alert is mirrored to the backend at tick 0, the phone dies at tick 1, and once the backend has heard nothing for more than $W=\R{tlc.w}$ ticks the watchdog pages the emergency contact at tick \R{tlc.premature.tick}---while the caregiver, whom the relay would have paged at $T_1=\R{tlc.t1}$ ticks, is never paged.
+Table~\ref{tab:cex} reproduces TLC's shortest counterexample for the system as built, keeping only the states in which something other than the clock changed. One tick is \R{tlc.tick}\,s. The alert is mirrored to the backend at tick \R{tlc.premature.mirrored}, the phone dies at tick \R{tlc.premature.dies}, and once the backend has heard nothing for more than $W=\R{tlc.w}$ ticks the watchdog pages the emergency contact at tick \R{tlc.premature.tick}---while the caregiver, whom the relay would have paged at $T_1=\R{tlc.t1}$ ticks, is never paged.
 
 \begin{table}[H]
 \caption{Counterexample trace (TLC, Direct watchdog). \emph{Relay} and \emph{backend} are the two parties' views of the alert; \emph{last HB} is the tick of the last heartbeat the backend received; \emph{relay pages} counts relay notifications to the owner (O), caregiver (C) and emergency contact (E); \emph{WD} counts watchdog emergency pages.\label{tab:cex}}
-\small
+\footnotesize
+\setlength{\tabcolsep}{4pt}
 \begin{tabularx}{\textwidth}{rrlllXlcr}
 \toprule
 \textbf{\#} & \textbf{Tick} & \textbf{Relay} & \textbf{Phone} & \textbf{Network} & \textbf{Backend} & \textbf{Last HB} & \textbf{Relay pages} & \textbf{WD}\\

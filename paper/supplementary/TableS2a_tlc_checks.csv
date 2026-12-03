@@ -1,27 +1,41 @@
-property,kind,spec,watchdog_mode,caregiver_configured,holds,expected_to_hold,distinct_states,states_generated,counterexample_length,description
-AtMostOncePerChannel,invariant,Spec,Direct,True,True,True,195824,508514,,No channel is paged twice by the relay; the watchdog pages each channel at most once
-EmergencyOnlyAfterWindows,invariant,Spec,Direct,True,True,True,195824,508514,,The relay pages the emergency contact only after T1 + T2 have elapsed
-EmergencyOnlyAfterWindows,invariant,Spec,Direct,False,True,True,56084,143998,,"With no caregiver configured, only after T1"
-NoRelayPageAfterOwnerResponse,invariant,Spec,Direct,True,True,True,195824,508514,,The relay never escalates after the owner responded
-BoundedResponse,invariant,Spec,Direct,True,True,True,195824,508514,,"With a live relay, every alert is closed by T1 + T2"
-BoundedResponseWithWatchdog,invariant,Spec,Direct,True,True,True,195824,508514,,"If the backend knew of the alert, it is closed within T1 + T2 + W + 1 even if the relay dies"
-TerminalAbsorbing,property,Spec,Direct,True,True,True,195824,508514,,Relay terminal states are absorbing (a late acknowledgement does not reopen)
-BackendTerminalAbsorbing,property,Spec,Direct,True,True,True,195824,508514,,Backend terminal states are absorbing
-AtMostOneEmergencyPage,invariant,SpecReliable,Direct,True,True,True,1904,2057,,Reliable phone and network: the emergency contact is paged at most once
-NoEmergencyAfterOwnerResponse,invariant,SpecReliable,Direct,True,True,True,1904,2057,,Reliable phone and network: no emergency page after the owner responded
-NoSilentLoss,invariant,SpecReliable,Direct,True,True,True,1904,2057,,Reliable phone and network: no alert is silently lost
-NoPrematureEmergency,invariant,SpecReliable,Direct,True,True,True,1904,2057,,Reliable phone and network: the caregiver tier is never skipped
-NeverEmergency,invariant,Spec,Direct,True,False,False,10585,23106,15,Witness: the relay can reach ESCALATED_EMERGENCY
-NeverAckCaregiver,invariant,Spec,Direct,True,False,False,1700,3204,7,Witness: a caregiver can acknowledge
-NeverDismissed,invariant,Spec,Direct,True,False,False,342,590,2,Witness: the owner can dismiss
-NeverWatchdogPage,invariant,Spec,Direct,True,False,False,3337,6626,9,Witness: the watchdog can fire
-NoPrematureEmergency,invariant,Spec,Direct,True,False,False,4339,8687,9,Under partitions: the caregiver tier is never skipped
-AtMostOneEmergencyPage,invariant,Spec,Direct,True,False,False,24748,54779,19,Under partitions: the emergency contact is paged at most once
-NoEmergencyAfterOwnerResponse,invariant,Spec,Direct,True,False,False,3700,7429,10,Under partitions / relay death: no emergency page after the owner responded
-NoSilentLoss,invariant,Spec,Direct,True,False,False,47745,104896,22,Under relay death: no alert is silently lost
-NoPrematureEmergency,invariant,Spec,Ladder,True,True,True,128620,326490,,"Ladder watchdog: the caregiver tier is never skipped, even under partitions"
-AtMostOncePerChannel,invariant,Spec,Ladder,True,True,True,128620,326490,,Ladder watchdog: no channel paged twice by either party
-BoundedResponseWithWatchdog,invariant,Spec,Ladder,True,True,True,128620,326490,,Ladder watchdog: bounded response is preserved
-NeverWatchdogPage,invariant,Spec,Ladder,True,False,False,18468,40499,18,Ladder watchdog witness: the watchdog can still reach the emergency contact
-AtMostOneEmergencyPage,invariant,Spec,Ladder,True,False,False,21746,48018,19,Ladder watchdog: duplicate emergency pages remain possible (needs idempotent paging)
-NoEmergencyAfterOwnerResponse,invariant,Spec,Ladder,True,False,False,16634,36319,19,Ladder watchdog: a lost acknowledgement can still cause an emergency page
+module,property,kind,spec,watchdog_mode,orphan_check,restarts,caregiver_configured,holds,expected_to_hold,distinct_states,states_generated,counterexample_length,description
+Escalation,AtMostOncePerChannel,invariant,Spec,Direct,False,False,True,True,True,204560,531626,,No channel is paged twice by the relay; the watchdog pages each channel at most once
+Escalation,EmergencyOnlyAfterWindows,invariant,Spec,Direct,False,False,True,True,True,204560,531626,,The relay pages the emergency contact only after T1 + T2 have elapsed
+Escalation,EmergencyOnlyAfterWindows,invariant,Spec,Direct,False,False,False,True,True,56084,143998,,"With no caregiver configured, only after T1"
+Escalation,NoRelayPageAfterOwnerResponse,invariant,Spec,Direct,False,False,True,True,True,204560,531626,,The relay never escalates after the owner responded
+Escalation,BoundedResponse,invariant,Spec,Direct,False,False,True,True,True,204560,531626,,"With a live relay, every alert is closed by T1 + T2"
+Escalation,BoundedResponseWithWatchdog,invariant,Spec,Direct,False,False,True,True,True,204560,531626,,"If the backend knew of the alert, it is closed within T1 + T2 + W + 1 even if the relay dies"
+Escalation,TerminalAbsorbing,property,Spec,Direct,False,False,True,True,True,204560,531626,,Relay terminal states are absorbing (a late acknowledgement does not reopen)
+Escalation,BackendTerminalAbsorbing,property,Spec,Direct,False,False,True,True,True,204560,531626,,Backend terminal states are absorbing
+Escalation,AtMostOneEmergencyPage,invariant,SpecReliable,Direct,False,False,True,True,True,1904,2057,,Reliable phone and network: the emergency contact is paged at most once
+Escalation,NoEmergencyAfterOwnerResponse,invariant,SpecReliable,Direct,False,False,True,True,True,1904,2057,,Reliable phone and network: no emergency page after the owner responded
+Escalation,NoSilentLoss,invariant,SpecReliable,Direct,False,False,True,True,True,1904,2057,,Reliable phone and network: no alert is silently lost
+Escalation,NoPrematureEmergency,invariant,SpecReliable,Direct,False,False,True,True,True,1904,2057,,Reliable phone and network: the caregiver tier is never skipped
+Escalation,NeverEmergency,invariant,Spec,Direct,False,False,True,False,False,10509,23134,15,Witness: the relay can reach ESCALATED_EMERGENCY
+Escalation,NeverAckCaregiver,invariant,Spec,Direct,False,False,True,False,False,1497,2797,7,Witness: a caregiver can acknowledge
+Escalation,NeverDismissed,invariant,Spec,Direct,False,False,True,False,False,395,703,2,Witness: the owner can dismiss
+Escalation,NeverWatchdogPage,invariant,Spec,Direct,False,False,True,False,False,5038,10232,11,Witness: the watchdog can fire
+Escalation,NoPrematureEmergency,invariant,Spec,Direct,False,False,True,False,False,4264,8502,9,Under partitions: the caregiver tier is never skipped
+Escalation,AtMostOneEmergencyPage,invariant,Spec,Direct,False,False,True,False,False,24840,54500,19,Under partitions: the emergency contact is paged at most once
+Escalation,NoEmergencyAfterOwnerResponse,invariant,Spec,Direct,False,False,True,False,False,5410,11069,10,Under partitions / relay death: no emergency page after the owner responded
+Escalation,NoSilentLoss,invariant,Spec,Direct,False,False,True,False,False,42014,91469,22,Under relay death: no alert is silently lost
+Escalation,NoPrematureEmergency,invariant,Spec,Ladder,False,False,True,True,True,129124,327788,,"Ladder watchdog: the caregiver tier is never skipped, even under partitions"
+Escalation,AtMostOncePerChannel,invariant,Spec,Ladder,False,False,True,True,True,129124,327788,,Ladder watchdog: no channel paged twice by either party
+Escalation,BoundedResponseWithWatchdog,invariant,Spec,Ladder,False,False,True,True,True,129124,327788,,Ladder watchdog: bounded response is preserved
+Escalation,NeverWatchdogPage,invariant,Spec,Ladder,False,False,True,False,False,15851,34606,18,Ladder watchdog witness: the watchdog can still reach the emergency contact
+Escalation,AtMostOneEmergencyPage,invariant,Spec,Ladder,False,False,True,False,False,21450,47362,19,Ladder watchdog: duplicate emergency pages remain possible (needs idempotent paging)
+Escalation,NoEmergencyAfterOwnerResponse,invariant,Spec,Ladder,False,False,True,False,False,20884,46032,19,Ladder watchdog: a lost acknowledgement can still cause an emergency page
+Escalation,NeverForgotten,invariant,Spec,Ladder,False,True,True,False,False,213,300,3,Witness: a relay can restart and forget an open alert
+Escalation,BoundedResponseWithWatchdog,invariant,Spec,Direct,False,True,True,False,False,143633,366192,25,"Restarts, as built: a restarted relay heartbeats normally, so the watchdog never acts"
+Escalation,BoundedResponseWithWatchdog,invariant,Spec,Ladder,False,True,True,False,False,122086,320359,25,"Restarts, Ladder watchdog without orphan check: the alert is stranded"
+Escalation,BoundedResponseWithWatchdog,invariant,Spec,Ladder,True,True,True,True,True,262856,782921,,"Restarts, Ladder watchdog with orphan check: bounded response is restored"
+Escalation,NoPrematureEmergency,invariant,Spec,Ladder,True,True,True,True,True,262856,782921,,"Restarts, Ladder watchdog with orphan check: the caregiver tier is never skipped"
+Escalation,AtMostOncePerChannel,invariant,Spec,Ladder,True,True,True,True,True,262856,782921,,"Restarts, Ladder watchdog with orphan check: no channel paged twice by either party"
+Escalation,BackendTerminalAbsorbing,property,Spec,Ladder,True,True,True,True,True,262856,782921,,"Restarts, Ladder watchdog with orphan check: backend terminal states are absorbing"
+EscalationMulti,NeverTwoOpen,invariant,Spec,Ladder,Ids,True,True,False,False,121,150,2,Witness: two alerts can be open at once
+EscalationMulti,NeverForgottenThenRaised,invariant,Spec,Ladder,Ids,True,True,False,False,619,1007,4,Witness: a restart can strand one alert while a second is raised
+EscalationMulti,BoundedResponseEach,invariant,Spec,Ladder,None,True,True,False,False,473650,1223837,17,No orphan check: a forgotten alert is stranded
+EscalationMulti,BoundedResponseEach,invariant,Spec,Ladder,Count,True,True,False,False,1677801,4475578,22,Orphan check by open-alert count: a newer open alert hides the forgotten one
+EscalationMulti,BoundedResponseEach,invariant,Spec,Ladder,Ids,True,True,True,True,8719832,25699182,,Orphan check by alert id: every alert is closed in time
+EscalationMulti,NoPrematureEmergencyEach,invariant,Spec,Ladder,Ids,True,True,True,True,8719832,25699182,,Orphan check by alert id: no alert's caregiver tier is skipped
+EscalationMulti,AtMostOncePerChannelEach,invariant,Spec,Ladder,Ids,True,True,True,True,8719832,25699182,,"Orphan check by alert id: per alert, no party pages a channel twice"

@@ -110,6 +110,8 @@ def main() -> int:
     tlc = load("formal/results.json")
     bench = load("firmware/test/bench.json")
     bench_direct = load("firmware/test/bench_direct.json")
+    esp = load("firmware/test/esp32_build.json")
+    backend = load("backend/test-results.json")
     parity = (REPO / "firmware/test/parity.log").read_text()
 
     # ---- dataset ---------------------------------------------------------
@@ -254,6 +256,14 @@ def main() -> int:
             N[f"cont.{s}.tol{t}.spinsens"] = f(v["spin_sensitivity"])
     rfe0 = research["continuous"]["random_forest_embedded"]["nested_refractory_0s"]["false_alarms_per_hour"]
     N["cont.ratio.curated"] = f(rfe0 / op["false_alarms_per_hour"], 1)
+    # Like-for-like comparisons: same policy-selection level, with and without
+    # the refractory period (a curated negative clip can hold one alarm at most).
+    cr = research["continuous"]["random_forest_embedded"]
+    nest_curated = research["nested"]["random_forest_embedded"]["false_alarms_per_hour"]
+    N["cont.ratio.single0"] = f(cr["single_refractory_0s"]["false_alarms_per_hour"] / op["false_alarms_per_hour"], 1)
+    N["cont.ratio.nested0"] = f(cr["nested_refractory_0s"]["false_alarms_per_hour"] / nest_curated, 1)
+    N["cont.ratio.single60"] = f(cr["single_refractory_60s"]["false_alarms_per_hour"] / op["false_alarms_per_hour"], 2)
+    N["cont.ratio.nested60"] = f(cr["nested_refractory_60s"]["false_alarms_per_hour"] / nest_curated, 2)
     near = research.get("false_alarm_proximity")
     if near:
         N["cont.near5"] = pct(near["fraction_within_5s"], 0)
@@ -330,6 +340,17 @@ def main() -> int:
     N["bench.trig"] = i(bench_direct["transcendental_calls_per_window_in_dft"])
     N["bench.scratch"] = i(bench["scratch_bytes"])
     N["bench.duty"] = f(100 * bench["host_us_per_window_total"] * 1e-6 / bench["stride_seconds"], 3)
+    # ESP32 build (compiled with arduino-cli; tools/esp32_footprint.py)
+    N["esp.platform"] = esp["board_platform"].split()[-1]
+    N["esp.flashkib"] = f(esp["image_flash_bytes"] / 1024, 0)
+    N["esp.flashpct"] = f(100 * esp["image_flash_bytes"] / esp["image_flash_max_bytes"], 0)
+    N["esp.ramkib"] = f(esp["image_static_ram_bytes"] / 1024, 1)
+    N["esp.rampct"] = f(100 * esp["image_static_ram_bytes"] / esp["image_static_ram_max_bytes"], 0)
+    N["esp.corecodekib"] = f(esp["core_code_bytes"] / 1024, 1)
+    N["esp.corerokib"] = f(esp["core_rodata_bytes"] / 1024, 1)
+    core_ram = esp["core_static_ram_bytes"] + esp["sketch_core_buffers_total_bytes"]
+    N["esp.coreramkib"] = f(core_ram / 1024, 1)
+    N["esp.coreflashpct"] = f(100 * (esp["core_code_bytes"] + esp["core_rodata_bytes"]) / esp["image_flash_bytes"], 1)
 
     # ---- formal --------------------------------------------------------------
     checks = tlc["checks"]
@@ -350,12 +371,39 @@ def main() -> int:
     pre = cex("NoPrematureEmergency")
     first_page = next(int(s["backendEmergAt"]) for s in pre["counterexample"][::-1] if s.get("bpages") == "1")
     N["tlc.premature.tick"] = first_page
+    N["tlc.premature.dies"] = next(int(s["now"]) for s in pre["counterexample"] if s.get("relayUp") == "FALSE")
+    N["tlc.premature.mirrored"] = next(int(s["now"]) for s in pre["counterexample"]
+                                       if s.get("bst", '"None"').strip('"') != "None")
     N["tlc.premature.s"] = first_page * tlc["tick_seconds"]
     N["tlc.premature.len"] = pre["counterexample_length"]
     N["tlc.dup.len"] = cex("AtMostOneEmergencyPage")["counterexample_length"]
     N["tlc.ack.len"] = cex("NoEmergencyAfterOwnerResponse")["counterexample_length"]
     N["tlc.loss.len"] = cex("NoSilentLoss")["counterexample_length"]
-    write_tlc_table(checks)
+    restart = [c for c in checks if c.get("restarts")]
+    N["tlc.restart.n"] = len(restart)
+    N["tlc.restart.states"] = i(max(c["distinct_states"] for c in restart))
+    N["tlc.restart.stranded.len"] = next(
+        c for c in restart if c["property"] == "BoundedResponseWithWatchdog" and not c["orphan_check"]
+        and c["watchdog_mode"] == "Ladder")["counterexample_length"]
+    multi = tlc["multi"]
+    N["tlc.multi.n"] = len(multi["checks"])
+    N["tlc.ntotal"] = len(checks) + len(multi["checks"])
+    N["tlc.multi.nwitness"] = sum(c["property"].startswith("Never") for c in multi["checks"])
+    N["tlc.multi.maxstates"] = i(multi["max_distinct_states"])
+    N["tlc.multi.tick"] = multi["tick_seconds"]
+    for k in ("T1", "T2", "W", "MaxTime", "RaiseBy"):
+        N[f"tlc.multi.{k.lower()}"] = multi["constants_ticks"][k]
+    N["tlc.multi.raisebys"] = multi["constants_ticks"]["RaiseBy"] * multi["tick_seconds"]
+    count = next(c for c in multi["checks"] if c["property"] == "BoundedResponseEach" and c["orphan_mode"] == "Count")
+    N["tlc.multi.count.len"] = count["counterexample_length"]
+    assert all(c["as_expected"] for c in multi["checks"])
+    write_tlc_table(checks, multi["checks"])
+
+    # ---- production backend -------------------------------------------------
+    N["be.tests"] = backend["tests"]
+    N["be.passed"] = backend["passed"]
+    N["be.episodes"] = i(backend["conformance_episodes"])
+    assert backend["failures"] == 0 and backend["errors"] == 0
 
     src = (REPO / "escalation/tests/test_properties.py").read_text()
     N["prop.examples"] = i(int(re.search(r'"thorough", max_examples=([\d_]+)', src).group(1).replace("_", "")))
@@ -402,6 +450,10 @@ def main() -> int:
     N["req.maxfah"] = f(req["max_far_per_hour_for_target"], 3)
     N["req.maxfaday"] = f(req["max_far_per_hour_for_target"] * 24, 2)
     N["req.factor"] = i(req["required_reduction_factor"])
+    _ci = research["continuous"]["random_forest_embedded"]["nested_refractory_60s"]["false_alarms_per_hour_ci_exact"]
+    lo, hi = _ci["low"], _ci["high"]
+    N["req.factorlo"] = i(round(lo / req["max_far_per_hour_for_target"], -1))
+    N["req.factorhi"] = i(round(hi / req["max_far_per_hour_for_target"], -1))
     N["req.maxfahemerg"] = f(req["max_far_per_hour_for_emergency_target"], 3)
     measured = sim["detector"]["false_alarms_per_hour"]
     from_closed = [r for r in sim["t1_t2_grid"] if r["t1_s"] == 60.0 and r["t2_s"] == 120.0][0]
@@ -484,19 +536,29 @@ def write_results_tables(research, results, abl) -> None:
     (TABLES / "streams.tex").write_text("\n".join(lines) + "\n")
 
 
-def write_tlc_table(checks) -> None:
+def write_tlc_table(checks, multi=()) -> None:
     TABLES.mkdir(parents=True, exist_ok=True)
     lines = []
     for c in checks:
         if c["property"].startswith("Never"):
             continue
-        spec = "reliable" if c["spec"] == "SpecReliable" else "faults"
-        mode = c["watchdog_mode"]
+        spec = "reliable" if c["spec"] == "SpecReliable" else (
+            "faults, restarts" if c.get("restarts") else "faults")
+        mode = c["watchdog_mode"] + ("+orphan" if c.get("orphan_check") else "")
         extra = "" if c["caregiver_configured"] else " (no caregiver)"
         verdict = "holds" if c["holds"] else f"\\textbf{{violated}} ({c['counterexample_length']} states)"
         # Break long CamelCase names at word boundaries so they wrap in the column.
         prop = re.sub(r"(?<=[a-z])(?=[A-Z])", r"\\allowbreak{}", c["property"])
         lines.append(f"\\texttt{{{prop}}}{extra} & {spec} & {mode} & {verdict} & {i(c['distinct_states'])}\\\\")
+    multi_rows = [c for c in multi if not c["property"].startswith("Never")]
+    if multi_rows:
+        lines.append("\\midrule")
+        orphan = {"None": "Ladder", "Count": "Ladder+count", "Ids": "Ladder+ids"}
+        for c in multi_rows:
+            verdict = "holds" if c["holds"] else f"\\textbf{{violated}} ({c['counterexample_length']} states)"
+            prop = re.sub(r"(?<=[a-z])(?=[A-Z])", r"\\allowbreak{}", c["property"])
+            lines.append(f"\\texttt{{{prop}}} & two alerts & {orphan[c['orphan_mode']]} & {verdict} & "
+                         f"{i(c['distinct_states'])}\\\\")
     (TABLES / "tlc.tex").write_text("\n".join(lines) + "\n")
 
     # The NoPrematureEmergency counterexample, compressed to the states in

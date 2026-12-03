@@ -117,7 +117,7 @@ If they differ materially, the model must be retrained on MPU6050 data.
 | Authentication | The API key is a single shared static string. No per-relay identity, no rotation, no transport security below the API layer. |
 | Privacy | Location and alert history are health-adjacent personal data. No retention policy, no subject-access mechanism, no encryption at rest. A real deployment is a GDPR data controller. |
 | Phone app | The relay is a Python process, not an Android/iOS app. Background execution, doze-mode wakelocks and notification permissions are the hard part of shipping this on a real handset, and none of it is addressed. |
-| `backend/` build | **Not compiled.** No Maven in this environment; the Java is syntax-checked only. The nine watchdog tests have never been executed. |
+| `backend/` build | Built and tested (`make backend-test`: 26 tests, including a 12,000-schedule conformance test against the formal model). Not yet deployed on Open Liberty or run against a live relay over a network. |
 
 ---
 

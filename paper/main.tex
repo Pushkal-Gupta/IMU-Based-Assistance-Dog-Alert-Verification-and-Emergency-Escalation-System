@@ -2,7 +2,7 @@
 %  Every number in this manuscript is a \R{key} lookup into
 %  generated/numbers.tex, which paper/scripts/make_numbers.py writes from the
 %  experiment artifacts.  Do not type a result into this file by hand.
-\documentclass[sensors,article,submit,moreauthors]{Definitions/mdpi}
+\documentclass[sensors,article,submit,oneauthor]{Definitions/mdpi}
 
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
@@ -29,30 +29,29 @@
 \datepublished{ }
 \hreflink{https://doi.org/}
 
-\Title{Closing the Loop on Assistance-Dog Seizure Alerts: An IMU Collar with Streaming Verification, Formally Verified Escalation and a Quantified False-Alarm Requirement}
+\Title{Closing the Loop on Assistance-Dog Seizure Alerts: An IMU Collar with Streaming Verification, Model-Checked Escalation and a Quantified False-Alarm Requirement}
 
 \TitleCitation{Closing the Loop on Assistance-Dog Seizure Alerts}
 
-% TODO(authors): add ORCID iDs, e.g. \newcommand{\orcidauthorA}{0000-0000-0000-000X} and \orcidA{} after the name.
-\Author{Pushkal Gupta $^{1,}$* and Vanka Kaushik $^{1}$}
+\newcommand{\orcidauthorA}{0009-0004-7032-6847}
+\Author{Pushkal Gupta \orcidA{}}
 
-\AuthorNames{Pushkal Gupta and Vanka Kaushik}
+\AuthorNames{Pushkal Gupta}
 
 \isAPAStyle{%
-       \AuthorCitation{Gupta, P., \& Kaushik, V.}
+       \AuthorCitation{Gupta, P.}
          }{%
         \isChicagoStyle{%
-        \AuthorCitation{Gupta, Pushkal, and Vanka Kaushik.}
+        \AuthorCitation{Gupta, Pushkal.}
         }{
-        \AuthorCitation{Gupta, P.; Kaushik, V.}
+        \AuthorCitation{Gupta, P.}
         }
 }
 
-% TODO(authors): full affiliation (department, institution, city, postcode, country) and e-mail addresses.
 \address{%
-$^{1}$ \quad Affiliation to be completed by the authors; pushkalgupta2005@gmail.com}
+School of Computer Science and Engineering, Vellore Institute of Technology, Vellore 632014, Tamil Nadu, India}
 
-\corres{Correspondence: pushkalgupta2005@gmail.com}
+\corres{Correspondence: pushkal.gupta2023@vitstudent.ac.in}
 
 \input{sections/abstract}
 \abstract{\AbstractText}
@@ -70,10 +69,9 @@ $^{1}$ \quad Affiliation to be completed by the authors; pushkalgupta2005@gmail.
 
 \vspace{6pt}
 
-\supplementary{The following supporting information is available with this article and in the project repository: Table S1: the full single-level verification-gate sweep (a), the policy chosen in every nested outer fold (b), and per-recording continuous-stream outcomes for the deployed model (c); Table S2: every TLC check with state counts (a), every simulation scenario (b), and the $(T_1,T_2)$ grid (c); Table S3: every robustness perturbation (a), every baseline and ablation (b), and the embedded size/accuracy front (c); File S1: the TLA$^+$ specification \texttt{Escalation.tla}; File S2: the simulation's assumptions, detector parameters and derived requirement.}
+\supplementary{The following supporting information is available with this article and in the project repository: Table S1: the full single-level verification-gate sweep (a), the policy chosen in every nested outer fold (b), and per-recording continuous-stream outcomes for the deployed model (c); Table S2: every TLC check with state counts (a), every simulation scenario (b), and the $(T_1,T_2)$ grid (c); Table S3: every robustness perturbation (a), every baseline and ablation (b), and the embedded size/accuracy front (c); File S1: the TLA$^+$ specifications \texttt{Escalation.tla} (one alert) and \texttt{EscalationMulti.tla} (two concurrent alerts); File S2: the simulation's assumptions, detector parameters and derived requirement.}
 
-\authorcontributions{Conceptualization, P.G. and V.K.; methodology, P.G.; software, P.G. and V.K.; validation, P.G. and V.K.; formal analysis, P.G.; investigation, P.G. and V.K.; data curation, P.G.; writing---original draft preparation, P.G.; writing---review and editing, P.G. and V.K.; visualization, P.G. All authors have read and agreed to the published version of the manuscript.}
-% TODO(authors): confirm the CRediT roles above reflect who did what.
+\authorcontributions{The author confirms sole responsibility for conceptualization, methodology, software, validation, formal analysis, investigation, data curation, writing---original draft preparation, writing---review and editing, and visualization. The author has read and agreed to the published version of the manuscript.}
 
 \funding{This research received no external funding.}
 
@@ -81,12 +79,11 @@ $^{1}$ \quad Affiliation to be completed by the authors; pushkalgupta2005@gmail.
 
 \informedconsent{Not applicable.}
 
-\dataavailability{The dataset analysed is publicly available on figshare at \url{https://doi.org/10.6084/m9.figshare.30022441}~\cite{song2025figshare}. All code, the TLA$^+$ specification, the simulation, every generated artifact and the scripts that regenerate this manuscript's numbers and figures are available in the project repository (TODO(authors): insert the public repository URL and an archived release DOI, e.g., Zenodo, before submission).}
+\dataavailability{The dataset analysed is publicly available on figshare at \url{https://doi.org/10.6084/m9.figshare.30022441}~\cite{song2025figshare}. All code, the TLA$^+$ specification, the simulation, every generated artifact and the scripts that regenerate this manuscript's numbers and figures are available in the project repository at \url{https://github.com/Pushkal-Gupta/IMU-Based-Assistance-Dog-Alert-Verification-and-Emergency-Escalation-System}.}
 
-\acknowledgments{The authors thank Brady et al. for releasing their annotated dataset, without which this work could not have been done. During the preparation of this work the authors used Claude (Anthropic) to assist with software implementation, statistical analysis, formal specification, literature verification and drafting of the manuscript. The authors reviewed and edited all generated material, verified every reference against its DOI, reproduced every reported number from the released code, and take full responsibility for the content of this publication.}
-% TODO(authors): review the GenAI statement above against MDPI's current policy and edit it to describe your actual use accurately.
+\acknowledgments{The author thanks Brady et al. for releasing their annotated dataset, without which this work could not have been done. During the preparation of this work the author used Claude (Anthropic) to assist with software implementation, statistical analysis, formal specification, literature verification and drafting of the manuscript. The author reviewed and edited all generated material, verified every reference against its DOI, reproduced every reported number from the released code, and takes full responsibility for the content of this publication.}
 
-\conflictsofinterest{The authors declare no conflicts of interest.}
+\conflictsofinterest{The author declares no conflicts of interest.}
 
 \abbreviations{Abbreviations}{
 The following abbreviations are used in this manuscript:
@@ -94,16 +91,24 @@ The following abbreviations are used in this manuscript:
 
 \noindent
 \begin{tabular}{@{}ll}
+ANOVA & analysis of variance\\
 AUC & area under the receiver operating characteristic curve\\
 BLE & Bluetooth Low Energy\\
+CDF & cumulative distribution function\\
 CI & confidence interval\\
 CNN & convolutional neural network\\
 DFT & discrete Fourier transform\\
-FA/h & false alarms per hour of spin-free motion\\
+FA/h & false alarms per hour (of spin-free exposure when measured)\\
 IMU & inertial measurement unit\\
 LOGO & leave-one-group-out cross-validation\\
 LODO & leave-one-dog-out cross-validation\\
+PERS & personal emergency response system\\
+RBF & radial basis function\\
 RF & random forest\\
+ROCKET & random convolutional kernel transform\\
+SUDEP & sudden unexpected death in epilepsy\\
+SVM & support-vector machine\\
+TLA$^+$ & Temporal Logic of Actions (specification language)\\
 TLC & the TLA$^+$ explicit-state model checker
 \end{tabular}
 }

@@ -27,15 +27,13 @@
 
 These need your input. Each is marked `TODO(authors)` in the source; `grep -rn "TODO(authors)" paper/` finds them all.
 
-- [ ] **Author names and order.** The manuscript uses "Pushkal Gupta and Vanka Kaushik", and citations as "Gupta, P.; Kaushik, V.". If Vanka is the family name, change `\AuthorCitation` to "Vanka, K." and `\Author` accordingly.
-- [ ] **Affiliations**: department, institution, city, postcode and country for each author, plus e-mail addresses.
-- [ ] **ORCID iDs**: add `\newcommand{\orcidauthorA}{…}` and `\orcidA{}` after each name.
-- [ ] **CRediT contributions.** The current roles are a placeholder; edit them to reflect who did what.
-- [ ] **GenAI disclosure.** Methods (§3.10 "Use of generative AI") and the Acknowledgments both disclose AI assistance. Check them against MDPI's current ethics page (mdpi.com/ethics) and edit them to describe your use accurately. Also state it in the cover letter, which already does.
+- [x] **Author, affiliation, e-mail and ORCID iD.** Single-author paper (Pushkal Gupta); citation form "Gupta, P.".
+- [ ] **CRediT contributions.** Single-author statement in `main.tex` (`\authorcontributions`); check it reads as you want.
+- [ ] **GenAI disclosure.** Methods (§3.10 "Use of generative AI") and the Acknowledgments both disclose AI assistance. Check them against MDPI's current ethics page (mdpi.com/ethics) and edit them to describe your use accurately.
+- [ ] **Consider adding your supervisor** as a co-author or acknowledging them, if they contributed. Single-student-author submissions are fine at *Sensors*, but a faculty corresponding author is common.
 - [ ] **Public code and data.**
-  1. Push the repository to a public host (GitHub).
-  2. Archive a release on Zenodo to get a DOI.
-  3. Put both in the Data Availability statement.
+  1. ~~Push the repository to a public host~~ (done; the URL is in the Data Availability statement and cover letter).
+  2. Recommended: link the repo to Zenodo, publish a GitHub release, and add the DOI to the Data Availability statement next to the URL.
 - [ ] **Suggested reviewers.** MDPI asks for 3–5, with no conflicts and from different institutions. Suggested profiles, to be filled with names you check yourself:
   - a researcher in canine wearable or behaviour sensing (animal–computer interaction);
   - a researcher in wearable seizure detection or its validation;
@@ -60,13 +58,14 @@ These need your input. Each is marked `TODO(authors)` in the source; `grep -rn "
 - [x] Generative-AI use disclosed in Materials and Methods and Acknowledgments
 - [x] References: 72 entries, each verified against its DOI or a stable URL (`references_notes.md`); MDPI BibTeX style
 - [x] Figures as vector PDFs (`figures/`), each cited in the text; tables are generated
-- [x] Supplementary files (`supplementary/`): Tables S1–S3 (CSV), File S1 (TLA⁺ spec), File S2 (simulation assumptions)
-- [ ] Author details, ORCID, CRediT, public repository and DOI (§2)
-- [ ] Cover letter: fill in names and affiliations in `cover_letter.md`
+- [x] Supplementary files (`supplementary/`): Tables S1–S3 (CSV), File S1 (TLA⁺ specs: single- and two-alert), File S2 (simulation assumptions)
+- [x] Author details, ORCID, public repository
+- [x] Cover letter: names and affiliations filled; add the date on submission day
+- [ ] CRediT check, GenAI check, optional Zenodo DOI (§2)
 
 ### What to upload
 
-1. `main.tex`, `references.bib`, `sections/`, `figures/`, `generated/` and `Definitions/`. These are the LaTeX sources; MDPI recompiles them.
+1. `main.tex`, `references.bib`, `sections/`, `figures/` (including the two `proto_*.jpg` photos), `generated/` and `Definitions/`. These are the LaTeX sources; MDPI recompiles them.
 2. `build/main.pdf` (the PDF build of the manuscript).
 3. The contents of `supplementary/`, zipped.
 4. The cover letter.
@@ -77,12 +76,14 @@ These need your input. Each is marked `TODO(authors)` in the source; `grep -rn "
 
 | Question | Answer in the paper |
 |---|---|
-| "Never run on hardware." | Stated in the Abstract and Limitations. The host-verified C core, the simulated transfer (§4.5) and the explicit ESP32 non-claim pre-empt it. |
+| "Never run on hardware." | It has: a bench ESP32 prototype (Figure 3) runs the firmware and the full alert path. The ESP32 flash/RAM footprint is measured from the cross-compile (§4.5). On-device latency, power and detection are explicitly not claimed; the firmware's `PERF` command measures them when hardware is available (LOCAL_HARDWARE_SETUP.md §8). |
 | "Leave-one-group-out is not leave-one-dog-out." | §3.2 and Limitations. The session- and device-shift protocols (Table 4) bound it, and the mapping request is listed as future work. |
 | "Simulation parameters are made up." | Table 2 labels them as assumptions. The sensitivity analysis (§4.4) shows the conclusions are structural. |
 | "Why not deep learning?" | CNN and ROCKET baselines (Table 3), and the discussion of data size. |
 | "Small dataset, overlapping CIs." | Cluster-bootstrap intervals everywhere; the paper explicitly declines to rank models (§4.1). |
-| "Is the formal model faithful to the code?" | Property-based conformance tests with 10,000 examples per property. The model-to-code cross-check found a real bug (§4.3). |
+| "Is the formal model faithful to the code?" | Property-based tests tie the relay engine to the model (10,000 examples per property), and a randomised conformance test ties the production Java watchdog to it (12,000 fault schedules, mutation-checked). The model-to-code cross-checks found three real bugs (§4.3). |
+| "Model checking is only a bounded single-alert abstraction." | It now covers relay restarts and two concurrent alerts as well (40 checks, up to 8.7 M states); Limitations states what remains (three or more alerts, clock drift, providers, no refinement proof). |
+| "The backend was never built." | It is built and tested (`make backend-test`, 26 tests); the ladder-aware watchdog with orphan detection is the shipped default. Not yet run against a live relay over a network (Limitations). |
 
 ---
 

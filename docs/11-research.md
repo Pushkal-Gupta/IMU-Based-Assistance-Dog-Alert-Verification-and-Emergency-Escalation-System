@@ -22,7 +22,8 @@ make all-research    # ~25 min on 8+ cores; then paper/build/main.pdf
 | Cluster-bootstrap intervals, paired tests, session/device shift, nested gate selection, continuous streams, sensor range | `ml/scripts/run_research.py` | `ml/artifacts/research.json` |
 | CNN/ROCKET/boosting baselines, ablations, embedded size/accuracy front, sensor-transfer robustness | `ml/scripts/run_ablations.py` | `ml/artifacts/ablations.json` |
 | Monte-Carlo escalation outcomes, false-alarm burden, T1/T2 grid | `escalation/sim/run_sim.py` | `escalation/artifacts/simulation.json` |
-| TLA⁺ model checking (26 checks) | `formal/run_tlc.py` | `formal/results.json` |
+| TLA⁺ model checking (40 checks; one- and two-alert models) | `formal/run_tlc.py` | `formal/results.json` |
+| Java backend tests incl. watchdog conformance | `tools/backend_tests.py` | `backend/test-results.json` |
 | Property-based conformance tests (10,000 examples per property) | `escalation/tests/test_properties.py` | test pass/fail |
 | Host benchmark of the C core | `firmware/test/bench.c` | `firmware/test/bench*.json` |
 | C vs Python parity | `firmware/test/test_native.c` | `firmware/test/parity.log` |
