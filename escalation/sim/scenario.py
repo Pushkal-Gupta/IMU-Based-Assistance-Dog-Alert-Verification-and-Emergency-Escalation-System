@@ -85,6 +85,11 @@ class Scenario:
     # --- infrastructure ----------------------------------------------------
     #: Probability the relay phone dies during the episode (battery, crash).
     p_relay_dies: float = 0.0
+    #: Probability a relay that died comes back (reboot, battery swap).  The
+    #: relay keeps alerts in memory, so it comes back having forgotten them.
+    p_relay_restarts: float = 0.0
+    #: Seconds from death to restart, drawn uniformly.
+    restart_delay_s: tuple[float, float] = (15.0, 90.0)
     #: Probability the relay loses its data connection during the episode.
     p_partition: float = 0.0
     partition_mean_s: float = 120.0
@@ -95,6 +100,9 @@ class Scenario:
     #: "direct" is the watchdog as built; "ladder" is the proposed variant that
     #: continues the ladder on the relay's behalf (formal/Escalation.tla).
     watchdog_mode: str = "direct"
+    #: Ladder mode only: also act on an alert a live relay no longer lists in
+    #: its heartbeat (formal/Escalation.tla, OrphanCheck).
+    orphan_check: bool = False
     #: Window in which faults are drawn, seconds after the dog first alerts.
     fault_window_s: float = 240.0
 
@@ -121,4 +129,8 @@ SCENARIOS: dict[str, Scenario] = {
     ),
     "awake_partition": Scenario("awake_partition", owner=OWNER_AWAKE, p_partition=1.0),
     "awake_relay_dies": Scenario("awake_relay_dies", owner=OWNER_AWAKE, p_relay_dies=1.0),
+    "incapacitated_relay_restarts": Scenario(
+        "incapacitated_relay_restarts", owner=OWNER_INCAPACITATED, p_relay_dies=1.0,
+        p_relay_restarts=1.0,
+    ),
 }

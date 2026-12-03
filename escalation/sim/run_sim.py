@@ -86,9 +86,13 @@ def main() -> int:
     for name, sc in SCENARIOS.items():
         sc = sc.with_(**base)
         modes = ("direct", "ladder") if (sc.p_relay_dies or sc.p_partition) else ("direct",)
+        if sc.p_relay_restarts:
+            modes = modes + ("ladder_orphan",)
         for mode in modes:
-            key = name if mode == "direct" else f"{name}__ladder"
-            scenarios[key] = _clean(summarise(run_scenario(sc.with_(watchdog_mode=mode), args.n, args.seed)))
+            key = name if mode == "direct" else f"{name}__{mode}"
+            variant = sc.with_(watchdog_mode="ladder" if mode.startswith("ladder") else mode,
+                               orphan_check=mode == "ladder_orphan")
+            scenarios[key] = _clean(summarise(run_scenario(variant, args.n, args.seed)))
             s = scenarios[key]
             print(f"  {key:38s} P(human<=300s)={s['p_human_within']['300']:.3f} "
                   f"median={s['median_time_to_human_s']} skipped={s['p_caregiver_skipped']:.3f}")

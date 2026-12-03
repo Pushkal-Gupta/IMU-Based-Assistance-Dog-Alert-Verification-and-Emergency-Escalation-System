@@ -44,6 +44,7 @@ class EpisodeResult:
     page_after_owner_response: bool = False
     lost: bool = False
     relay_died_s: float | None = None
+    relay_restarted_s: float | None = None
     partition: tuple[float, float] | None = None
 
     def pages_on(self, channel: str) -> list[tuple[str, str, float]]:
@@ -126,6 +127,12 @@ def simulate_episode(sc: Scenario, rng: random.Random, sequence: int = 0) -> Epi
         partition = (math.inf, math.inf)
     if math.isfinite(relay_dies):
         result.relay_died_s = relay_dies
+    # Drawn only when enabled, so scenarios without restarts keep their
+    # random stream (and their published numbers) unchanged.
+    relay_restarts = math.inf
+    if sc.p_relay_restarts and math.isfinite(relay_dies) and rng.random() < sc.p_relay_restarts:
+        relay_restarts = relay_dies + rng.uniform(*sc.restart_delay_s)
+        result.relay_restarted_s = relay_restarts
     if t_submit is None or t_submit >= relay_dies:
         # Never detected, or the phone was already dead when the collar fired:
         # there is no relay to receive it and the backend never hears of it.
@@ -161,6 +168,8 @@ def simulate_episode(sc: Scenario, rng: random.Random, sequence: int = 0) -> Epi
     last_hb_sent = -math.inf
     next_sweep = sc.watchdog_sweep_s * math.ceil(t_submit / sc.watchdog_sweep_s)
     backend_paged = {Channel.CAREGIVER: False, Channel.EMERGENCY: False}
+    hb_owns = True          # did the last heartbeat list the alert?
+    forgotten = False       # has a restart wiped the relay's memory?
 
     def human_ack(t: float, who: str) -> None:
         if result.first_ack_s is None or t < result.first_ack_s:
@@ -169,10 +178,12 @@ def simulate_episode(sc: Scenario, rng: random.Random, sequence: int = 0) -> Epi
     t = t_submit
     while t <= sc.horizon_s:
         clock.now = t
-        relay_up = t < relay_dies
+        relay_up = t < relay_dies or t >= relay_restarts
         net_up = relay_up and not (partition[0] <= t < partition[1])
+        if t >= relay_restarts:
+            forgotten = True
 
-        if relay_up:
+        if relay_up and not forgotten:
             if owner_at is not None and t >= owner_at and owner_responded_at is None:
                 owner_responded_at = t
                 # A late tap is still a conscious owner; the engine records it
@@ -191,18 +202,22 @@ def simulate_episode(sc: Scenario, rng: random.Random, sequence: int = 0) -> Epi
         # Relay -> backend: transitions mirrored (queued while offline) and
         # heartbeats every heartbeat_s.
         if net_up:
-            if not synced:
-                synced, backend_received = True, t
-            if backend_state is None or backend_state in _PENDING:
-                backend_state = alert.state
+            if not forgotten:
+                if not synced:
+                    synced, backend_received = True, t
+                if backend_state is None or backend_state in _PENDING:
+                    backend_state = alert.state
             if t - last_hb_sent >= sc.heartbeat_s:
                 last_hb_sent = last_hb = t
+                hb_owns = (not forgotten) and alert.state.is_open
 
         # Watchdog sweep.
         if synced and t >= next_sweep:
             next_sweep += sc.watchdog_sweep_s
             if backend_state in _PENDING:
                 silent = last_hb is not None and t - last_hb > sc.watchdog_timeout_s
+                if sc.orphan_check and not hb_owns:
+                    silent = True   # alive, but no longer holds the alert
                 ceiling = t - backend_received > sc.watchdog_max_open_s
                 if sc.watchdog_mode == "direct":
                     if silent or ceiling:
@@ -219,7 +234,7 @@ def simulate_episode(sc: Scenario, rng: random.Random, sequence: int = 0) -> Epi
                         backend_state = AlertState.PENDING_CAREGIVER
 
         # Stop once nothing further can happen.
-        relay_done = (not relay_up) or alert.state.is_terminal
+        relay_done = (not relay_up) or forgotten or alert.state.is_terminal
         backend_done = (not synced) or backend_state not in _PENDING
         humans_done = all(x is None or x <= t for x in (humans.care_at, humans.emerg_at))
         if relay_done and backend_done and humans_done:

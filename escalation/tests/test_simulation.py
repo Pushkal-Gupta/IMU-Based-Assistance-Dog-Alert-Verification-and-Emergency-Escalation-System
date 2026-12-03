@@ -48,6 +48,20 @@ def test_direct_watchdog_can_skip_the_caregiver_and_ladder_watchdog_never_does()
     assert ladder["p_caregiver_skipped"] == 0.0
 
 
+def test_restarted_relay_strands_the_alert_unless_the_watchdog_checks_for_orphans():
+    # The simulation counterpart of BoundedResponseWithWatchdog under Restarts
+    # in formal/Escalation.tla: a restarted relay heartbeats normally but has
+    # forgotten the alert, so without the orphan check only the 600 s ceiling
+    # (which pages the emergency contact directly) ever closes it.
+    sc = SCENARIOS["incapacitated_relay_restarts"].with_(p_detect=1.0, latencies_s=(4.0,))
+    stranded = summarise(run_scenario(sc.with_(watchdog_mode="ladder"), 2000, seed=11))
+    orphan = summarise(run_scenario(sc.with_(watchdog_mode="ladder", orphan_check=True), 2000, seed=11))
+    assert stranded["p90_time_to_human_s"] > 600
+    assert stranded["p_caregiver_skipped"] > 0.02
+    assert orphan["p_caregiver_skipped"] == 0.0
+    assert orphan["p_human_within"]["300"] > stranded["p_human_within"]["300"] + 0.1
+
+
 def test_reliable_infrastructure_never_duplicates_or_pages_after_owner_response():
     # The simulation counterpart of the SpecReliable checks.
     for name in ("owner_awake", "owner_asleep", "owner_incapacitated"):
