@@ -21,6 +21,14 @@ stdin`` reads newline-delimited JSON detections, which is what the replay
 harness and the integration tests use, and what makes the whole relay testable
 without hardware.
 
+Bench test alerts
+-----------------
+The collar's bench hooks (serial ``TEST_ALERT`` and the gyro-threshold trigger)
+bypass the classifier.  Their alerts carry a firmware string ending in
+``-bench-threshold-test`` or ``-bench-test-alert``, and the relay drops them
+unless it was started with ``--test-mode``, so a bench trigger cannot page real
+contacts.
+
 Twilio sends the predefined trial body ``sms_event_notifications``. It does not
 send the engine's custom alert text.
 """
@@ -70,6 +78,21 @@ logger = logging.getLogger("relay")
 ALERT_SERVICE_UUID = "6f1d0001-b5a3-f393-e0a9-e50e24dcca9e"
 ALERT_CHAR_UUID = "6f1d0002-b5a3-f393-e0a9-e50e24dcca9e"
 STATUS_CHAR_UUID = "6f1d0003-b5a3-f393-e0a9-e50e24dcca9e"
+
+# The firmware names itself in ``firmware_version`` (alert payload) and
+# ``firmware`` (status payload).  Its bench hooks append these suffixes.
+TEST_FIRMWARE_SUFFIXES = ("-bench-threshold-test", "-bench-test-alert")
+
+# Reconnect backoff for the collar link.  The ceiling is short compared with the
+# owner's 60 s acknowledgement window: a collar that walks back into range
+# should be picked up well before its alert matters.
+RECONNECT_INITIAL_SECONDS = 1.0
+RECONNECT_MAX_SECONDS = 30.0
+
+
+def is_test_firmware(firmware: str | None) -> bool:
+    """True for an alert raised by a collar bench hook rather than the classifier."""
+    return bool(firmware) and str(firmware).endswith(TEST_FIRMWARE_SUFFIXES)
 
 # Exact predefined Twilio trial template tested in the Console.
 SMS_TEMPLATE = "sms_event_notifications"
@@ -331,6 +354,9 @@ class Relay:
     clock: Callable[[], float] = time.monotonic
     relay_id: str = "relay-1"
     heartbeat_seconds: float = 15.0
+    #: Accept alerts from the collar's bench hooks.  Off by default: those
+    #: alerts bypass the classifier and would page real contacts.
+    test_mode: bool = False
 
     def __post_init__(self) -> None:
         self.location = LocationProvider(clock=self.clock)
@@ -342,6 +368,12 @@ class Relay:
             on_suppressed=self._mirror_suppressed,
         )
         self._last_heartbeat = 0.0
+        #: Last status notification from the collar and when it arrived (relay
+        #: clock).  Kept for logging and diagnosis only: nothing alerts on it.
+        #: A "collar silent" technical alarm would change relay behaviour and
+        #: needs an issue first (AGENTS.md); see docs/13-hazards.md.
+        self.collar_status: dict | None = None
+        self.collar_last_seen: float | None = None
 
     def _mirror(self, alert) -> None:
         self.backend.report_alert(alert.as_dict())
@@ -358,6 +390,17 @@ class Relay:
 
     def handle_detection(self, payload: dict):
         """Validate and accept one detection packet from the collar."""
+        firmware = payload.get("firmware_version") if isinstance(payload, dict) else None
+        if is_test_firmware(firmware) and not self.test_mode:
+            # Rejected before the engine sees it, so no alert is created, no
+            # contact is paged and no ACK goes back; the collar stops after its
+            # retransmit budget.
+            logger.warning(
+                "Rejecting bench test alert from firmware %r (start the relay with "
+                "--test-mode to accept it)",
+                firmware,
+            )
+            return None
         try:
             detection = DetectionEvent(
                 dog_id=payload["dog_id"],
@@ -376,6 +419,24 @@ class Relay:
             return None
 
         return self.engine.submit(detection, self.location.current())
+
+    def handle_status(self, payload: dict) -> None:
+        """Record a collar status notification (logging and last-seen only)."""
+        self.collar_status = dict(payload)
+        self.collar_last_seen = self.clock()
+        logger.info(
+            "collar status: dog=%s battery=%sV firmware=%s uptime_ms=%s",
+            payload.get("dog_id"),
+            payload.get("battery_v"),
+            payload.get("firmware"),
+            payload.get("uptime_ms"),
+        )
+
+    def collar_status_age(self) -> float | None:
+        """Seconds since the last collar status, or None if none has arrived."""
+        if self.collar_last_seen is None:
+            return None
+        return max(0.0, self.clock() - self.collar_last_seen)
 
     def tick(self) -> None:
         """Process browser responses, advance timers, and inform the backend."""
@@ -558,10 +619,65 @@ def run_stdin(relay: Relay) -> int:
     return 0
 
 
+async def _tick_for(relay: Relay, seconds: float, sleep, tick_seconds: float) -> None:
+    """Keep the relay ticking for ``seconds`` while there is no collar session."""
+    remaining = seconds
+    while remaining > 0:
+        relay.tick()
+        step = min(tick_seconds, remaining)
+        await sleep(step)
+        remaining -= step
+
+
+async def supervise_collar_link(
+    relay: Relay,
+    connect_once,
+    *,
+    sleep=asyncio.sleep,
+    tick_seconds: float = 1.0,
+    initial_backoff: float = RECONNECT_INITIAL_SECONDS,
+    max_backoff: float = RECONNECT_MAX_SECONDS,
+    link_errors: tuple[type[BaseException], ...] = (OSError, asyncio.TimeoutError),
+    max_attempts: int | None = None,
+) -> int:
+    """Hold a collar session open, reconnecting with exponential backoff.
+
+    ``connect_once()`` runs one session and returns True if a collar was
+    connected (however briefly) or False if none was found.  A link error is
+    logged and retried, never fatal.
+
+    Why the relay keeps ticking between sessions: the ladder for an alert already
+    received must not stall because the collar walked out of range, and the
+    heartbeat must keep flowing so the backend watchdog does not mistake a lost
+    collar for a dead phone.  The previous single-shot ``run_ble`` returned on
+    the first disconnect, which stopped both.
+
+    ``max_attempts`` exists for tests; the relay itself runs until interrupted.
+    """
+    delay = initial_backoff
+    attempts = 0
+    while max_attempts is None or attempts < max_attempts:
+        attempts += 1
+        try:
+            had_session = await connect_once()
+        except link_errors as error:
+            logger.warning("collar link error: %s", error)
+            had_session = False
+        if had_session:
+            # A session that came up means the collar is near: retry promptly.
+            delay = initial_backoff
+        logger.warning("collar not connected; retrying in %.0f s", delay)
+        await _tick_for(relay, delay, sleep, tick_seconds)
+        if not had_session:
+            delay = min(delay * 2.0, max_backoff)
+    return 0
+
+
 def run_ble(relay: Relay, address: str | None) -> int:
-    """Subscribe to the collar's alert characteristic over BLE."""
+    """Subscribe to the collar over BLE, reconnecting whenever the link drops."""
     try:
         from bleak import BleakClient, BleakScanner
+        from bleak.exc import BleakError
     except ImportError:
         print(
             "BLE mode needs the 'bleak' library: .\\.venv\\Scripts\\python.exe "
@@ -571,22 +687,34 @@ def run_ble(relay: Relay, address: str | None) -> int:
         )
         return 2
 
-    async def main() -> int:
-        target = address
-        if target is None:
-            print("Scanning for a collar...", file=sys.stderr)
-            devices = await BleakScanner.discover(timeout=8.0)
-            for device in devices:
-                if device.name and device.name.startswith("AssistDogCollar"):
-                    target = device.address
-                    print(f"Found {device.name} at {target}", file=sys.stderr)
-                    break
+    target: str | None = address
 
-        if target is None:
-            print("No collar found; check that it is powered and advertising.", file=sys.stderr)
-            return 1
+    async def find_target() -> str | None:
+        nonlocal target
+        if target is not None:
+            return target
+        print("Scanning for a collar...", file=sys.stderr)
+        devices = await BleakScanner.discover(timeout=8.0)
+        for device in devices:
+            if device.name and device.name.startswith("AssistDogCollar"):
+                target = device.address
+                print(f"Found {device.name} at {target}", file=sys.stderr)
+                return target
+        print("No collar found; check that it is powered and advertising.", file=sys.stderr)
+        return None
 
-        async with BleakClient(target) as client:
+    async def connect_once() -> bool:
+        found = await find_target()
+        if found is None:
+            return False
+        disconnected = asyncio.Event()
+        async with BleakClient(
+            found, disconnected_callback=lambda _client: disconnected.set()
+        ) as client:
+            # The collar requests a 185-byte MTU; the alert JSON needs ~160.
+            # Logged so a truncating link is visible in the relay log.
+            logger.info("collar connected; ATT MTU %s", getattr(client, "mtu_size", "unknown"))
+
             def on_alert(_characteristic, data: bytearray) -> None:
                 try:
                     payload = json.loads(data.decode("utf-8"))
@@ -605,14 +733,34 @@ def run_ble(relay: Relay, address: str | None) -> int:
                         )
                     )
 
+            def on_status(_characteristic, data: bytearray) -> None:
+                try:
+                    relay.handle_status(json.loads(data.decode("utf-8")))
+                except (UnicodeDecodeError, json.JSONDecodeError, TypeError, ValueError):
+                    logger.error("Undecodable collar status of %d bytes", len(data))
+
             await client.start_notify(ALERT_CHAR_UUID, on_alert)
+            try:
+                await client.start_notify(STATUS_CHAR_UUID, on_status)
+            except BleakError as error:
+                # Status is diagnostic only; an older collar without it must
+                # still relay alerts.
+                logger.warning("collar status characteristic unavailable: %s", error)
             print("Subscribed; relaying alerts (Ctrl-C to stop)", file=sys.stderr)
-            while True:
+            while client.is_connected and not disconnected.is_set():
                 relay.tick()
                 await asyncio.sleep(1.0)
+        logger.warning("collar disconnected")
+        return True
 
     try:
-        return asyncio.run(main())
+        return asyncio.run(
+            supervise_collar_link(
+                relay,
+                connect_once,
+                link_errors=(BleakError, OSError, asyncio.TimeoutError, EOFError),
+            )
+        )
     except KeyboardInterrupt:
         return 0
 
@@ -632,6 +780,11 @@ def main() -> int:
     parser.add_argument("--backend", default=None, help="backend base URL, e.g. http://localhost:8080")
     parser.add_argument("--api-key", default="")
     parser.add_argument("--verbose", action="store_true")
+    parser.add_argument(
+        "--test-mode",
+        action="store_true",
+        help="accept alerts from the collar's bench test hooks (never with real contacts)",
+    )
     args = parser.parse_args()
 
     logging.basicConfig(
@@ -676,7 +829,10 @@ def main() -> int:
         backend=backend,
         dog_id=config["dog_id"],
         relay_id=config.get("relay_id", "relay-1"),
+        test_mode=args.test_mode,
     )
+    if args.test_mode:
+        logger.warning("TEST MODE: bench test alerts from the collar will be escalated")
 
     # This local control API is required by the owner/caregiver dashboard buttons.
     try:

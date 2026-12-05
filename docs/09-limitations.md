@@ -9,8 +9,13 @@
 > - §3 (MPU6050 vs Shimmer3): analysed by simulation, which finds that collar
 >   rotation, not sensor noise, is the dominant risk;
 > - §5 ("the ladder runs on the phone"): formally model-checked, which found
->   a watchdog flaw and a heartbeat-id bug. The bug is fixed; the ladder-aware
->   watchdog is specified but not yet in the Java backend.
+>   a watchdog flaw and a heartbeat-id bug. Both are fixed: the ladder-aware
+>   watchdog, with orphan detection from the alert ids in the relay heartbeat,
+>   is implemented in the Java backend (`EscalationWatchdog.java`) and
+>   conformance-tested against the model. It has not run against a live relay
+>   over a real network;
+> - hazards of the collar → relay hop, which the formal model does not cover,
+>   are listed in [13-hazards.md](13-hazards.md).
 >
 > Everything else on this page still stands.
 

@@ -246,8 +246,8 @@ which an alert exists — "the model was mostly positive over the last eight
 seconds" is not something a state machine can start a timer on.
 
 ```
-every 1.3 s:  vote ← p(spin) ≥ 0.45
-              if 2 of the last 4 windows voted and 60 s since the last alert:
+every 1.3 s:  vote ← p(spin) ≥ 0.25
+              if 3 of the last 3 windows voted and 60 s since the last alert:
                   raise ALERT(confidence = mean p of the voting windows)
                   clear the evidence buffer
 ```

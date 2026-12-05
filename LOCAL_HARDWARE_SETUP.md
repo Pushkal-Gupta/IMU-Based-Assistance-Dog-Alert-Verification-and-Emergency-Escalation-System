@@ -76,7 +76,7 @@ Start the relay, which scans for the BLE device name `AssistDogCollar-stuart`:
 py -3.11 gateway\relay.py --config gateway\relay_config.json --source ble --backend http://127.0.0.1:8080 --verbose
 ```
 
-Wait until it says it found the collar and subscribed to notifications. Leave this terminal running. The relay's notification transport is console-only in this repository; it is not an installed Android/iOS app and it will not send real SMS/push messages.
+Wait until it says it found the collar and subscribed to notifications. Leave this terminal running. If the collar goes out of range or resets, the relay reconnects on its own with backoff (1 s up to 30 s). For the bench `TEST_ALERT` steps below, add `--test-mode`: without it the relay rejects alerts whose firmware string ends in `-bench-test-alert` or `-bench-threshold-test`, so a bench trigger cannot page real contacts. Use `--test-mode` only with fake contacts. The relay's notification transport is console-only in this repository; it is not an installed Android/iOS app and it will not send real SMS/push messages.
 
 ## 5. Flash the adapted ESP32 collar firmware
 
@@ -86,7 +86,7 @@ Wait until it says it found the collar and subscribed to notifications. Leave th
 4. Open Serial Monitor at **115200 baud**. The startup log should include the model/gate configuration, successful sensor startup, BLE advertising as `AssistDogCollar-stuart`, and `armed`.
 5. Because this version is configured for the observed WHO_AM_I `0x70`, the firmware accepts that compatible device identity. The previous raw-read sketch is no longer needed after this firmware is flashed.
 
-The adapted sketch uses your current pins and compiles in a bench-only `TEST_ALERT` command. SD-card initialisation is disabled for now so SPI does not reconfigure GPIO 18/19.
+The adapted sketch uses your current pins. The bench-only `TEST_ALERT` command (and the gyro-threshold test mode) are compiled in only when `ENABLE_SERIAL_TEST_ALERTS` is set to `1` near the top of `collar.ino`; the default is `0`. Set it to `1` for sections 6 and 8, and back to `0` afterwards. `PERF` and `PERF_RESET` work either way. SD-card initialisation is disabled for now so SPI does not reconfigure GPIO 18/19.
 
 ## 6. Verify the complete ESP32 → BLE → relay → dashboard route
 
@@ -143,4 +143,4 @@ The relay terminal prints each local notification attempt and the dashboard trac
 
 ## Safety and deployment limitations
 
-This is a research/bench prototype, not a certified medical or animal-safety product. Do not rely on it for seizure warning or emergency response, and do not attach it to a dog for real-world reliance. BLE range, the model's performance on this IMU, power/battery safety, contact delivery, phone background operation, authentication, and durable production storage need separate validation. Set `ENABLE_SERIAL_TEST_ALERTS` to `0` in `collar.ino` before any non-demo testing, and do not treat this Python PC relay as a mobile phone app.
+This is a research/bench prototype, not a certified medical or animal-safety product. Do not rely on it for seizure warning or emergency response, and do not attach it to a dog for real-world reliance. BLE range, the model's performance on this IMU, power/battery safety, contact delivery, phone background operation, authentication, and durable production storage need separate validation. Keep `ENABLE_SERIAL_TEST_ALERTS` at its default `0` in `collar.ino` for any non-demo testing, and do not treat this Python PC relay as a mobile phone app.

@@ -26,7 +26,7 @@ Code: `ml/canine_alert/`. Results: [07-evaluation.md](07-evaluation.md).
  p(spin)              random forest
       │
       ▼ verify                              verification.py   ← ours
- ALERT                2 of the last 4 windows at p ≥ 0.45, then 60 s refractory
+ ALERT                3 of the last 3 windows at p ≥ 0.25, then 60 s refractory
 ```
 
 ---
@@ -171,13 +171,20 @@ side by side so the trade is visible rather than assumed.
 
 ## 7. The verification gate (ours)
 
+The shipped policy is **K = 3 of the last N = 3 windows at p ≥ 0.25**, with a
+60 s refractory period. These values are generated, not hand-written: the source
+of truth is `CA_VERIFY_K`, `CA_VERIFY_N`, `CA_VOTE_THRESHOLD` and
+`CA_REFRACTORY_MS` in `firmware/collar/src/model.h` (exported from
+`ml/artifacts/firmware_export.json`). How the operating point was chosen is in
+[07-evaluation.md §4](07-evaluation.md#4-the-verification-gate-ours).
+
 ```
 every 1.3 s:
     p ← classify(last 133 samples)
-    vote ← (p ≥ 0.45)
-    push vote into a 4-slot circular buffer
+    vote ← (p ≥ 0.25)
+    push vote into an N = 3 slot circular buffer
 
-    if votes_in_buffer ≥ 2:
+    if votes_in_buffer ≥ 3:
         if time_since_last_alert ≥ 60 s:
             emit ALERT(confidence = mean p of the voting windows)
             clear the buffer
@@ -185,9 +192,12 @@ every 1.3 s:
 
 Three properties, each deliberate:
 
-**K of the last N, not K consecutive.** A dog's spin is not perfectly uniform;
-requiring consecutive positives would fail on a single low-confidence window in
-the middle of a genuine alert.
+**K of the last N, which at the shipped 3-of-3 is K consecutive.** The gate
+is written as K-of-N because a dog's spin is not perfectly uniform, and a
+policy with N > K tolerates one low-confidence window in the middle of a genuine
+alert. The selected operating point has N = K = 3, so as shipped it does *not*
+tolerate such a dip: it buys a lower false-alarm rate with a low vote threshold
+(0.25) instead.
 
 **The buffer is cleared after firing.** Without this the gate re-fires on the
 same stale evidence the instant the refractory period ends, turning one episode

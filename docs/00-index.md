@@ -45,6 +45,7 @@ numbers in 07 where they differ.
 | 09 | [Limitations](09-limitations.md) | What is not validated, and what would have to change |
 | 10 | [Developer guide](10-developer-guide.md) | Setup, repository tour, recipes, extension points, testing, debugging, performance |
 | 11 | [Research programme](11-research.md) | The paper in `paper/`: what each analysis is, how to regenerate it, what it changed |
+| 13 | [Hazards](13-hazards.md) | ISO 14971-style hazard table: what can hurt someone, what controls it, what is still open ([CSV](hazards.csv)) |
 
 ## Where the numbers come from
 
@@ -58,6 +59,7 @@ generated artifact:
 | `ml/artifacts/firmware_export.json` | `ml/scripts/export_firmware_model.py` | docs 03, 05 |
 | `docs/figures/*.png` | `ml/scripts/make_figures.py` | docs 01, 07 |
 | `firmware/collar/src/model.h` | `ml/scripts/export_firmware_model.py` | the firmware itself |
+| `firmware/test/esp32_cycles.json` | `tools/esp32_cycle_estimate.py` (estimate, not a measurement) | doc 05 |
 
 To regenerate everything:
 

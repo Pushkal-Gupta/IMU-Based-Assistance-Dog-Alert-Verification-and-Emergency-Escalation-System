@@ -24,7 +24,7 @@
  * 133-point DFT per signal) is kept off it.
  *
  * Board:    ESP32-WROOM-32 DevKit
- * Toolchain: Arduino IDE 2.3.x with esp32 board support 2.0.x
+ * Toolchain: Arduino IDE 2.3.x with esp32 board support 3.3.x (core 3.x timer API)
  * Libraries: Wire, SPI, SD, ESP32 BLE Arduino (bundled with the core)
  *
  * Wiring is documented in docs/05-hardware.md.
@@ -55,8 +55,13 @@ extern "C" {
 
 #define FIRMWARE_VERSION "1.0.0-bench"
 
-/* Bench integration only: allows a manual test alert over BLE. Set to 0 before any non-demo use. */
-#define ENABLE_SERIAL_TEST_ALERTS 1
+/* Bench integration only: TEST_ALERT and the gyro-threshold trigger, both of
+ * which bypass the classifier and would page real contacts through a live relay.
+ * Off by default; build with 1 only on the bench.  Alerts raised by these hooks
+ * carry a firmware string ending in "-test-alert" or "-threshold-test", and the
+ * relay rejects them unless it runs with --test-mode.  The PERF commands do not
+ * depend on this flag. */
+#define ENABLE_SERIAL_TEST_ALERTS 0
 /* MicroSD is deferred. Do not initialise SPI while GPIO18/19 are used by the red LED and buzzer. */
 #define ENABLE_SD_LOGGING 0
 
@@ -78,6 +83,7 @@ static const uint8_t MPU_PWR_MGMT_1 = 0x6B;
 static const uint8_t MPU_CONFIG = 0x1A;
 static const uint8_t MPU_GYRO_CONFIG = 0x1B;
 static const uint8_t MPU_ACCEL_CONFIG = 0x1C;
+static const uint8_t MPU_ACCEL_CONFIG2 = 0x1D; /* MPU-6500/9250 only */
 static const uint8_t MPU_ACCEL_XOUT_H = 0x3B;
 static const uint8_t MPU_WHO_AM_I = 0x75;
 
@@ -87,12 +93,22 @@ static const uint8_t MPU_WHO_AM_I = 0x75;
  * crash anything; it quietly moves every feature off the model's operating
  * point, which is the hardest class of bug to notice in the field.
  *
- * Ranges are chosen to match the spin's dynamics: a trained spin peaks around
- * 500-600 deg/s, so +/-2000 deg/s leaves headroom without wasting resolution,
- * and +/-8 g covers the impulsive paw-strikes during a rapid turn. */
+ * Ranges: +/-8 g covers the impulsive paw-strikes during a rapid turn.  The gyro
+ * is configured at +/-2000 deg/s so it never wraps, but every reading is then
+ * clamped to the training full scale (GYRO_TRAINING_FULL_SCALE_DPS, see
+ * mpu_read_sample()). */
 static const float ACCEL_LSB_PER_G = 4096.0f;   /* +/-8 g  */
 static const float GYRO_LSB_PER_DPS = 16.4f;    /* +/-2000 deg/s */
 static const float GRAVITY_M_S2 = 9.80665f;
+
+/* The Shimmer3 recordings the model was trained on saturate at +/-500 deg/s
+ * (about 3% of spin samples sit on the rail).  A +/-2000 deg/s sensor reports
+ * the real 600-900 deg/s peaks instead, which pushes max/RMS/kurtosis-type
+ * features beyond anything the forest saw in training.  Clamping on the device
+ * reproduces the training sensor's saturation, so the feature distribution
+ * matches the one the model was fitted on.  It is done here, not in the
+ * portable core, so host C/Python feature parity is untouched. */
+static const float GYRO_TRAINING_FULL_SCALE_DPS = 500.0f;
 
 /* Sampling period derived from the exported model, so retraining at a different
  * rate cannot leave the firmware sampling at the old one. */
@@ -111,13 +127,19 @@ static const uint32_t SAMPLE_PERIOD_US =
 static const uint32_t ALERT_RETRANSMIT_MS = 3000u;
 static const uint8_t ALERT_MAX_RETRANSMITS = 10u;
 
+/* Local annunciation when the phone has not acknowledged an alert.  The link is
+ * most likely to be down in the ordinary case (dog in another room from the
+ * phone), and then the collar's buzzer is the only path left. */
+static const uint32_t ALERT_LOCAL_ALARM_AFTER_MS = 30000u;
+static const uint32_t ALERT_LOCAL_ALARM_REPEAT_MS = 10000u;
+
 /* ------------------------------------------------------------------------ */
 /* state                                                                    */
 /* ------------------------------------------------------------------------ */
 
 static ca_ring g_ring;
 static ca_verify_gate g_gate;
-static ca_scratch g_scratch;                    /* ~12 kB; must not be on a stack */
+static ca_scratch g_scratch;                    /* ~6.7 kB; must not be on a stack */
 static ca_real g_features[CA_FEATURE_COUNT];
 static ca_real g_window[CA_WINDOW_SAMPLES * CA_N_CHANNELS];
 
@@ -130,6 +152,9 @@ static uint32_t g_alert_sequence = 0u;
 static bool g_alert_outstanding = false;
 static uint32_t g_alert_last_sent_ms = 0u;
 static uint8_t g_alert_send_count = 0u;
+static uint32_t g_alert_raised_ms = 0u;
+static uint32_t g_alert_last_local_alarm_ms = 0u;
+static bool g_alert_local_alarm_sounded = false;
 static char g_alert_payload[192];
 
 static portMUX_TYPE g_timer_mux = portMUX_INITIALIZER_UNLOCKED;
@@ -142,7 +167,9 @@ static hw_timer_t *g_sample_timer = nullptr;
 static volatile float g_latest_gyro_mag_dps = 0.0f;
 static volatile uint32_t g_sample_counter = 0u;
 static bool g_threshold_test_mode = false;
-static bool g_next_alert_is_threshold_test = false;
+/* Non-null for an alert raised by a bench hook: the firmware string to send
+ * instead of FIRMWARE_VERSION, so the relay can refuse it outside test mode. */
+static const char *g_next_alert_test_firmware = nullptr;
 static float g_test_gyro_threshold_dps = 250.0f;
 static uint8_t g_test_consecutive_samples = 0u;
 static uint32_t g_last_test_trigger_ms = 0u;
@@ -216,6 +243,22 @@ static bool mpu_begin()
      * collar rattle and paw impact ringing. */
     mpu_write(MPU_CONFIG, 0x04);
 
+    /* On the MPU-6500/9250 class (WHO_AM_I 0x70 / 0x71) CONFIG's DLPF_CFG filters
+     * only the gyro and temperature sensor; the accelerometer has its own DLPF in
+     * ACCEL_CONFIG2 (0x1D), whose reset value leaves it at its widest bandwidth
+     * (hundreds of Hz).  Without this write the accelerometer is sampled at
+     * 51.2 Hz with no effective anti-alias filter.
+     *   bits 7:4  reserved, 0
+     *   bit  3    ACCEL_FCHOICE_B = 0  (use the DLPF, not the bypass)
+     *   bits 2:0  A_DLPF_CFG = 4      (20 Hz, MPU-6500 register map rev 2.1;
+     *                                  21.2 Hz, MPU-9250 register map rev 1.6)
+     * The MPU-6050 has no register at 0x1D in this role, so it is skipped.
+     * GYRO_CONFIG below writes FCHOICE_B = 00, which keeps the 6500's gyro on
+     * the DLPF_CFG = 4 setting as well. */
+    if (who == 0x70 || who == 0x71) {
+        mpu_write(MPU_ACCEL_CONFIG2, 0x04);
+    }
+
     mpu_write(MPU_ACCEL_CONFIG, 0x10); /* +/-8 g */
     mpu_write(MPU_GYRO_CONFIG, 0x18);  /* +/-2000 deg/s */
     delay(50);
@@ -244,9 +287,13 @@ static bool mpu_read_sample(ca_real *out)
     out[1] = ((ca_real)raw[1] / ACCEL_LSB_PER_G) * GRAVITY_M_S2;
     out[2] = ((ca_real)raw[2] / ACCEL_LSB_PER_G) * GRAVITY_M_S2;
     /* raw[3] is temperature, unused. */
-    out[3] = (ca_real)raw[4] / GYRO_LSB_PER_DPS;
-    out[4] = (ca_real)raw[5] / GYRO_LSB_PER_DPS;
-    out[5] = (ca_real)raw[6] / GYRO_LSB_PER_DPS;
+    /* Clamp to the training sensor's full scale; see GYRO_TRAINING_FULL_SCALE_DPS. */
+    for (int axis = 0; axis < 3; ++axis) {
+        ca_real dps = (ca_real)raw[4 + axis] / GYRO_LSB_PER_DPS;
+        if (dps > GYRO_TRAINING_FULL_SCALE_DPS) dps = GYRO_TRAINING_FULL_SCALE_DPS;
+        if (dps < -GYRO_TRAINING_FULL_SCALE_DPS) dps = -GYRO_TRAINING_FULL_SCALE_DPS;
+        out[3 + axis] = dps;
+    }
     return true;
 }
 
@@ -298,6 +345,14 @@ class AlertAckCallbacks : public BLECharacteristicCallbacks {
 static void ble_begin()
 {
     BLEDevice::init("AssistDogCollar-" DOG_ID);
+    /* The alert JSON is ~130-160 bytes and the status JSON ~90 bytes, but the
+     * default ATT MTU of 23 allows only 20-byte notifications, and notify()
+     * silently truncates to MTU-3.  A central that does not raise the MTU itself
+     * (Android without requestMtu()) would get truncated JSON, never ACK, and the
+     * alert would be lost.  185 is the common iOS/Android ceiling and fits both
+     * payloads.  The central still has to agree: the effective MTU is the
+     * minimum of the two requests. */
+    BLEDevice::setMTU(185);
     g_server = BLEDevice::createServer();
     g_server->setCallbacks(new ConnectionCallbacks());
 
@@ -376,11 +431,14 @@ static void raise_alert(const ca_alert &alert)
              DOG_ID, (unsigned long)g_alert_sequence,
              (unsigned long)alert.timestamp_ms, (double)alert.confidence,
              alert.votes, alert.window_count,
-             g_next_alert_is_threshold_test ? "1.0.0-bench-threshold-test" : FIRMWARE_VERSION);
-    g_next_alert_is_threshold_test = false;
+             g_next_alert_test_firmware != nullptr ? g_next_alert_test_firmware : FIRMWARE_VERSION);
+    g_next_alert_test_firmware = nullptr;
 
     g_alert_outstanding = true;
     g_alert_send_count = 0u;
+    g_alert_raised_ms = millis();
+    g_alert_last_local_alarm_ms = 0u;
+    g_alert_local_alarm_sounded = false;
     g_ack_pending_since_us = 0u;
     g_alert_last_sent_ms = 0u; /* forces an immediate first transmission */
 
@@ -442,11 +500,12 @@ static void print_perf()
                   (unsigned long)(g_ack_n ? g_ack_ms_min : 0u), (unsigned long)g_ack_ms_max);
 }
 
-#if ENABLE_SERIAL_TEST_ALERTS
 /*
- * Bench-only end-to-end test. Open Serial Monitor at 115200 baud, ensure the
- * Python BLE relay is already connected, then send TEST_ALERT. This deliberately
- * bypasses the classifier and tests only BLE -> relay -> backend -> dashboard.
+ * Serial commands.  PERF and PERF_RESET are always available.  The bench-only
+ * hooks (TEST_ALERT, TEST_MODE, THRESHOLD, TEST_STATUS) exist only when built
+ * with ENABLE_SERIAL_TEST_ALERTS: they bypass the classifier and test only
+ * BLE -> relay -> backend -> dashboard, and the relay must run with --test-mode
+ * to accept what they raise.
  */
 static char g_serial_command[32];
 static size_t g_serial_command_len = 0;
@@ -460,7 +519,13 @@ static void service_serial_test_command()
         }
         if (ch == '\n') {
             g_serial_command[g_serial_command_len] = '\0';
-            if (strcmp(g_serial_command, "TEST_MODE ON") == 0) {
+            if (strcmp(g_serial_command, "PERF") == 0) {
+                print_perf();
+            } else if (strcmp(g_serial_command, "PERF_RESET") == 0) {
+                reset_perf();
+                Serial.println("PERF counters reset");
+#if ENABLE_SERIAL_TEST_ALERTS
+            } else if (strcmp(g_serial_command, "TEST_MODE ON") == 0) {
                 g_threshold_test_mode = true;
                 g_test_consecutive_samples = 0u;
                 g_last_seen_sample_counter = g_sample_counter;
@@ -485,11 +550,6 @@ static void service_serial_test_command()
                 Serial.printf("test_mode=%s threshold=%.1f deg/s latest_gyro_magnitude=%.1f deg/s\n",
                               g_threshold_test_mode ? "ON" : "OFF", g_test_gyro_threshold_dps,
                               (double)g_latest_gyro_mag_dps);
-            } else if (strcmp(g_serial_command, "PERF") == 0) {
-                print_perf();
-            } else if (strcmp(g_serial_command, "PERF_RESET") == 0) {
-                reset_perf();
-                Serial.println("PERF counters reset");
             } else if (strcmp(g_serial_command, "TEST_ALERT") == 0) {
                 if (!g_alert_outstanding) {
                     ca_alert test = {};
@@ -499,13 +559,19 @@ static void service_serial_test_command()
                     test.votes = CA_VERIFY_K;
                     test.window_count = CA_VERIFY_N;
                     Serial.println("BENCH TEST: injecting a synthetic alert (classifier bypassed)");
+                    g_next_alert_test_firmware = FIRMWARE_VERSION "-test-alert";
                     raise_alert(test);
                 } else {
                     Serial.println("TEST_ALERT ignored: an alert is already outstanding");
                 }
+#endif
             } else if (g_serial_command_len > 0) {
                 Serial.printf("Unknown serial command: %s\n", g_serial_command);
+#if ENABLE_SERIAL_TEST_ALERTS
                 Serial.println("Commands: PERF | PERF_RESET | TEST_ALERT | TEST_MODE ON | TEST_MODE OFF | THRESHOLD <deg/s> | TEST_STATUS");
+#else
+                Serial.println("Commands: PERF | PERF_RESET (test hooks need ENABLE_SERIAL_TEST_ALERTS)");
+#endif
             }
             g_serial_command_len = 0;
         } else if (g_serial_command_len < sizeof(g_serial_command) - 1) {
@@ -513,35 +579,69 @@ static void service_serial_test_command()
         }
     }
 }
-#endif
+
+/* Sound the buzzer again while an alert has gone unacknowledged too long.
+ *
+ * Why: when the BLE link is down, nothing has left the collar, and the relay is
+ * healthy and heartbeating with no open alert, so neither the relay's ladder nor
+ * the backend watchdog can know an alert exists.  The only annunciation left is
+ * on the collar.  A single chirp at raise time is easy to miss; a buzzer that
+ * repeats every ALERT_LOCAL_ALARM_REPEAT_MS after ALERT_LOCAL_ALARM_AFTER_MS
+ * without an ACK is not.  It stops only when the relay ACKs (there is no local
+ * silence button yet). */
+static void service_local_alarm(uint32_t now)
+{
+    if ((now - g_alert_raised_ms) < ALERT_LOCAL_ALARM_AFTER_MS) {
+        return;
+    }
+    if (g_alert_local_alarm_sounded &&
+        (now - g_alert_last_local_alarm_ms) < ALERT_LOCAL_ALARM_REPEAT_MS) {
+        return;
+    }
+    g_alert_local_alarm_sounded = true;
+    g_alert_last_local_alarm_ms = now;
+    digitalWrite(PIN_LED_ALERT, HIGH); /* stays on until the ACK clears it */
+    tone(PIN_BUZZER, 2000, 300);       /* non-blocking with a duration */
+    Serial.println("alert unacknowledged; local alarm");
+}
 
 static void service_outstanding_alert()
 {
     if (!g_alert_outstanding) {
         return;
     }
-    uint32_t now = millis();
+    const uint32_t now = millis();
+    service_local_alarm(now);
+
+    /* Only a notification actually sent over a live link counts as a
+     * (re)transmission.  The earlier code advanced the counter on every 3 s
+     * tick whether or not a phone was connected, so an alert raised while the
+     * link was down was "given up" after ~30 s without ever being sent.  While
+     * disconnected the alert therefore stays outstanding indefinitely, and the
+     * first notification goes out as soon as the relay reconnects. */
+    if (!g_phone_connected || g_alert_characteristic == nullptr) {
+        return;
+    }
     if (g_alert_last_sent_ms != 0u && (now - g_alert_last_sent_ms) < ALERT_RETRANSMIT_MS) {
         return;
     }
     if (g_alert_send_count >= ALERT_MAX_RETRANSMITS) {
-        /* Give up transmitting, but keep the red LED on and the line on the SD
-         * card: the alert happened whether or not the phone heard about it, and
-         * the caregiver's log must show that the link failed. */
-        Serial.println("alert retransmission exhausted; phone never acknowledged");
-        log_line("{\"event\":\"relay_unreachable\"}");
+        /* The relay received ALERT_MAX_RETRANSMITS copies over a live link and
+         * acknowledged none, so it is refusing the alert (for example a test
+         * alert outside --test-mode) or cannot parse it.  Repeating the same
+         * bytes will not change that.  SD logging is disabled in this build, so
+         * the serial console is the only record. */
+        Serial.println("alert retransmission exhausted over a live link; relay never acknowledged");
+        log_line("{\"event\":\"relay_never_acknowledged\"}");
         g_alert_outstanding = false;
         return;
     }
 
-    if (g_phone_connected && g_alert_characteristic != nullptr) {
-        g_alert_characteristic->setValue((uint8_t *)g_alert_payload,
-                                         strlen(g_alert_payload));
-        g_alert_characteristic->notify();
-        if (g_ack_pending_since_us == 0u) {
-            /* Round trip is timed from the first notification actually sent. */
-            g_ack_pending_since_us = micros();
-        }
+    g_alert_characteristic->setValue((uint8_t *)g_alert_payload, strlen(g_alert_payload));
+    g_alert_characteristic->notify();
+    if (g_ack_pending_since_us == 0u) {
+        /* Round trip is timed from the first notification actually sent. */
+        g_ack_pending_since_us = micros();
     }
     g_alert_last_sent_ms = now;
     ++g_alert_send_count;
@@ -650,8 +750,9 @@ void setup()
 
     ble_begin();
 
-    /* Core 0 does nothing but sample, so the 133-point DFTs on core 1 cannot
-     * stretch the sampling interval and distort the spectral features. */
+    /* The sampler runs on core 0 so the 133-point DFTs on core 1 cannot stretch
+     * the sampling interval.  Core 0 is not exclusive: Arduino-ESP32 also pins
+     * the BT controller and Bluedroid host there. */
     /* Arduino-ESP32 core 3.x timer API: configure a 1 MHz timer (1 us/tick). */
     g_sample_timer = timerBegin(1000000);
     timerAttachInterrupt(g_sample_timer, &on_sample_timer);
@@ -666,9 +767,7 @@ void setup()
 
 void loop()
 {
-#if ENABLE_SERIAL_TEST_ALERTS
     service_serial_test_command();
-#endif
     static uint32_t last_classification_ms = 0u;
     static uint32_t last_status_ms = 0u;
 
@@ -735,7 +834,7 @@ void loop()
             test.confidence = 0.95f;
             test.votes = TEST_REQUIRED_CONSECUTIVE_SAMPLES;
             test.window_count = TEST_REQUIRED_CONSECUTIVE_SAMPLES;
-            g_next_alert_is_threshold_test = true;
+            g_next_alert_test_firmware = FIRMWARE_VERSION "-threshold-test";
             g_last_test_trigger_ms = now;
             g_test_consecutive_samples = 0u;
             Serial.println("THRESHOLD TEST TRIGGER: real IMU threshold crossed; ML bypassed");
