@@ -11,7 +11,7 @@ PORT   ?= 8080
 
 .PHONY: help artifacts experiments export vectors figures test test-ml \
         test-escalation test-gateway test-firmware demo replay serve seed clean clean-all \
-        all-research research ablations simulation formal properties bench esp32-size backend-test numbers \
+        all-research research turn-angle ablations simulation sensitivity formal properties bench esp32-size backend-test numbers \
         paper-figures paper paper-check
 
 help:
@@ -30,14 +30,16 @@ help:
 	@echo "  research (the paper in paper/):"
 	@echo "  make all-research    every analysis below, in dependency order"
 	@echo "  make research        intervals, shift, nested, continuous -> ml/artifacts/research.json"
+	@echo "  make turn-angle      pre-specified turn-angle evaluation  -> ml/artifacts/turn_angle.json"
 	@echo "  make ablations       baselines, ablations, robustness     -> ml/artifacts/ablations.json"
 	@echo "  make simulation      Monte-Carlo escalation outcomes      -> escalation/artifacts/simulation.json"
+	@echo "  make sensitivity     LHS + PRCC over the assumptions      -> ml/artifacts/sim_sensitivity.json"
 	@echo "  make formal          TLC model checking                   -> formal/results.json"
 	@echo "  make properties      10k-example property tests on the engine"
 	@echo "  make bench           host benchmark of the C core         -> firmware/test/bench*.json"
 	@echo "  make esp32-size      ESP32 cross-compile footprint        -> firmware/test/esp32_build.json"
 	@echo "  make backend-test    Java backend + watchdog conformance  -> backend/test-results.json"
-	@echo "  make paper           numbers, figures, PDF                -> paper/build/main.pdf"
+	@echo "  make paper           numbers, figures, PDFs, highlights   -> paper/build/"
 	@echo
 	@echo "  backend/ (Jakarta EE) needs Maven and is not built by these targets:"
 	@echo "      mvn -f backend/pom.xml package"
@@ -85,17 +87,29 @@ firmware/test/vectors.bin:
 
 # --- research: everything the paper reports ------------------------------- #
 # Order matters: the simulation reads research.json, the paper reads all.
-all-research: artifacts research ablations simulation formal properties bench test-firmware paper
+all-research: artifacts research turn-angle ablations simulation sensitivity formal properties bench test-firmware paper
 	@echo "\nall research artifacts and the paper regenerated"
 
 research:
 	$(PYTHON) ml/scripts/run_research.py
+
+# The analysis plan (docs/12-analysis-plan.md, tag analysis-plan-v1) was fixed
+# before this was first run; the simulation reads its bootstrap draws.
+turn-angle:
+	$(PYTHON) ml/scripts/run_turn_angle.py
 
 ablations:
 	$(PYTHON) ml/scripts/run_ablations.py
 
 simulation:
 	$(PYTHON) -m escalation.sim.run_sim
+
+# Latin hypercube over the assumed response parameters (stdlib), then PRCC and
+# percentile bands (numpy/scipy) -> escalation/artifacts/sensitivity.json and
+# ml/artifacts/sim_sensitivity.json.
+sensitivity:
+	$(PYTHON) -m escalation.sim.lhs
+	$(PYTHON) ml/scripts/sim_sensitivity.py
 
 TLA_JAR := formal/tla2tools.jar
 TLA_URL := https://github.com/tlaplus/tlaplus/releases/download/v1.8.0/tla2tools.jar
@@ -132,6 +146,7 @@ paper-figures:
 # Needs tectonic and ghostscript (brew install tectonic ghostscript).
 paper: numbers paper-figures
 	$(PYTHON) paper/scripts/make_supplementary.py
+	$(PYTHON) paper/scripts/make_highlights.py
 	paper/scripts/build_pdf.sh
 
 # --- demo ------------------------------------------------------------------ #
