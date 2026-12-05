@@ -9,7 +9,10 @@ from canine_alert.robustness import random_rotations
 from canine_alert.turn_angle import (
     TurnAngleDetector,
     gravity_direction,
+    tilt_deg,
     trailing_turn,
+    unmasked_exposure_s,
+    vector_turn,
     vertical_rate,
 )
 
@@ -81,3 +84,49 @@ def test_signed_variant_ignores_the_other_direction():
     psi = {3.0: trailing_turn(vertical_rate(sig, FS), FS, ends, 3.0)}
     assert TurnAngleDetector(3.0, 360.0, signed=True).alerts(psi, ends) == []
     assert len(TurnAngleDetector(3.0, 360.0).alerts(psi, ends)) == 1
+
+
+# --------------------------------------------------------------------------- #
+# helpers for the post-hoc revision analyses
+# --------------------------------------------------------------------------- #
+def test_vector_turn_cancels_a_back_and_forth_shake():
+    n = int(10 * FS)
+    t = np.arange(n) / FS
+    gyro = np.zeros((n, 3))
+    gyro[:, 0] = 600.0 * np.sin(2 * np.pi * 4.0 * t)
+    gyro[:, 2] = 400.0 * np.sin(2 * np.pi * 3.0 * t)
+    ends = np.arange(3.0, 10.0, 1.3)
+    assert np.max(vector_turn(gyro, FS, ends, 3.0)) < 90.0
+    # ...whereas a per-sample norm (total rotation) would not cancel.
+    assert np.min(trailing_turn(np.linalg.norm(gyro, axis=1), FS, ends, 3.0)) > 1000.0
+
+
+def test_vector_turn_matches_net_vertical_turn_for_an_upright_spin():
+    sig = _spinning_stream(turns=2.0)
+    ends = np.array([7.5])
+    net = abs(trailing_turn(vertical_rate(sig, FS), FS, ends, 4.0)[0])
+    assert vector_turn(sig[:, 3:6], FS, ends, 4.0)[0] == pytest.approx(net, rel=0.05)
+
+
+def test_vector_turn_invariant_to_sensor_rotation():
+    sig = _spinning_stream()
+    ends = np.arange(2.6, 12.0, 1.3)
+    base = vector_turn(sig[:, 3:6], FS, ends, 3.0)
+    for R in random_rotations(3, np.random.default_rng(2)):
+        assert np.allclose(vector_turn(sig[:, 3:6] @ R.T, FS, ends, 3.0), base, atol=1e-9)
+
+
+def test_unmasked_exposure_does_not_subtract_overlapping_masks_twice():
+    # 100 s stream, one span [40, 50]; alerts at 10 and 20 with R = 30 mask
+    # [10, 50] as one union, which overlaps the span: 100 - 40 = 60 s left.
+    assert unmasked_exposure_s(100.0, [(40.0, 50.0)], [10.0, 20.0], 30.0) == pytest.approx(60.0)
+
+
+def test_unmasked_exposure_clips_a_mask_that_runs_past_the_stream_end():
+    assert unmasked_exposure_s(100.0, [], [90.0], 60.0) == pytest.approx(90.0)
+    assert unmasked_exposure_s(100.0, [(0.0, 10.0)], [], 60.0) == pytest.approx(90.0)
+
+
+def test_tilt_is_zero_for_the_reference_and_ninety_for_a_perpendicular():
+    g = np.array([[0.0, 0.0, 1.0], [1.0, 0.0, 0.0]])
+    assert np.allclose(tilt_deg(g, np.array([0.0, 0.0, 9.81])), [0.0, 90.0])

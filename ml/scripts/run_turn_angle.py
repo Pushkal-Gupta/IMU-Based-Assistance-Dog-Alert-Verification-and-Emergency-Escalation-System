@@ -21,6 +21,7 @@ Writes ``ml/artifacts/turn_angle.json``.
 from __future__ import annotations
 
 import argparse
+import csv
 import itertools
 import json
 import subprocess
@@ -51,7 +52,16 @@ from canine_alert.streaming import (
     stream_windows,
     summarise_outcomes,
 )
-from canine_alert.turn_angle import TurnAngleDetector, total_turn, trailing_turn, vertical_rate
+from canine_alert.turn_angle import (
+    TurnAngleDetector,
+    gravity_direction,
+    tilt_deg,
+    total_turn,
+    trailing_turn,
+    unmasked_exposure_s,
+    vector_turn,
+    vertical_rate,
+)
 from canine_alert.verification import SWEEP_POLICIES
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
@@ -310,18 +320,27 @@ def paired_difference(cache, a_out, b_out):
     }
 
 
-def rotation_alerts(cache, sid, R, chosen_ta, kind_models, chosen_gate, kind):
-    """Rotate one whole stream; return TA psi and learned-detector alerts."""
+def rotation_alerts(cache, sid, R, chosen_ta, kind_models, chosen_gate, kind, clip=None):
+    """Rotate one whole stream; return TA psi and learned-detector alerts.
+
+    ``clip`` (deg/s) saturates the gyroscope *after* rotating, as a sensor
+    mounted that way would: rotating already-clipped data cannot create the
+    saturation a different mounting would see.
+    """
     s = cache.by_id[sid]
     rot = s.signals.copy()
     rot[:, 0:3] = s.signals[:, 0:3] @ R.T
     rot[:, 3:6] = s.signals[:, 3:6] @ R.T
+    if clip is not None:
+        rot[:, 3:6] = np.clip(rot[:, 3:6], -clip, clip)
     rate = vertical_rate(rot, s.fs_hz)
     psi = {T: trailing_turn(rate, s.fs_hz, cache.ends[sid], T) for T in TURN_GRID_S}
     w = cache.windows[sid]
     wr = np.empty_like(w)
     wr[:, :, 0:3] = w[:, :, 0:3] @ R.T
     wr[:, :, 3:6] = w[:, :, 3:6] @ R.T
+    if clip is not None:
+        wr[:, :, 3:6] = np.clip(wr[:, :, 3:6], -clip, clip)
     model = kind_models[s.group]
     probs = predict_scores(model, extract_features(wr, s.fs_hz)) if kind == FOREST else \
         model.predict_proba(gyro_magnitude_mean(wr))[:, 1]
@@ -392,6 +411,415 @@ def aligned_traces(cache):
             "total": [round(float(v), 1) for v in cache.total[s.source_id][DESCRIPTIVE_TURN_S]],
         })
     return traces
+
+
+# --------------------------------------------------------------------------- #
+# Post-hoc secondary analyses added in revision.  None of this feeds the
+# primary result above; every block is labelled so it cannot be mistaken for
+# the pre-specified analysis.
+# --------------------------------------------------------------------------- #
+REVISION_LABEL = "post hoc secondary (added in revision)"
+#: A1: both learned detectors on one grid that reaches past where the forest's
+#: folds piled up (0.80 was the top of its original grid).
+EXTENDED_THRESHOLDS = tuple(round(t, 2) for t in np.arange(0.10, 0.951, 0.05)) + (0.97, 0.99)
+#: A2: Theta grids wide enough that no statistic is stopped by the grid.
+ABLATION_NET_DEG = tuple(float(x) for x in range(180, 1081, 90))
+ABLATION_TOTAL_DEG = tuple(float(x) for x in range(180, 2521, 90))
+ABLATION_LIMITS = (10.0, 5.0)
+GRAVITY_SPANS_S = (0.5, 1.0, 2.0)
+#: A4: the source sensor's range is +-500 deg/s; samples this close are clipped.
+SATURATION_DPS = 499.0
+SENSOR_RANGE_DPS = 500.0
+CLIP_GRID_DPS = (250.0, 300.0, 400.0)
+PERI_EPISODE_S = 10.0
+PRE_ONSET_S = 1.5
+
+
+def episode_spans(stream):
+    """The scorer's spans: first onset to last offset plus one window."""
+    return [(a, b + DEFAULT_CONFIG.window_seconds, (a, b))
+            for a, b, _ in merge_episodes(stream.spins_s(), EPISODE_GAP_S)]
+
+
+def edge_hits(chosen_by_group, index, grid):
+    """Folds whose chosen value sits on the grid's min or max: the grid, not the data, decided."""
+    lo, hi = min(grid), max(grid)
+    return int(sum(1 for p in chosen_by_group.values() if p[index] in (lo, hi)))
+
+
+def reselect_gate(cache, inner, thresholds, n_jobs, limits=LIMITS_FAH):
+    """The plan's nested gate selection on a different threshold grid, reusing the inner scores."""
+    grid = [(t, k, n) for t in thresholds for k, n in SWEEP_POLICIES]
+
+    def one(g):
+        inner_sids = [sid for h in cache.groups if h != g for sid in cache.members[h]]
+        rows = _inner_gate_rows(None, cache, inner[g], inner_sids, grid)
+        return g, {L: select(rows, L, gate_tiebreak)["params"] for L in limits}
+
+    results = Parallel(n_jobs=n_jobs)(delayed(one)(g) for g in cache.groups)
+    return {L: {g: sel[L] for g, sel in results} for L in limits}
+
+
+def nested_statistic(cache, stat, thetas, limits=ABLATION_LIMITS):
+    """The plan's TA selection rule for any non-negative statistic ``stat[sid][T]``."""
+    grid = list(itertools.product(TURN_GRID_S, thetas))
+    per = {p: {sid: counts(cache, sid, TurnAngleDetector(*p).alerts(stat[sid], cache.ends[sid], REFRACTORY_S))
+               for sid in cache.by_id} for p in grid}
+    chosen = {L: {} for L in limits}
+    for g in cache.groups:
+        inner = [sid for h in cache.groups if h != g for sid in cache.members[h]]
+        rows = [pooled_row(p, per[p], inner, cache) for p in grid]
+        for L in limits:
+            chosen[L][g] = select(rows, L, ta_tiebreak)["params"]
+    return chosen
+
+
+def _short(summary):
+    keep = ("episodes_detected", "n_episodes", "episode_sensitivity", "false_alarms", "false_alarms_per_hour",
+            "exposure_hours", "episode_sensitivity_ci_bootstrap", "false_alarms_per_hour_ci_bootstrap",
+            "false_alarms_per_hour_ci_exact", "median_latency_s")
+    return {k: summary[k] for k in keep if k in summary}
+
+
+def _counts_by(chosen):
+    c = {}
+    for p in chosen.values():
+        key = "/".join(f"{x:g}" for x in p)
+        c[key] = c.get(key, 0) + 1
+    return dict(sorted(c.items(), key=lambda kv: -kv[1]))
+
+
+def a1_grid_sensitivity(cache, n_jobs, ta_chosen, ta_out, forest, heur):
+    print("[rev A1] extended gate-threshold grid ...", flush=True)
+    out = {"label": REVISION_LABEL, "thresholds": EXTENDED_THRESHOLDS, "n_folds": len(cache.groups),
+           "fronts": {}, "selections": {}, "edge_hits": {"original": {}, "extended": {}}}
+    ext_outs = {}
+    for name, (chosen, probs, _, inner), original in ((FOREST, forest, FOREST_THRESHOLDS),
+                                                      (HEURISTIC, heur, HEURISTIC_THRESHOLDS)):
+        ext = reselect_gate(cache, inner, EXTENDED_THRESHOLDS, n_jobs)
+        out["fronts"][name], out["selections"][name] = {}, {}
+        out["edge_hits"]["original"][name] = {str(L): edge_hits(chosen[L], 0, original) for L in LIMITS_FAH}
+        out["edge_hits"]["extended"][name] = {str(L): edge_hits(ext[L], 0, EXTENDED_THRESHOLDS) for L in LIMITS_FAH}
+        for L in LIMITS_FAH:
+            o = outcomes_for(cache, gate_alert_map(cache, ext[L], probs))
+            out["fronts"][name][str(L)] = _short(summarise(cache, o)[0])
+            out["selections"][name][str(L)] = _counts_by(ext[L])
+            if L == PRIMARY_L:
+                ext_outs[name] = o
+        v = out["fronts"][name][str(PRIMARY_L)]
+        print(f"      {name:26s} L=10: {v['episodes_detected']}/{v['n_episodes']} FA {v['false_alarms']}", flush=True)
+    out["edge_hits"]["original"]["turn_angle"] = {
+        str(L): {"theta": edge_hits(ta_chosen[L], 1, THETA_GRID_DEG), "turn_s": edge_hits(ta_chosen[L], 0, TURN_GRID_S)}
+        for L in LIMITS_FAH}
+    out["primary_vs_extended_forest"] = paired_difference(cache, ta_out, ext_outs[FOREST])
+    out["turn_angle_vs_extended_heuristic"] = paired_difference(cache, ta_out, ext_outs[HEURISTIC])
+    return out
+
+
+def a2_evidence_ablation(cache, ta_out):
+    print("[rev A2] evidence ablation ...", flush=True)
+    stats_by = {}
+    for span in GRAVITY_SPANS_S:
+        if span == 1.0:
+            stats_by["net_vertical_span1"] = cache.psi
+            continue
+        st = {}
+        for s in cache.streams:
+            rate = vertical_rate(s.signals, s.fs_hz, span)
+            st[s.source_id] = {T: trailing_turn(rate, s.fs_hz, cache.ends[s.source_id], T) for T in TURN_GRID_S}
+        stats_by[f"net_vertical_span{span:g}"] = st
+    stats_by["net_vector_no_gravity"] = {
+        s.source_id: {T: vector_turn(s.signals[:, 3:6], s.fs_hz, cache.ends[s.source_id], T) for T in TURN_GRID_S}
+        for s in cache.streams}
+    stats_by["total_vertical"] = cache.total
+    stats_by["total_magnitude"] = {
+        s.source_id: {T: trailing_turn(np.linalg.norm(s.signals[:, 3:6], axis=1), s.fs_hz, cache.ends[s.source_id], T)
+                      for T in TURN_GRID_S} for s in cache.streams}
+    out = {"label": REVISION_LABEL, "turn_grid_s": TURN_GRID_S, "theta_grid_net_deg": ABLATION_NET_DEG,
+           "theta_grid_total_deg": ABLATION_TOTAL_DEG, "limits_fah": ABLATION_LIMITS,
+           "definitions": {
+               "net_vertical_span*": "|integral of w . g_hat| with g_hat from a causal trailing mean of that span (s)",
+               "net_vector_no_gravity": "||integral of w dt|| (vector integral norm; no gravity estimate)",
+               "total_vertical": "integral of |w . g_hat| (1 s gravity)",
+               "total_magnitude": "integral of ||w|| (no gravity)"},
+           "statistics": {}}
+    for name, st in stats_by.items():
+        thetas = ABLATION_TOTAL_DEG if name.startswith("total") else ABLATION_NET_DEG
+        chosen = nested_statistic(cache, st, thetas)
+        res = {}
+        for L in ABLATION_LIMITS:
+            amap = {s.source_id: TurnAngleDetector(*chosen[L][s.group]).alerts(
+                st[s.source_id], cache.ends[s.source_id], REFRACTORY_S) for s in cache.streams}
+            o = outcomes_for(cache, amap)
+            res[str(L)] = {**_short(summarise(cache, o)[0]),
+                           "edge_hits_theta": edge_hits(chosen[L], 1, thetas),
+                           "edge_hits_turn_s": edge_hits(chosen[L], 0, TURN_GRID_S),
+                           "selections": _counts_by(chosen[L])}
+            if L == PRIMARY_L:
+                # statistic minus the primary TA (|Psi| about g_hat, 1 s gravity, plan grid)
+                res[str(L)]["vs_turn_angle"] = paired_difference(cache, o, ta_out)
+        out["statistics"][name] = res
+        print(f"      {name:24s} " + "  ".join(
+            f"L={L:g}: {res[str(L)]['episodes_detected']}/{res[str(L)]['false_alarms']}" for L in ABLATION_LIMITS),
+            flush=True)
+    return out
+
+
+def _missed_blocked(cache, sid, outcome_alerts, alerts_no_refractory):
+    """Missed episodes, and those with an earlier alert inside R of the span start."""
+    rows = []
+    for a, b, _ in episode_spans(cache.by_id[sid]):
+        if any(a <= t <= b for t in outcome_alerts):
+            continue
+        prior = [t for t in outcome_alerts if a - REFRACTORY_S <= t < a]
+        rows.append({"span": (a, b), "blocked": bool(prior),
+                     "fires_without_refractory": any(a <= t <= b for t in alerts_no_refractory)})
+    return rows
+
+
+def a3_exposure(cache, ta_chosen, ta_out, forest, heur):
+    print("[rev A3] exposure accounting ...", flush=True)
+    forest_chosen, forest_probs = forest[0][PRIMARY_L], forest[1]
+    heur_chosen, heur_probs = heur[0][PRIMARY_L], heur[1]
+    ta_ch = ta_chosen[PRIMARY_L]
+    detectors = {
+        "turn_angle": (ta_out, lambda sid, R: ta_alerts(cache, sid, *ta_ch[cache.by_id[sid].group], refractory=R)),
+        FOREST: (outcomes_for(cache, gate_alert_map(cache, forest_chosen, forest_probs)),
+                 lambda sid, R: gate_alerts(forest_probs[sid], cache.ends[sid],
+                                            forest_chosen[cache.by_id[sid].group], R)),
+    }
+    out = {"label": REVISION_LABEL, "limit_fah": PRIMARY_L, "refractory_s": REFRACTORY_S,
+           "peri_episode_s": PERI_EPISODE_S, "detectors": {}}
+    for name, (outs, alerts_at) in detectors.items():
+        by_sid = {o.source_id: o for o in outs}
+        unmasked = sum(unmasked_exposure_s(cache.by_id[sid].duration_s, [(a, b) for a, b, _ in episode_spans(
+            cache.by_id[sid])], by_sid[sid].alerts_s, REFRACTORY_S) for sid in cache.by_id)
+        exposure = sum(o.exposure_s for o in outs)
+        fa = sum(o.false_alarms for o in outs)
+        offsets = [x for o in outs for x in o.false_alarm_offsets_s]
+        missed = [dict(r, source_id=sid) for sid in cache.by_id
+                  for r in _missed_blocked(cache, sid, by_sid[sid].alerts_s, alerts_at(sid, 0.0))]
+        groups = np.array([o.group for o in outs], dtype=object)
+        loo = []
+        for g in cache.groups:
+            rest = [o for o in outs if o.group != g]
+            loo.append({"dropped": g, **{k: v for k, v in summarise_outcomes(rest).items()
+                                         if k in ("false_alarms_per_hour", "episode_sensitivity", "false_alarms")}})
+        fahs = [r["false_alarms_per_hour"] for r in loo]
+        sens = [r["episode_sensitivity"] for r in loo]
+        out["detectors"][name] = {
+            "false_alarms": fa,
+            "exposure_hours": exposure / 3600.0,
+            "masked_hours": (exposure - unmasked) / 3600.0,
+            "unmasked_exposure_hours": unmasked / 3600.0,
+            "false_alarms_per_hour": fa / (exposure / 3600.0),
+            "false_alarms_per_unmasked_hour": fa / (unmasked / 3600.0) if unmasked else float("nan"),
+            "false_alarms_per_unmasked_hour_ci_exact": stats.poisson_rate_interval(fa, unmasked / 3600.0).as_dict(),
+            "fa_peri_episode": int(sum(abs(x) <= PERI_EPISODE_S for x in offsets)),
+            "fa_remote": int(sum(abs(x) > PERI_EPISODE_S for x in offsets)),
+            "episodes_missed": len(missed),
+            "missed_with_prior_alert_within_R": int(sum(r["blocked"] for r in missed)),
+            "missed_blocked_and_fires_without_refractory": int(
+                sum(r["blocked"] and r["fires_without_refractory"] for r in missed)),
+            "leave_one_group_out": {
+                "fah_min": min(fahs), "fah_min_dropped": loo[int(np.argmin(fahs))]["dropped"],
+                "fah_max": max(fahs), "fah_max_dropped": loo[int(np.argmax(fahs))]["dropped"],
+                "sens_min": min(sens), "sens_max": max(sens), "rows": loo},
+            "n_groups": int(len(set(groups.tolist()))),
+        }
+    # (iv) per-group rows
+    fo_by = {o.source_id: o for o in detectors[FOREST][0]}
+    ta_by = {o.source_id: o for o in ta_out}
+    rows = []
+    for g in cache.groups:
+        sids = cache.members[g]
+        T, theta = ta_ch[g]
+        thr, k, n = forest_chosen[g]
+        rows.append({
+            "group": g, "session": g.split("/")[0], "recordings": len(sids),
+            "episodes": sum(cache.episodes[s] for s in sids),
+            "exposure_s": round(sum(cache.exposure_s[s] for s in sids), 2),
+            "ta_detected": sum(ta_by[s].episodes_detected for s in sids),
+            "ta_fa": sum(ta_by[s].false_alarms for s in sids),
+            "ta_T_s": T, "ta_theta_deg": theta,
+            "forest_detected": sum(fo_by[s].episodes_detected for s in sids),
+            "forest_fa": sum(fo_by[s].false_alarms for s in sids),
+            "forest_threshold": thr, "forest_k": k, "forest_n": n,
+        })
+    out["per_group"] = rows
+    # (vi) per session, every detector
+    heur_out = outcomes_for(cache, gate_alert_map(cache, heur_chosen, heur_probs))
+    sessions = sorted({g.split("/")[0] for g in cache.groups})
+    out["per_session"] = {}
+    for name, outs in (("turn_angle", ta_out), (FOREST, detectors[FOREST][0]), (HEURISTIC, heur_out)):
+        out["per_session"][name] = {}
+        for sess in sessions:
+            sel = [o for o in outs if o.group.startswith(sess + "/")]
+            v = summarise_outcomes(sel)
+            out["per_session"][name][sess] = {
+                "recordings": len(sel), "episodes": v["n_episodes"], "episodes_detected": v["episodes_detected"],
+                "false_alarms": v["false_alarms"], "exposure_hours": v["exposure_hours"],
+                "false_alarms_per_hour": v["false_alarms_per_hour"]}
+    # (vii) joint paired bootstrap: same seed and groups as paired_difference,
+    # so replicate b of both statistics resamples the same groups.
+    a_out, b_out = ta_out, detectors[FOREST][0]
+    grp = np.array([o.group for o in a_out], dtype=object)
+    exp = np.array([o.exposure_s for o in a_out])
+    fa_a, fa_b = (np.array([o.false_alarms for o in x]) for x in (a_out, b_out))
+    det_a, det_b = (np.array([o.episodes_detected for o in x]) for x in (a_out, b_out))
+    eps = np.array([o.n_episodes for o in a_out])
+    _, d_fah = stats.cluster_bootstrap(
+        grp, lambda i: 3600.0 * (fa_a[i].sum() - fa_b[i].sum()) / max(1e-12, exp[i].sum()), n_boot=N_BOOT, seed=SEED)
+    _, d_sens = stats.cluster_bootstrap(
+        grp, lambda i: (det_a[i].sum() - det_b[i].sum()) / max(1, eps[i].sum()), n_boot=N_BOOT, seed=SEED)
+    out["paired_bootstrap_dominance"] = {
+        "n_boot": N_BOOT, "seed": SEED,
+        "share_ta_better_on_both": float(np.mean((d_fah < 0) & (d_sens > 0))),
+        "share_ta_no_worse_on_both": float(np.mean((d_fah <= 0) & (d_sens >= 0))),
+        "share_forest_better_on_both": float(np.mean((d_fah > 0) & (d_sens < 0))),
+        "share_ta_higher_sensitivity": float(np.mean(d_sens > 0)),
+        "share_ta_lower_fah": float(np.mean(d_fah < 0)),
+        "note": "recomputed; replicates align with primary_comparison (same seed, same group resampling)",
+    }
+    return out
+
+
+def _saturated(stream, a, b):
+    i0, i1 = int(np.floor(a * stream.fs_hz)), int(np.ceil(b * stream.fs_hz))
+    seg = stream.signals[max(0, i0):i1, 3:6]
+    return bool(seg.size and np.max(np.abs(seg)) >= SATURATION_DPS)
+
+
+def _clipped_outcomes(cache, limit, ta_ch, forest_models, forest_ch):
+    psi, fo = {}, {}
+    for s in cache.streams:
+        sig = s.signals.copy()
+        sig[:, 3:6] = np.clip(sig[:, 3:6], -limit, limit)
+        rate = vertical_rate(sig, s.fs_hz)
+        psi[s.source_id] = {T: trailing_turn(rate, s.fs_hz, cache.ends[s.source_id], T) for T in TURN_GRID_S}
+        w = cache.windows[s.source_id].copy()
+        w[:, :, 3:6] = np.clip(w[:, :, 3:6], -limit, limit)
+        p = predict_scores(forest_models[s.group], extract_features(w, s.fs_hz))
+        fo[s.source_id] = gate_alerts(p, cache.ends[s.source_id], forest_ch[s.group])
+    return {"turn_angle": _short(summarise_outcomes(outcomes_for(cache, ta_alert_map(cache, ta_ch, psi_by_sid=psi)))),
+            FOREST: _short(summarise_outcomes(outcomes_for(cache, fo)))}
+
+
+def a4_saturation(cache, ta_chosen, ta_out, forest, rotations):
+    print("[rev A4] saturation and rotate-then-clip ...", flush=True)
+    ta_ch = ta_chosen[PRIMARY_L]
+    forest_ch, forest_models = forest[0][PRIMARY_L], forest[2]
+    spins = [(s, a, b) for s in cache.streams for a, b in s.spins_s()]
+    n_sat = sum(_saturated(s, a, b) for s, a, b in spins)
+    out = {"label": REVISION_LABEL, "saturation_dps": SATURATION_DPS,
+           "spins": len(spins), "spins_saturated": int(n_sat)}
+
+    # Taxonomy of the TA misses at L = 10, in order: the fold's own |Psi_T|
+    # never reached Theta inside the span; else an earlier alert's refractory
+    # covered the span start; else other.  Saturation is counted across all.
+    ta_by = {o.source_id: o for o in ta_out}
+    misses = []
+    for s in cache.streams:
+        T, theta = ta_ch[s.group]
+        ends, psi = cache.ends[s.source_id], np.abs(cache.psi[s.source_id][T])
+        alerts = ta_by[s.source_id].alerts_s
+        for a, b, (on, off) in episode_spans(s):
+            if any(a <= t <= b for t in alerts):
+                continue
+            m = (ends >= a) & (ends <= b)
+            peak = float(np.max(psi[m])) if m.any() else 0.0
+            prior = [t for t in alerts if a - REFRACTORY_S <= t < a]
+            cause = "below_theta" if peak < theta else ("blocked_by_prior_alert" if prior else "other")
+            misses.append({"source_id": s.source_id, "onset_s": on, "T_s": T, "theta_deg": theta,
+                           "max_abs_psi_deg": peak, "saturated": _saturated(s, on, off), "cause": cause,
+                           "prior_alert_is_false_alarm": any(
+                               not any(x <= t <= y for x, y, _ in episode_spans(s)) for t in prior)})
+    out["ta_misses"] = {
+        "n": len(misses),
+        "below_theta": sum(m["cause"] == "below_theta" for m in misses),
+        "below_theta_saturated": sum(m["cause"] == "below_theta" and m["saturated"] for m in misses),
+        "blocked_by_prior_alert": sum(m["cause"] == "blocked_by_prior_alert" for m in misses),
+        "other": sum(m["cause"] == "other" for m in misses),
+        "saturated": sum(m["saturated"] for m in misses),
+        "note": "Psi at the fold's selected T (3 s in most folds); classes in the order listed",
+        "rows": misses,
+    }
+    # Detected episodes, for the saturation contrast.
+    det_sat = det_n = 0
+    for s in cache.streams:
+        for a, b, (on, off) in episode_spans(s):
+            if any(a <= t <= b for t in ta_by[s.source_id].alerts_s):
+                det_n += 1
+                det_sat += _saturated(s, on, off)
+    out["ta_detected_episodes"] = {"n": det_n, "saturated": int(det_sat)}
+
+    # Rotate, then clip at the sensor range: the honest version of the rotation test.
+    rot = {}
+    for label, R in rotations.items():
+        ta_m, fo_m = {}, {}
+        for s in cache.streams:
+            psi, fo_m[s.source_id] = rotation_alerts(cache, s.source_id, R, ta_ch, forest_models, forest_ch,
+                                                     FOREST, clip=SENSOR_RANGE_DPS)
+            ta_m[s.source_id] = TurnAngleDetector(*ta_ch[s.group]).alerts(psi, cache.ends[s.source_id])
+        rot[label] = {name: _short(summarise_outcomes(outcomes_for(cache, m)))
+                      for name, m in (("turn_angle", ta_m), (FOREST, fo_m))}
+    summary = {}
+    for name in ("turn_angle", FOREST):
+        sens = [r[name]["episode_sensitivity"] for r in rot.values()]
+        fah = [r[name]["false_alarms_per_hour"] for r in rot.values()]
+        summary[name] = {"sens_min": min(sens), "sens_median": float(np.median(sens)), "sens_max": max(sens),
+                         "fah_min": min(fah), "fah_median": float(np.median(fah)), "fah_max": max(fah)}
+    out["rotate_then_clip"] = {"clip_dps": SENSOR_RANGE_DPS, "n_rotations": len(rot), "summary": summary,
+                               "by_rotation": rot}
+    out["gyro_clip"] = {f"{c:g}": _clipped_outcomes(cache, c, ta_ch, forest_models, forest_ch) for c in CLIP_GRID_DPS}
+
+    # How far the gravity direction moves during a spin, and what that costs a
+    # fixed (pre-onset) vertical.
+    tilts, ratios, num_all, den_all = [], [], 0.0, 0.0
+    for s, a, b in spins:
+        i0, i1 = int(round(a * s.fs_hz)), int(round(b * s.fs_hz))
+        k = int(round(PRE_ONSET_S * s.fs_hz))
+        if i0 < k or i1 <= i0:
+            continue
+        g0 = np.mean(s.signals[i0 - k:i0, 0:3], axis=0)
+        g0 = g0 / np.linalg.norm(g0)
+        g_hat = gravity_direction(s.signals[:i1, 0:3], s.fs_hz)[i0:i1]
+        w = s.signals[i0:i1, 3:6]
+        tilts.append(float(np.median(tilt_deg(g_hat, g0))))
+        num, den = float(np.sum(np.abs(w @ g0))), float(np.sum(np.abs(np.einsum("ij,ij->i", w, g_hat))))
+        ratios.append(num / den if den else float("nan"))
+        num_all, den_all = num_all + num, den_all + den
+    out["gravity_tilt"] = {
+        "pre_onset_s": PRE_ONSET_S, "n_spins": len(tilts),
+        "median_tilt_deg": float(np.median(tilts)),
+        "mean_tilt_deg": float(np.mean(tilts)),
+        "tilt_quartiles_deg": [float(np.quantile(tilts, q)) for q in (0.25, 0.75)],
+        "median_ratio_fixed_over_tracking": float(np.nanmedian(ratios)),
+        "pooled_ratio_fixed_over_tracking": num_all / den_all if den_all else float("nan"),
+        "definition": "tilt: per-spin median angle between g_hat(t) and the mean acceleration direction over the "
+                      "1.5 s before onset; ratio: integral |w . g0| / integral |w . g_hat| over the spin",
+    }
+    return out
+
+
+def revision(cache, args, ta_chosen, outs, rotations, forest, heur):
+    ta_out = outs["turn_angle"]
+    rev = {
+        "label": REVISION_LABEL,
+        "note": "Added after the pre-specified analysis was run; the primary result above is unchanged.",
+        "grid_sensitivity": a1_grid_sensitivity(cache, args.jobs, ta_chosen, ta_out, forest, heur),
+        "evidence_ablation": a2_evidence_ablation(cache, ta_out),
+        "exposure_accounting": a3_exposure(cache, ta_chosen, ta_out, forest, heur),
+        "saturation_rotation": a4_saturation(cache, ta_chosen, ta_out, forest, rotations),
+    }
+    rows = rev["exposure_accounting"]["per_group"]
+    path = args.artifact_dir / "turn_angle_groups.csv"
+    with path.open("w", newline="") as fh:
+        writer = csv.DictWriter(fh, fieldnames=list(rows[0]))
+        writer.writeheader()
+        writer.writerows(rows)
+    print(f"wrote {path}", flush=True)
+    return rev
 
 
 def git_commit_of(tag):
@@ -605,8 +1033,12 @@ def main() -> int:
         "aligned_traces": aligned_traces(cache),
         "bootstrap": {"p_detect_draws": {"turn_angle": keep(draws["turn_angle"]), "forest": keep(draws[FOREST])},
                       "note": "500 of the 2,000 cluster-bootstrap draws of episode sensitivity at L = 10"},
-        "runtime_seconds": round(time.time() - started, 1),
+        "revision": revision(cache, args, ta_chosen, outs, rotations,
+                             (forest_chosen, forest_probs, forest_models, forest_inner),
+                             (heur_chosen, heur_probs, heur_models, heur_inner)),
+        "runtime_seconds": None,
     }
+    result["runtime_seconds"] = round(time.time() - started, 1)
     out = args.artifact_dir / "turn_angle.json"
     out.write_text(json.dumps(to_jsonable(result), indent=1) + "\n")
     print(f"wrote {out} in {result['runtime_seconds']} s")

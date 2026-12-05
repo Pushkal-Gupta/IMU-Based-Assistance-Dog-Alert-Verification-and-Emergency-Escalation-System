@@ -123,3 +123,63 @@ class TurnAngleDetector:
         gate = VerificationGate(k=1, n=1, probability_threshold=0.5, refractory_seconds=refractory_s,
                                 stride_seconds=DEFAULT_CONFIG.stride_seconds)
         return [a.timestamp_s for a in gate.run(self.indicator(psi_by_turn[self.turn_s]), ends_s)]
+
+
+# --------------------------------------------------------------------------- #
+# Helpers for the post-hoc revision analyses (not used by the primary result).
+# --------------------------------------------------------------------------- #
+def vector_turn(gyro: np.ndarray, fs_hz: float, ends_s: np.ndarray, turn_s: float) -> np.ndarray:
+    """``||integral of w dt||`` over the trailing ``turn_s``: net rotation, no gravity.
+
+    The ablation's "do we need the vertical at all?" statistic.  Integrating
+    each axis before taking the norm keeps the cancellation that makes net turn
+    reject shakes; taking the norm sample by sample instead would be the total
+    rotation and cancel nothing.  It is rotation invariant (a fixed rotation
+    does not change a vector's length) but, unlike Psi, it also counts net
+    pitch and roll, e.g. the head dropping into a play bow.
+    """
+    gyro = np.asarray(gyro, dtype=float)
+    comps = [trailing_turn(gyro[:, i], fs_hz, ends_s, turn_s) for i in range(gyro.shape[1])]
+    return np.sqrt(np.sum(np.square(comps), axis=0))
+
+
+def _covered_s(spans, lo: float, hi: float) -> float:
+    """Length of the union of ``spans`` clipped to ``[lo, hi]``."""
+    total, cur_a, cur_b = 0.0, None, None
+    for a, b in sorted((max(lo, a), min(hi, b)) for a, b in spans):
+        if b <= a:
+            continue
+        if cur_b is not None and a <= cur_b:
+            cur_b = max(cur_b, b)
+            continue
+        if cur_b is not None:
+            total += cur_b - cur_a
+        cur_a, cur_b = a, b
+    if cur_b is not None:
+        total += cur_b - cur_a
+    return total
+
+
+def unmasked_exposure_s(duration_s: float, spans, alerts, refractory_s: float) -> float:
+    """Spin-free time in which a new alert could actually have been raised.
+
+    Exposure (the scorer's denominator) is the time outside every episode span.
+    But for ``refractory_s`` after *any* alert the gate cannot fire, so that
+    time cannot produce a false alarm either; a detector that alerts often
+    masks more of its own exposure.  This is exposure minus the union of
+    ``[a, a + refractory_s]`` -- one union, so overlapping masks and masks that
+    run into a span are not subtracted twice.
+    """
+    masks = [(a, a + refractory_s) for a in alerts]
+    return max(0.0, duration_s - _covered_s(list(spans) + masks, 0.0, duration_s))
+
+
+def tilt_deg(g_hat: np.ndarray, reference: np.ndarray) -> np.ndarray:
+    """Angle in degrees between each unit row of ``g_hat`` and a ``reference`` direction.
+
+    ``reference`` is normalised here; ``g_hat`` rows must already be unit
+    vectors (as ``gravity_direction`` returns), or the clip hides the error.
+    """
+    ref = np.asarray(reference, dtype=float)
+    ref = ref / max(np.linalg.norm(ref), 1e-12)
+    return np.degrees(np.arccos(np.clip(np.asarray(g_hat) @ ref, -1.0, 1.0)))
