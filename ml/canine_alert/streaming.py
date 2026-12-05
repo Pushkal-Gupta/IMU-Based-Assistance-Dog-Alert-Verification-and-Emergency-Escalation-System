@@ -164,8 +164,10 @@ class StreamOutcome:
     n_episodes: int
     episodes_detected: int
     false_alarms: int
+    duplicate_alerts: int = 0
     latencies_s: list[float] = field(default_factory=list)
     alerts_s: list[float] = field(default_factory=list)
+    false_alarm_offsets_s: list[float] = field(default_factory=list)
 
     def as_dict(self) -> dict:
         return {
@@ -178,50 +180,81 @@ class StreamOutcome:
             "n_episodes": self.n_episodes,
             "episodes_detected": self.episodes_detected,
             "false_alarms": self.false_alarms,
+            "duplicate_alerts": self.duplicate_alerts,
             "latencies_s": self.latencies_s,
             "alerts_s": self.alerts_s,
+            "false_alarm_offsets_s": self.false_alarm_offsets_s,
         }
+
+
+#: Spins closer than this are one alert episode.  Fixed, and deliberately *not*
+#: tied to the gate's refractory period: the episode is a property of the
+#: dog's behaviour, so sweeping the refractory must not move the goalposts.
+EPISODE_GAP_S = 60.0
 
 
 def score_alerts(
     stream: Stream,
     alerts: Sequence[float],
     window_s: float = DEFAULT_CONFIG.window_seconds,
-    episode_gap_s: float = DEFAULT_CONFIG.refractory_seconds,
+    episode_gap_s: float = EPISODE_GAP_S,
     tolerance_after_s: float = 0.0,
+    tolerance_before_s: float = 0.0,
 ) -> StreamOutcome:
     """Any-overlap scoring of ``alerts`` against the stream's annotated spins.
 
-    ``tolerance_after_s`` extends each spin's target span beyond the strict
-    any-overlap bound.  An alert a few seconds after a real spin is part of the
-    same behavioural episode -- the dog settling, the handler reacting -- and
-    in deployment the refractory period would absorb it; whether to call it a
-    false alarm is a scoring choice, so the report shows its effect rather
-    than picking one value silently.
+    One set of spans decides everything.  Spins are merged into episodes, and
+    each episode's span runs from its first onset (minus ``tolerance_before_s``)
+    to its last offset plus one window (plus ``tolerance_after_s``).  The first
+    alert in a span is a detection; later alerts in the same span are
+    *duplicates* -- the same behavioural event announced twice, which the
+    refractory period exists to suppress -- and are counted separately; any
+    alert outside every span is a false alarm.  Exposure is the time outside
+    the spans, i.e. the time in which an alert could only be false.
+
+    An earlier version judged false alarms against per-spin spans but
+    detections against per-episode spans, so an alert in the gap between two
+    spins of one episode counted as both a detection and a false alarm, and
+    the gap counted as false-alarm exposure.  Using one span set removes that.
+
+    Tolerances are scoring choices (a gated alert is raised only after the
+    vote completes; an alert seconds before onset may be the dog starting to
+    turn); the report shows their effect instead of fixing one silently.
     """
     spins = stream.spins_s()
-    # The span in which an alert can legitimately be caused by each spin.
-    targets = [(on, off + window_s + tolerance_after_s) for on, off in spins]
 
     def matches(t: float, span: tuple[float, float]) -> bool:
         return span[0] <= t <= span[1]
 
-    spin_hit = [any(matches(t, span) for t in alerts) for span in targets]
-    false_alarms = sum(1 for t in alerts if not any(matches(t, span) for span in targets))
+    spin_spans = [(on - tolerance_before_s, off + window_s + tolerance_after_s) for on, off in spins]
+    spin_hit = [any(matches(t, span) for t in alerts) for span in spin_spans]
 
     episodes = merge_episodes(spins, episode_gap_s)
+    spans = [(on - tolerance_before_s, off + window_s + tolerance_after_s) for on, off, _ in episodes]
     detected_episodes = 0
+    duplicates = 0
     latencies: list[float] = []
-    for onset, offset, _ in episodes:
-        span = (onset, offset + window_s + tolerance_after_s)
-        hits = [t for t in alerts if matches(t, span)]
+    for (onset, _, _), span in zip(episodes, spans):
+        hits = sorted(t for t in alerts if matches(t, span))
         if hits:
             detected_episodes += 1
-            latencies.append(min(hits) - onset)
+            duplicates += len(hits) - 1
+            latencies.append(hits[0] - onset)
 
-    # Exposure: time in which any alert would be a false alarm.
+    false = [t for t in alerts if not any(matches(t, span) for span in spans)]
+    offsets = []
+    for t in false:
+        # Signed distance to the nearest episode span (negative = before it).
+        best = None
+        for a, b in spans:
+            d = t - a if t < a else t - b
+            if best is None or abs(d) < abs(best):
+                best = d
+        if best is not None:
+            offsets.append(float(best))
+
     covered = 0.0
-    for on, off in _union([(max(0.0, a), min(stream.duration_s, b)) for a, b in targets]):
+    for on, off in _union([(max(0.0, a), min(stream.duration_s, b)) for a, b in spans]):
         covered += off - on
     return StreamOutcome(
         source_id=stream.source_id,
@@ -232,9 +265,11 @@ def score_alerts(
         spins_detected=int(sum(spin_hit)),
         n_episodes=len(episodes),
         episodes_detected=detected_episodes,
-        false_alarms=int(false_alarms),
+        false_alarms=len(false),
+        duplicate_alerts=duplicates,
         latencies_s=latencies,
         alerts_s=list(map(float, alerts)),
+        false_alarm_offsets_s=offsets,
     )
 
 
@@ -270,6 +305,7 @@ def summarise_outcomes(outcomes: Sequence[StreamOutcome]) -> dict:
             sum(o.episodes_detected for o in outcomes) / n_episodes if n_episodes else float("nan")
         ),
         "false_alarms": false_alarms,
+        "duplicate_alerts": sum(o.duplicate_alerts for o in outcomes),
         "false_alarms_per_hour": false_alarms / exposure_h if exposure_h else float("nan"),
         "median_latency_s": float(np.median(latencies)) if latencies else float("nan"),
         "mean_latency_s": float(np.mean(latencies)) if latencies else float("nan"),
@@ -282,6 +318,7 @@ def evaluate_streams(
     policy_for: Callable[[Stream], GatePolicy],
     config: PipelineConfig = DEFAULT_CONFIG,
     tolerance_after_s: float = 0.0,
+    tolerance_before_s: float = 0.0,
 ) -> list[StreamOutcome]:
     """Run the gate over pre-computed probability streams and score each one."""
     outcomes = []
@@ -290,6 +327,13 @@ def evaluate_streams(
         policy = policy_for(stream)
         alerts = alert_times(probs, ends, policy, config.stride_seconds)
         outcomes.append(
-            score_alerts(stream, alerts, config.window_seconds, config.refractory_seconds, tolerance_after_s)
+            score_alerts(
+                stream,
+                alerts,
+                config.window_seconds,
+                EPISODE_GAP_S,
+                tolerance_after_s=tolerance_after_s,
+                tolerance_before_s=tolerance_before_s,
+            )
         )
     return outcomes

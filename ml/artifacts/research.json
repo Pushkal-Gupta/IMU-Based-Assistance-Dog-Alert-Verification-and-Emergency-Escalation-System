@@ -1,5 +1,5 @@
 {
-  "generated_at_utc": "2026-10-09T11:58:07Z",
+  "generated_at_utc": "2026-12-05T14:54:40Z",
   "n_boot": 2000,
   "deployed_model": "random_forest_embedded",
   "reference_model": "random_forest",
@@ -2299,28 +2299,29 @@
       "nested_refractory_0s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 84,
         "spin_sensitivity": 0.6222222222222222,
         "n_episodes": 78,
         "episodes_detected": 56,
         "episode_sensitivity": 0.717948717948718,
-        "false_alarms": 38,
-        "false_alarms_per_hour": 60.40778983951066,
+        "false_alarms": 34,
+        "duplicate_alerts": 31,
+        "false_alarms_per_hour": 61.94177697528554,
         "median_latency_s": 3.896484375,
         "mean_latency_s": 4.402204241071429,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 60.40778983951066,
-          "low": 32.651724382578685,
-          "high": 103.07154660661774,
+          "estimate": 61.941776975285535,
+          "low": 32.904487818593445,
+          "high": 108.73606473761839,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 60.40778983951066,
-          "low": 42.748147379587756,
-          "high": 82.91441118237798,
+          "estimate": 61.94177697528554,
+          "low": 42.89648121117175,
+          "high": 86.55742474417085,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -2407,28 +2408,29 @@
       "single_refractory_0s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 79,
         "spin_sensitivity": 0.5851851851851851,
         "n_episodes": 78,
         "episodes_detected": 56,
         "episode_sensitivity": 0.717948717948718,
-        "false_alarms": 33,
-        "false_alarms_per_hour": 52.459396439575045,
+        "false_alarms": 31,
+        "duplicate_alerts": 24,
+        "false_alarms_per_hour": 56.47632606570152,
         "median_latency_s": 4.111328125,
         "mean_latency_s": 5.400739397321429,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 52.459396439575045,
-          "low": 25.900052711526968,
-          "high": 91.39436875713986,
+          "estimate": 56.47632606570152,
+          "low": 27.22525063054548,
+          "high": 103.34240813640996,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 52.459396439575045,
-          "low": 36.11063469754498,
-          "high": 73.67249679678082,
+          "estimate": 56.47632606570152,
+          "low": 38.37292351092179,
+          "high": 80.16363677009002,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -2516,28 +2518,29 @@
         "0.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.6290579427083344,
+          "exposure_hours": 0.5489025607638901,
           "n_spins": 135,
           "spins_detected": 84,
           "spin_sensitivity": 0.6222222222222222,
           "n_episodes": 78,
           "episodes_detected": 56,
           "episode_sensitivity": 0.717948717948718,
-          "false_alarms": 38,
-          "false_alarms_per_hour": 60.40778983951066,
+          "false_alarms": 34,
+          "duplicate_alerts": 31,
+          "false_alarms_per_hour": 61.94177697528554,
           "median_latency_s": 3.896484375,
           "mean_latency_s": 4.402204241071429,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 60.40778983951066,
-            "low": 34.15400594072516,
-            "high": 101.13014268963536,
+            "estimate": 61.941776975285535,
+            "low": 35.73883796061529,
+            "high": 107.6551823155785,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 60.40778983951066,
-            "low": 42.748147379587756,
-            "high": 82.91441118237798,
+            "estimate": 61.94177697528554,
+            "low": 42.89648121117175,
+            "high": 86.55742474417085,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -2566,28 +2569,29 @@
         "2.5": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5585553385416674,
+          "exposure_hours": 0.5080104166666674,
           "n_spins": 135,
           "spins_detected": 97,
           "spin_sensitivity": 0.7185185185185186,
           "n_episodes": 78,
           "episodes_detected": 60,
           "episode_sensitivity": 0.7692307692307693,
-          "false_alarms": 25,
-          "false_alarms_per_hour": 44.758322541992925,
+          "false_alarms": 24,
+          "duplicate_alerts": 37,
+          "false_alarms_per_hour": 47.243125756115504,
           "median_latency_s": 3.9453125,
           "mean_latency_s": 4.613932291666667,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 44.75832254199293,
-            "low": 18.063865144533214,
-            "high": 88.16979191872272,
+            "estimate": 47.243125756115504,
+            "low": 20.226736474946456,
+            "high": 88.70150267840057,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 44.758322541992925,
-            "low": 28.965226417977245,
-            "high": 66.0721134523313,
+            "estimate": 47.243125756115504,
+            "low": 30.26956209989744,
+            "high": 70.29402630770169,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -2616,28 +2620,29 @@
         "5.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5097406684027782,
+          "exposure_hours": 0.4816957465277781,
           "n_spins": 135,
           "spins_detected": 97,
           "spin_sensitivity": 0.7185185185185186,
           "n_episodes": 78,
           "episodes_detected": 60,
           "episode_sensitivity": 0.7692307692307693,
-          "false_alarms": 23,
-          "false_alarms_per_hour": 45.120982934456094,
+          "false_alarms": 22,
+          "duplicate_alerts": 39,
+          "false_alarms_per_hour": 45.671983110881214,
           "median_latency_s": 3.9453125,
           "mean_latency_s": 4.613932291666667,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 45.1209829344561,
-            "low": 17.344981442987873,
-            "high": 92.336256894667,
+            "estimate": 45.671983110881214,
+            "low": 18.506240370528026,
+            "high": 91.37018868302965,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 45.120982934456094,
-            "low": 28.602832657495725,
-            "high": 67.70362859799032,
+            "estimate": 45.671983110881214,
+            "low": 28.622388658427848,
+            "high": 69.14793129734316,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -2666,7 +2671,7 @@
         "10.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.45428342013888906,
+          "exposure_hours": 0.4458142361111112,
           "n_spins": 135,
           "spins_detected": 100,
           "spin_sensitivity": 0.7407407407407407,
@@ -2674,20 +2679,21 @@
           "episodes_detected": 60,
           "episode_sensitivity": 0.7692307692307693,
           "false_alarms": 21,
-          "false_alarms_per_hour": 46.226648539318525,
+          "duplicate_alerts": 40,
+          "false_alarms_per_hour": 47.104821468209295,
           "median_latency_s": 3.9453125,
           "mean_latency_s": 4.613932291666667,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 46.226648539318525,
-            "low": 19.284582565811927,
-            "high": 87.8027671248988,
+            "estimate": 47.104821468209295,
+            "low": 19.843321522291767,
+            "high": 89.77958521432753,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 46.226648539318525,
-            "low": 28.615024030817317,
-            "high": 70.66234273997748,
+            "estimate": 47.104821468209295,
+            "low": 29.158626914812878,
+            "high": 72.00472334612219,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -2724,6 +2730,7 @@
           "episodes_detected": 62,
           "episode_sensitivity": 0.7948717948717948,
           "false_alarms": 16,
+          "duplicate_alerts": 43,
           "false_alarms_per_hour": 40.6797167515816,
           "median_latency_s": 4.00390625,
           "mean_latency_s": 5.500882056451613,
@@ -2767,28 +2774,29 @@
       "nested_refractory_60s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 50,
         "spin_sensitivity": 0.37037037037037035,
         "n_episodes": 78,
         "episodes_detected": 50,
         "episode_sensitivity": 0.6410256410256411,
-        "false_alarms": 18,
-        "false_alarms_per_hour": 28.614216239768208,
+        "false_alarms": 15,
+        "duplicate_alerts": 0,
+        "false_alarms_per_hour": 27.32725454792009,
         "median_latency_s": 3.9453125,
         "mean_latency_s": 4.5625,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 28.614216239768204,
-          "low": 16.15494424759702,
-          "high": 48.64437743198271,
+          "estimate": 27.32725454792009,
+          "low": 14.769082627839285,
+          "high": 48.07930260121361,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 28.614216239768208,
-          "low": 16.958598017966313,
-          "high": 45.222797990674,
+          "estimate": 27.32725454792009,
+          "low": 15.294856925243208,
+          "high": 45.07215057815669,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -2869,28 +2877,29 @@
       "single_refractory_60s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 53,
         "spin_sensitivity": 0.3925925925925926,
         "n_episodes": 78,
         "episodes_detected": 52,
         "episode_sensitivity": 0.6666666666666666,
-        "false_alarms": 14,
-        "false_alarms_per_hour": 22.255501519819717,
+        "false_alarms": 12,
+        "duplicate_alerts": 0,
+        "false_alarms_per_hour": 21.861803638336074,
         "median_latency_s": 4.169921875,
         "mean_latency_s": 5.546123798076923,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 22.255501519819717,
-          "low": 12.039534464262612,
-          "high": 38.61608350916245,
+          "estimate": 21.86180363833607,
+          "low": 11.500907669822887,
+          "high": 38.53154186789951,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 22.255501519819717,
-          "low": 12.167289778343005,
-          "high": 37.340949898357216,
+          "estimate": 21.861803638336074,
+          "low": 11.296312955969958,
+          "high": 38.18817135596048,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -2974,28 +2983,29 @@
         "0.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.6290579427083344,
+          "exposure_hours": 0.5489025607638901,
           "n_spins": 135,
           "spins_detected": 50,
           "spin_sensitivity": 0.37037037037037035,
           "n_episodes": 78,
           "episodes_detected": 50,
           "episode_sensitivity": 0.6410256410256411,
-          "false_alarms": 18,
-          "false_alarms_per_hour": 28.614216239768208,
+          "false_alarms": 15,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 27.32725454792009,
           "median_latency_s": 3.9453125,
           "mean_latency_s": 4.5625,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 28.614216239768204,
-            "low": 17.34997147689159,
-            "high": 45.45205381919825,
+            "estimate": 27.32725454792009,
+            "low": 16.179239531315236,
+            "high": 45.32607868301419,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 28.614216239768208,
-            "low": 16.958598017966313,
-            "high": 45.222797990674,
+            "estimate": 27.32725454792009,
+            "low": 15.294856925243208,
+            "high": 45.07215057815669,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -3024,7 +3034,7 @@
         "2.5": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5585553385416674,
+          "exposure_hours": 0.5080104166666674,
           "n_spins": 135,
           "spins_detected": 59,
           "spin_sensitivity": 0.43703703703703706,
@@ -3032,20 +3042,21 @@
           "episodes_detected": 54,
           "episode_sensitivity": 0.6923076923076923,
           "false_alarms": 11,
-          "false_alarms_per_hour": 19.693661918476884,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 21.653099304886272,
           "median_latency_s": 4.091796875,
           "mean_latency_s": 4.78587962962963,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 19.693661918476888,
-            "low": 10.32965066099545,
-            "high": 30.23974033237237,
+            "estimate": 21.653099304886272,
+            "low": 11.259091842962858,
+            "high": 35.66513894441671,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 19.693661918476884,
-            "low": 9.83100507386379,
-            "high": 35.23740112249183,
+            "estimate": 21.653099304886272,
+            "low": 10.809149157348642,
+            "high": 38.74337585919304,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -3074,7 +3085,7 @@
         "5.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5097406684027782,
+          "exposure_hours": 0.4816957465277781,
           "n_spins": 135,
           "spins_detected": 59,
           "spin_sensitivity": 0.43703703703703706,
@@ -3082,20 +3093,21 @@
           "episodes_detected": 54,
           "episode_sensitivity": 0.6923076923076923,
           "false_alarms": 11,
-          "false_alarms_per_hour": 21.57960053387031,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 22.835991555440607,
           "median_latency_s": 4.091796875,
           "mean_latency_s": 4.78587962962963,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 21.57960053387031,
-            "low": 11.306035863032296,
-            "high": 34.31429237442162,
+            "estimate": 22.835991555440607,
+            "low": 11.79185587131745,
+            "high": 37.686640178937836,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 21.57960053387031,
-            "low": 10.772458835671962,
-            "high": 38.611866255391526,
+            "estimate": 22.835991555440607,
+            "low": 11.399644706890056,
+            "high": 40.85989684396548,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -3124,7 +3136,7 @@
         "10.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.45428342013888906,
+          "exposure_hours": 0.4458142361111112,
           "n_spins": 135,
           "spins_detected": 62,
           "spin_sensitivity": 0.45925925925925926,
@@ -3132,20 +3144,21 @@
           "episodes_detected": 54,
           "episode_sensitivity": 0.6923076923076923,
           "false_alarms": 11,
-          "false_alarms_per_hour": 24.213958758690655,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 24.673954102395346,
           "median_latency_s": 4.091796875,
           "mean_latency_s": 4.78587962962963,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 24.213958758690655,
-            "low": 12.462986534891199,
-            "high": 39.86107328725406,
+            "estimate": 24.673954102395346,
+            "low": 12.619192037145075,
+            "high": 42.188873514976244,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 24.213958758690655,
-            "low": 12.087520969966317,
-            "high": 43.3254608043686,
+            "estimate": 24.673954102395346,
+            "low": 12.317148988190379,
+            "high": 44.14851953807182,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -3182,6 +3195,7 @@
           "episodes_detected": 55,
           "episode_sensitivity": 0.7051282051282052,
           "false_alarms": 10,
+          "duplicate_alerts": 0,
           "false_alarms_per_hour": 25.4248229697385,
           "median_latency_s": 4.1015625,
           "mean_latency_s": 5.4602272727272725,
@@ -3227,28 +3241,29 @@
       "nested_refractory_0s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 98,
         "spin_sensitivity": 0.725925925925926,
         "n_episodes": 78,
         "episodes_detected": 59,
         "episode_sensitivity": 0.7564102564102564,
-        "false_alarms": 37,
-        "false_alarms_per_hour": 58.81811115952354,
+        "false_alarms": 32,
+        "duplicate_alerts": 45,
+        "false_alarms_per_hour": 58.29814303556286,
         "median_latency_s": 2.94921875,
         "mean_latency_s": 3.7245100635593222,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 58.81811115952353,
-          "low": 26.453897962048107,
-          "high": 108.73111141334711,
+          "estimate": 58.29814303556286,
+          "low": 24.859825158806128,
+          "high": 111.67435652934961,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 58.81811115952354,
-          "low": 41.41337832083441,
-          "high": 81.07301836514135,
+          "estimate": 58.29814303556286,
+          "low": 39.87588667982122,
+          "high": 82.29958340247609,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -3338,28 +3353,29 @@
       "single_refractory_0s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 95,
         "spin_sensitivity": 0.7037037037037037,
         "n_episodes": 78,
         "episodes_detected": 58,
         "episode_sensitivity": 0.7435897435897436,
-        "false_alarms": 29,
-        "false_alarms_per_hour": 46.10068171962656,
+        "false_alarms": 24,
+        "duplicate_alerts": 45,
+        "false_alarms_per_hour": 43.72360727667215,
         "median_latency_s": 2.94921875,
         "mean_latency_s": 3.7122844827586206,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 46.10068171962655,
-          "low": 22.355369581976113,
-          "high": 81.21579167665438,
+          "estimate": 43.72360727667214,
+          "low": 19.727971579129687,
+          "high": 80.58231449227864,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 46.10068171962656,
-          "low": 30.874350070090326,
-          "high": 66.20826892237059,
+          "estimate": 43.72360727667215,
+          "low": 28.014540200516517,
+          "high": 65.05726179170418,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -3449,28 +3465,29 @@
         "0.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.6290579427083344,
+          "exposure_hours": 0.5489025607638901,
           "n_spins": 135,
           "spins_detected": 98,
           "spin_sensitivity": 0.725925925925926,
           "n_episodes": 78,
           "episodes_detected": 59,
           "episode_sensitivity": 0.7564102564102564,
-          "false_alarms": 37,
-          "false_alarms_per_hour": 58.81811115952354,
+          "false_alarms": 32,
+          "duplicate_alerts": 45,
+          "false_alarms_per_hour": 58.29814303556286,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 3.7245100635593222,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 58.81811115952353,
-            "low": 28.672091115133252,
-            "high": 109.24616345233507,
+            "estimate": 58.29814303556286,
+            "low": 25.6090596963138,
+            "high": 113.53105752839429,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 58.81811115952354,
-            "low": 41.41337832083441,
-            "high": 81.07301836514135,
+            "estimate": 58.29814303556286,
+            "low": 39.87588667982122,
+            "high": 82.29958340247609,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -3499,28 +3516,29 @@
         "2.5": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5585553385416674,
+          "exposure_hours": 0.5080104166666674,
           "n_spins": 135,
           "spins_detected": 102,
           "spin_sensitivity": 0.7555555555555555,
           "n_episodes": 78,
           "episodes_detected": 60,
           "episode_sensitivity": 0.7692307692307693,
-          "false_alarms": 29,
-          "false_alarms_per_hour": 51.91965414871179,
+          "false_alarms": 25,
+          "duplicate_alerts": 51,
+          "false_alarms_per_hour": 49.21158932928698,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 3.7496744791666665,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 51.91965414871179,
-            "low": 20.070985967937247,
-            "high": 101.42600668282573,
+            "estimate": 49.21158932928698,
+            "low": 15.560782800208786,
+            "high": 99.4844824709396,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 51.91965414871179,
-            "low": 34.771407231119156,
-            "high": 74.56528398301157,
+            "estimate": 49.21158932928698,
+            "low": 31.84714587938267,
+            "high": 72.64601371697,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -3549,28 +3567,29 @@
         "5.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5097406684027782,
+          "exposure_hours": 0.4816957465277781,
           "n_spins": 135,
           "spins_detected": 102,
           "spin_sensitivity": 0.7555555555555555,
           "n_episodes": 78,
           "episodes_detected": 60,
           "episode_sensitivity": 0.7692307692307693,
-          "false_alarms": 25,
-          "false_alarms_per_hour": 49.04454666788706,
+          "false_alarms": 22,
+          "duplicate_alerts": 54,
+          "false_alarms_per_hour": 45.671983110881214,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 3.7496744791666665,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 49.04454666788707,
-            "low": 14.399502022987146,
-            "high": 103.04540188501188,
+            "estimate": 45.671983110881214,
+            "low": 14.654966237716964,
+            "high": 98.97321921303553,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 49.04454666788706,
-            "low": 31.73904467643051,
-            "high": 72.3994257965885,
+            "estimate": 45.671983110881214,
+            "low": 28.622388658427848,
+            "high": 69.14793129734316,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -3599,28 +3618,29 @@
         "10.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.45428342013888906,
+          "exposure_hours": 0.4458142361111112,
           "n_spins": 135,
           "spins_detected": 103,
           "spin_sensitivity": 0.762962962962963,
           "n_episodes": 78,
           "episodes_detected": 60,
           "episode_sensitivity": 0.7692307692307693,
-          "false_alarms": 21,
-          "false_alarms_per_hour": 46.226648539318525,
+          "false_alarms": 20,
+          "duplicate_alerts": 56,
+          "false_alarms_per_hour": 44.861734731627905,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 3.7496744791666665,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 46.226648539318525,
-            "low": 15.271816915642404,
-            "high": 97.65886652809864,
+            "estimate": 44.861734731627905,
+            "low": 13.020637283483195,
+            "high": 97.35494764918414,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 46.226648539318525,
-            "low": 28.615024030817317,
-            "high": 70.66234273997748,
+            "estimate": 44.861734731627905,
+            "low": 27.402713049206437,
+            "high": 69.28531078800323,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -3657,6 +3677,7 @@
           "episodes_detected": 62,
           "episode_sensitivity": 0.7948717948717948,
           "false_alarms": 17,
+          "duplicate_alerts": 57,
           "false_alarms_per_hour": 43.22219904855545,
           "median_latency_s": 3.0078125,
           "mean_latency_s": 4.685609879032258,
@@ -3700,28 +3721,29 @@
       "nested_refractory_60s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 53,
         "spin_sensitivity": 0.3925925925925926,
         "n_episodes": 78,
         "episodes_detected": 53,
         "episode_sensitivity": 0.6794871794871795,
-        "false_alarms": 16,
-        "false_alarms_per_hour": 25.43485887979396,
+        "false_alarms": 14,
+        "duplicate_alerts": 0,
+        "false_alarms_per_hour": 25.505437578058753,
         "median_latency_s": 3.06640625,
         "mean_latency_s": 3.8649764150943398,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 25.43485887979396,
-          "low": 12.131583897760846,
-          "high": 43.474066551571006,
+          "estimate": 25.50543757805875,
+          "low": 11.411484938934466,
+          "high": 46.045577144929524,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 25.43485887979396,
-          "low": 14.538219506882257,
-          "high": 41.30461732299928,
+          "estimate": 25.505437578058753,
+          "low": 13.944060063499917,
+          "high": 42.79379037537341,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -3805,28 +3827,29 @@
       "single_refractory_60s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 53,
         "spin_sensitivity": 0.3925925925925926,
         "n_episodes": 78,
         "episodes_detected": 53,
         "episode_sensitivity": 0.6794871794871795,
-        "false_alarms": 13,
-        "false_alarms_per_hour": 20.665822839832593,
+        "false_alarms": 11,
+        "duplicate_alerts": 0,
+        "false_alarms_per_hour": 20.039986668474732,
         "median_latency_s": 2.94921875,
         "mean_latency_s": 3.823334316037736,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 20.665822839832593,
-          "low": 9.5577988285575,
-          "high": 35.80028166910095,
+          "estimate": 20.039986668474732,
+          "low": 8.45725996690345,
+          "high": 36.91225893104881,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 20.665822839832593,
-          "low": 11.003680298832506,
-          "high": 35.339186438769914,
+          "estimate": 20.039986668474732,
+          "low": 10.0038891412621,
+          "high": 35.85707176499795,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -3911,28 +3934,29 @@
         "0.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.6290579427083344,
+          "exposure_hours": 0.5489025607638901,
           "n_spins": 135,
           "spins_detected": 53,
           "spin_sensitivity": 0.3925925925925926,
           "n_episodes": 78,
           "episodes_detected": 53,
           "episode_sensitivity": 0.6794871794871795,
-          "false_alarms": 16,
-          "false_alarms_per_hour": 25.43485887979396,
+          "false_alarms": 14,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 25.505437578058753,
           "median_latency_s": 3.06640625,
           "mean_latency_s": 3.8649764150943398,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 25.43485887979396,
-            "low": 13.456378363598688,
-            "high": 44.2109369929049,
+            "estimate": 25.50543757805875,
+            "low": 12.79615607982893,
+            "high": 45.384846947704034,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 25.43485887979396,
-            "low": 14.538219506882257,
-            "high": 41.30461732299928,
+            "estimate": 25.505437578058753,
+            "low": 13.944060063499917,
+            "high": 42.79379037537341,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -3961,28 +3985,29 @@
         "2.5": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5585553385416674,
+          "exposure_hours": 0.5080104166666674,
           "n_spins": 135,
           "spins_detected": 56,
           "spin_sensitivity": 0.4148148148148148,
           "n_episodes": 78,
           "episodes_detected": 54,
           "episode_sensitivity": 0.6923076923076923,
-          "false_alarms": 14,
-          "false_alarms_per_hour": 25.064660623516037,
+          "false_alarms": 13,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 25.59002645122923,
           "median_latency_s": 3.06640625,
           "mean_latency_s": 3.8903356481481484,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 25.06466062351604,
-            "low": 12.34573970492823,
-            "high": 43.977472625528605,
+            "estimate": 25.59002645122923,
+            "low": 11.124740397208427,
+            "high": 47.72168147413978,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 25.064660623516037,
-            "low": 13.703083200823484,
-            "high": 42.05424154241306,
+            "estimate": 25.59002645122923,
+            "low": 13.625611333764574,
+            "high": 43.759724582075684,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4011,28 +4036,29 @@
         "5.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5097406684027782,
+          "exposure_hours": 0.4816957465277781,
           "n_spins": 135,
           "spins_detected": 56,
           "spin_sensitivity": 0.4148148148148148,
           "n_episodes": 78,
           "episodes_detected": 54,
           "episode_sensitivity": 0.6923076923076923,
-          "false_alarms": 14,
-          "false_alarms_per_hour": 27.464946134016756,
+          "false_alarms": 13,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 26.987990020066174,
           "median_latency_s": 3.06640625,
           "mean_latency_s": 3.8903356481481484,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 27.46494613401676,
-            "low": 13.71137745203195,
-            "high": 51.356143330040496,
+            "estimate": 26.98799002006617,
+            "low": 11.821241944145479,
+            "high": 50.991336757556404,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 27.464946134016756,
-            "low": 15.015341625151134,
-            "high": 46.08151277283403,
+            "estimate": 26.987990020066174,
+            "low": 14.369968057429455,
+            "high": 46.150284860107035,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4061,28 +4087,29 @@
         "10.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.45428342013888906,
+          "exposure_hours": 0.4458142361111112,
           "n_spins": 135,
           "spins_detected": 56,
           "spin_sensitivity": 0.4148148148148148,
           "n_episodes": 78,
           "episodes_detected": 54,
           "episode_sensitivity": 0.6923076923076923,
-          "false_alarms": 14,
-          "false_alarms_per_hour": 30.817765692879018,
+          "false_alarms": 13,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 29.160127575558136,
           "median_latency_s": 3.06640625,
           "mean_latency_s": 3.8903356481481484,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 30.81776569287902,
-            "low": 15.012003936938324,
-            "high": 58.837838917108435,
+            "estimate": 29.160127575558136,
+            "low": 13.020637283483195,
+            "high": 55.56254720441022,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 30.817765692879018,
-            "low": 16.84835927747604,
-            "high": 51.70697428194506,
+            "estimate": 29.160127575558136,
+            "low": 15.526539823817188,
+            "high": 49.86470623297535,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4119,6 +4146,7 @@
           "episodes_detected": 55,
           "episode_sensitivity": 0.7051282051282052,
           "false_alarms": 12,
+          "duplicate_alerts": 0,
           "false_alarms_per_hour": 30.5097875636862,
           "median_latency_s": 3.06640625,
           "mean_latency_s": 4.6047585227272725,
@@ -4164,28 +4192,29 @@
       "nested_refractory_0s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 81,
         "spin_sensitivity": 0.6,
         "n_episodes": 78,
         "episodes_detected": 58,
         "episode_sensitivity": 0.7435897435897436,
-        "false_alarms": 58,
-        "false_alarms_per_hour": 92.20136343925311,
+        "false_alarms": 49,
+        "duplicate_alerts": 58,
+        "false_alarms_per_hour": 89.26903152320563,
         "median_latency_s": 2.94921875,
         "mean_latency_s": 4.839709051724138,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 92.2013634392531,
-          "low": 33.27798695088638,
-          "high": 180.64389193782594,
+          "estimate": 89.26903152320563,
+          "low": 28.965932536453725,
+          "high": 187.8584807739855,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 92.20136343925311,
-          "low": 70.01236084967448,
-          "high": 119.19164301762687,
+          "estimate": 89.26903152320563,
+          "low": 66.04172095386205,
+          "high": 118.01839383435416,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -4274,28 +4303,29 @@
       "single_refractory_0s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 89,
         "spin_sensitivity": 0.6592592592592592,
         "n_episodes": 78,
         "episodes_detected": 61,
         "episode_sensitivity": 0.782051282051282,
-        "false_alarms": 50,
-        "false_alarms_per_hour": 79.48393399935613,
+        "false_alarms": 42,
+        "duplicate_alerts": 67,
+        "false_alarms_per_hour": 76.51631273417625,
         "median_latency_s": 2.79296875,
         "mean_latency_s": 3.7560835040983607,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 79.48393399935613,
-          "low": 35.56016170151566,
-          "high": 143.1693349836854,
+          "estimate": 76.51631273417625,
+          "low": 31.895729224505942,
+          "high": 145.47471624269224,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 79.48393399935613,
-          "low": 58.99450784721835,
-          "high": 104.78965797734209,
+          "estimate": 76.51631273417625,
+          "low": 55.14622793953091,
+          "high": 103.42782642420752,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -4388,28 +4418,29 @@
         "0.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.6290579427083344,
+          "exposure_hours": 0.5489025607638901,
           "n_spins": 135,
           "spins_detected": 81,
           "spin_sensitivity": 0.6,
           "n_episodes": 78,
           "episodes_detected": 58,
           "episode_sensitivity": 0.7435897435897436,
-          "false_alarms": 58,
-          "false_alarms_per_hour": 92.20136343925311,
+          "false_alarms": 49,
+          "duplicate_alerts": 58,
+          "false_alarms_per_hour": 89.26903152320563,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 4.839709051724138,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 92.2013634392531,
-            "low": 37.50364283043854,
-            "high": 175.92301929643133,
+            "estimate": 89.26903152320563,
+            "low": 33.15506389809118,
+            "high": 178.80339167340222,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 92.20136343925311,
-            "low": 70.01236084967448,
-            "high": 119.19164301762687,
+            "estimate": 89.26903152320563,
+            "low": 66.04172095386205,
+            "high": 118.01839383435416,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4438,28 +4469,29 @@
         "2.5": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5585553385416674,
+          "exposure_hours": 0.5080104166666674,
           "n_spins": 135,
           "spins_detected": 87,
           "spin_sensitivity": 0.6444444444444445,
           "n_episodes": 78,
           "episodes_detected": 58,
           "episode_sensitivity": 0.7435897435897436,
-          "false_alarms": 48,
-          "false_alarms_per_hour": 85.93597928062641,
+          "false_alarms": 43,
+          "duplicate_alerts": 64,
+          "false_alarms_per_hour": 84.64393364637361,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 4.839709051724138,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 85.93597928062641,
-            "low": 29.893988165970853,
-            "high": 182.37488151462745,
+            "estimate": 84.64393364637361,
+            "low": 26.695319323849034,
+            "high": 181.83681942124835,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 85.93597928062641,
-            "low": 63.36240723414569,
-            "high": 113.93864097385176,
+            "estimate": 84.64393364637361,
+            "low": 61.25723447987136,
+            "high": 114.01482314168469,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4488,28 +4520,29 @@
         "5.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5097406684027782,
+          "exposure_hours": 0.4816957465277781,
           "n_spins": 135,
           "spins_detected": 87,
           "spin_sensitivity": 0.6444444444444445,
           "n_episodes": 78,
           "episodes_detected": 58,
           "episode_sensitivity": 0.7435897435897436,
-          "false_alarms": 45,
-          "false_alarms_per_hour": 88.28018400219672,
+          "false_alarms": 41,
+          "duplicate_alerts": 66,
+          "false_alarms_per_hour": 85.11596852482408,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 4.839709051724138,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 88.28018400219672,
-            "low": 27.601460751734844,
-            "high": 190.22739042502346,
+            "estimate": 85.11596852482408,
+            "low": 26.70281848255642,
+            "high": 187.02663472886894,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 88.28018400219672,
-            "low": 64.3921719863613,
-            "high": 118.12583187767214,
+            "estimate": 85.11596852482408,
+            "low": 61.0806885477835,
+            "high": 115.46942227883551,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4538,28 +4571,29 @@
         "10.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.45428342013888906,
+          "exposure_hours": 0.4458142361111112,
           "n_spins": 135,
           "spins_detected": 91,
           "spin_sensitivity": 0.674074074074074,
           "n_episodes": 78,
           "episodes_detected": 58,
           "episode_sensitivity": 0.7435897435897436,
-          "false_alarms": 41,
-          "false_alarms_per_hour": 90.25202810057426,
+          "false_alarms": 39,
+          "duplicate_alerts": 68,
+          "false_alarms_per_hour": 87.4803827266744,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 4.839709051724138,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 90.25202810057426,
-            "low": 30.037561789383457,
-            "high": 195.29628168702655,
+            "estimate": 87.4803827266744,
+            "low": 28.364617110841234,
+            "high": 191.58203451744686,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 90.25202810057426,
-            "low": 64.76641357384325,
-            "high": 122.43706703786317,
+            "estimate": 87.4803827266744,
+            "low": 62.207103863153826,
+            "high": 119.58856300978515,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4596,6 +4630,7 @@
           "episodes_detected": 60,
           "episode_sensitivity": 0.7692307692307693,
           "false_alarms": 32,
+          "duplicate_alerts": 73,
           "false_alarms_per_hour": 81.3594335031632,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 5.726888020833333,
@@ -4639,28 +4674,29 @@
       "nested_refractory_60s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 50,
         "spin_sensitivity": 0.37037037037037035,
         "n_episodes": 78,
         "episodes_detected": 50,
         "episode_sensitivity": 0.6410256410256411,
-        "false_alarms": 15,
-        "false_alarms_per_hour": 23.84518019980684,
+        "false_alarms": 13,
+        "duplicate_alerts": 0,
+        "false_alarms_per_hour": 23.683620608197412,
         "median_latency_s": 2.94921875,
         "mean_latency_s": 5.155859375,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 23.84518019980684,
-          "low": 10.127049877636797,
-          "high": 43.866873356090636,
+          "estimate": 23.683620608197412,
+          "low": 9.25214239125864,
+          "high": 46.85702890386129,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 23.84518019980684,
-          "low": 13.345966345545175,
-          "high": 39.328998478216135,
+          "estimate": 23.683620608197412,
+          "low": 12.610530512684706,
+          "high": 40.49971253043809,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -4741,28 +4777,29 @@
       "single_refractory_60s": {
         "n_streams": 78,
         "hours": 0.8158365885416666,
-        "exposure_hours": 0.6290579427083344,
+        "exposure_hours": 0.5489025607638901,
         "n_spins": 135,
         "spins_detected": 54,
         "spin_sensitivity": 0.4,
         "n_episodes": 78,
         "episodes_detected": 54,
         "episode_sensitivity": 0.6923076923076923,
-        "false_alarms": 15,
-        "false_alarms_per_hour": 23.84518019980684,
+        "false_alarms": 13,
+        "duplicate_alerts": 0,
+        "false_alarms_per_hour": 23.683620608197412,
         "median_latency_s": 2.802734375,
         "mean_latency_s": 3.888527199074074,
         "false_alarms_per_hour_ci_bootstrap": {
-          "estimate": 23.84518019980684,
-          "low": 11.803492296719114,
-          "high": 39.79037717195957,
+          "estimate": 23.683620608197412,
+          "low": 11.053755105443878,
+          "high": 41.68245340962406,
           "level": 0.95,
           "method": "cluster percentile bootstrap"
         },
         "false_alarms_per_hour_ci_exact": {
-          "estimate": 23.84518019980684,
-          "low": 13.345966345545175,
-          "high": 39.328998478216135,
+          "estimate": 23.683620608197412,
+          "low": 12.610530512684706,
+          "high": 40.49971253043809,
           "level": 0.95,
           "method": "garwood exact"
         },
@@ -4848,28 +4885,29 @@
         "0.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.6290579427083344,
+          "exposure_hours": 0.5489025607638901,
           "n_spins": 135,
           "spins_detected": 50,
           "spin_sensitivity": 0.37037037037037035,
           "n_episodes": 78,
           "episodes_detected": 50,
           "episode_sensitivity": 0.6410256410256411,
-          "false_alarms": 15,
-          "false_alarms_per_hour": 23.84518019980684,
+          "false_alarms": 13,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 23.683620608197412,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 5.155859375,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 23.84518019980684,
-            "low": 12.675544497982079,
-            "high": 42.843627105622666,
+            "estimate": 23.683620608197412,
+            "low": 11.59977371251612,
+            "high": 45.394864707453436,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 23.84518019980684,
-            "low": 13.345966345545175,
-            "high": 39.328998478216135,
+            "estimate": 23.683620608197412,
+            "low": 12.610530512684706,
+            "high": 40.49971253043809,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4898,28 +4936,29 @@
         "2.5": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5585553385416674,
+          "exposure_hours": 0.5080104166666674,
           "n_spins": 135,
           "spins_detected": 52,
           "spin_sensitivity": 0.3851851851851852,
           "n_episodes": 78,
           "episodes_detected": 50,
           "episode_sensitivity": 0.6410256410256411,
-          "false_alarms": 14,
-          "false_alarms_per_hour": 25.064660623516037,
+          "false_alarms": 13,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 25.59002645122923,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 5.155859375,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 25.06466062351604,
-            "low": 11.726197446382603,
-            "high": 46.38485742093117,
+            "estimate": 25.59002645122923,
+            "low": 12.519392027033845,
+            "high": 50.09820250253479,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 25.064660623516037,
-            "low": 13.703083200823484,
-            "high": 42.05424154241306,
+            "estimate": 25.59002645122923,
+            "low": 13.625611333764574,
+            "high": 43.759724582075684,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4948,28 +4987,29 @@
         "5.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.5097406684027782,
+          "exposure_hours": 0.4816957465277781,
           "n_spins": 135,
           "spins_detected": 52,
           "spin_sensitivity": 0.3851851851851852,
           "n_episodes": 78,
           "episodes_detected": 50,
           "episode_sensitivity": 0.6410256410256411,
-          "false_alarms": 14,
-          "false_alarms_per_hour": 27.464946134016756,
+          "false_alarms": 13,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 26.987990020066174,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 5.155859375,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 27.46494613401676,
-            "low": 12.616968754246402,
-            "high": 52.51542499493506,
+            "estimate": 26.98799002006617,
+            "low": 13.145447292068305,
+            "high": 53.10581972072857,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 27.464946134016756,
-            "low": 15.015341625151134,
-            "high": 46.08151277283403,
+            "estimate": 26.987990020066174,
+            "low": 14.369968057429455,
+            "high": 46.150284860107035,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -4998,28 +5038,29 @@
         "10.0": {
           "n_streams": 78,
           "hours": 0.8158365885416666,
-          "exposure_hours": 0.45428342013888906,
+          "exposure_hours": 0.4458142361111112,
           "n_spins": 135,
           "spins_detected": 55,
           "spin_sensitivity": 0.4074074074074074,
           "n_episodes": 78,
           "episodes_detected": 50,
           "episode_sensitivity": 0.6410256410256411,
-          "false_alarms": 14,
-          "false_alarms_per_hour": 30.817765692879018,
+          "false_alarms": 13,
+          "duplicate_alerts": 0,
+          "false_alarms_per_hour": 29.160127575558136,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 5.155859375,
           "false_alarms_per_hour_ci_bootstrap": {
-            "estimate": 30.81776569287902,
-            "low": 13.987327680695657,
-            "high": 61.321842721966675,
+            "estimate": 29.160127575558136,
+            "low": 14.190071871044003,
+            "high": 57.894818549205105,
             "level": 0.95,
             "method": "cluster percentile bootstrap"
           },
           "false_alarms_per_hour_ci_exact": {
-            "estimate": 30.817765692879018,
-            "low": 16.84835927747604,
-            "high": 51.70697428194506,
+            "estimate": 29.160127575558136,
+            "low": 15.526539823817188,
+            "high": 49.86470623297535,
             "level": 0.95,
             "method": "garwood exact"
           },
@@ -5056,6 +5097,7 @@
           "episodes_detected": 51,
           "episode_sensitivity": 0.6538461538461539,
           "false_alarms": 12,
+          "duplicate_alerts": 0,
           "false_alarms_per_hour": 30.5097875636862,
           "median_latency_s": 2.94921875,
           "mean_latency_s": 5.875842524509804,
@@ -5103,14 +5145,16 @@
       "source_id": "1st_A22C/Shimmer_A22C-004-1",
       "group": "1st_A22C/004",
       "duration_s": 70.3125,
-      "exposure_s": 50.654687499999994,
+      "exposure_s": 24.6265625,
       "n_spins": 4,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-004-2",
@@ -5122,53 +5166,63 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-004-3",
       "group": "1st_A22C/004",
       "duration_s": 48.828125,
-      "exposure_s": 35.032031249999996,
+      "exposure_s": 21.28671875,
       "n_spins": 3,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         45.78125
+      ],
+      "false_alarm_offsets_s": [
+        14.333593749999999
       ]
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-004-4",
       "group": "1st_A22C/004",
       "duration_s": 29.296875,
-      "exposure_s": 15.268749999999999,
+      "exposure_s": 9.587499999999999,
       "n_spins": 3,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-005-1",
       "group": "1st_A22C/005",
       "duration_s": 175.78125,
-      "exposure_s": 165.75703125,
+      "exposure_s": 157.8296875,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.92578125
       ],
       "alerts_s": [
         112.51953125
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-005-2",
@@ -5180,12 +5234,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         2.0703125
       ],
       "alerts_s": [
         27.4609375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-005-3",
@@ -5197,12 +5253,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.96484375
       ],
       "alerts_s": [
         28.76953125
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-005-4",
@@ -5214,24 +5272,32 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         19.609375
+      ],
+      "false_alarm_offsets_s": [
+        -17.109375
       ]
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-006-1",
       "group": "1st_A22C/006",
       "duration_s": 97.65625,
-      "exposure_s": 82.4734375,
+      "exposure_s": 66.228125,
       "n_spins": 3,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         37.9296875
+      ],
+      "false_alarm_offsets_s": [
+        -10.8984375
       ]
     },
     {
@@ -5244,12 +5310,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.1640625
       ],
       "alerts_s": [
         37.9296875
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-006-3",
@@ -5261,55 +5329,63 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-006-4",
       "group": "1st_A22C/006",
       "duration_s": 79.6875,
-      "exposure_s": 68.58906250000001,
+      "exposure_s": 65.8375,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         2.9296875
       ],
       "alerts_s": [
         56.25
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-007-1",
       "group": "1st_A22C/007",
       "duration_s": 136.71875,
-      "exposure_s": 125.13203125000001,
+      "exposure_s": 120.915625,
       "n_spins": 2,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-007-2",
       "group": "1st_A22C/007",
       "duration_s": 68.359375,
-      "exposure_s": 52.492968749999996,
+      "exposure_s": 51.09140625,
       "n_spins": 3,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.08203125
       ],
       "alerts_s": [
         32.6953125
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-007-3",
@@ -5321,9 +5397,13 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         70.64453125
+      ],
+      "false_alarm_offsets_s": [
+        62.7515625
       ]
     },
     {
@@ -5336,12 +5416,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.28125
       ],
       "alerts_s": [
         41.85546875
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-008-2",
@@ -5353,8 +5435,10 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-008-3",
@@ -5366,29 +5450,33 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.23828125
       ],
       "alerts_s": [
         36.62109375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-009-1",
       "group": "1st_A22C/009",
       "duration_s": 97.65625,
-      "exposure_s": 84.70234375,
+      "exposure_s": 83.51328125,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.59375
       ],
       "alerts_s": [
         45.78125
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-009-2",
@@ -5400,12 +5488,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.84375
       ],
       "alerts_s": [
         61.484375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-010-1",
@@ -5417,71 +5507,88 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 2,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         30.078125,
         94.19921875
+      ],
+      "false_alarm_offsets_s": [
+        -32.6171875,
+        26.150000000000006
       ]
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-010-3",
       "group": "1st_A22C/010",
       "duration_s": 97.65625,
-      "exposure_s": 78.940625,
+      "exposure_s": 77.45859375,
       "n_spins": 3,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         5.21484375
+      ],
+      "false_alarm_offsets_s": [
+        -26.62109375
       ]
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-010-4",
       "group": "1st_A22C/010",
       "duration_s": 68.359375,
-      "exposure_s": 50.735156249999996,
+      "exposure_s": 37.9078125,
       "n_spins": 3,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.671875
       ],
       "alerts_s": [
         35.3125
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-011-1",
       "group": "1st_A22C/011",
       "duration_s": 83.0078125,
-      "exposure_s": 70.346875,
+      "exposure_s": 55.97421875,
       "n_spins": 2,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         15.68359375
+      ],
+      "false_alarm_offsets_s": [
+        -11.66015625
       ]
     },
     {
       "source_id": "1st_A22C/Shimmer_A22C-014-3",
       "group": "1st_A22C/014",
       "duration_s": 48.828125,
-      "exposure_s": 38.9015625,
+      "exposure_s": 25.99375,
       "n_spins": 2,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-000-1",
@@ -5493,12 +5600,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.8671875
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-001-1",
@@ -5510,9 +5619,13 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         9.140625
+      ],
+      "false_alarm_offsets_s": [
+        0.27109375000000036
       ]
     },
     {
@@ -5525,9 +5638,13 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         5.21484375
+      ],
+      "false_alarm_offsets_s": [
+        -3.4765625
       ]
     },
     {
@@ -5540,12 +5657,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         1.4453125
       ],
       "alerts_s": [
         6.5234375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-002-2",
@@ -5557,8 +5676,10 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-002-3",
@@ -5570,78 +5691,90 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         5.21484375
+      ],
+      "false_alarm_offsets_s": [
+        -0.64453125
       ]
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-002-4",
       "group": "2nd_0098/002",
       "duration_s": 24.1015625,
-      "exposure_s": 15.542187499999999,
+      "exposure_s": 11.716406249999999,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.2578125
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-003-1",
       "group": "2nd_0098/003",
       "duration_s": 22.48046875,
-      "exposure_s": 11.967968749999999,
+      "exposure_s": 6.872656249999999,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.16015625
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-003-2",
       "group": "2nd_0098/003",
       "duration_s": 23.45703125,
-      "exposure_s": 15.092968749999999,
+      "exposure_s": 6.579687499999999,
       "n_spins": 2,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 1,
-      "false_alarms": 1,
+      "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.2578125
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-004-2",
       "group": "2nd_0098/004",
       "duration_s": 27.36328125,
-      "exposure_s": 19.233593749999997,
+      "exposure_s": 8.571874999999999,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         0.29296875
       ],
       "alerts_s": [
         5.21484375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-005-1",
@@ -5653,12 +5786,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         2.4609375
       ],
       "alerts_s": [
         7.83203125
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-005-2",
@@ -5670,8 +5805,10 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-006-1",
@@ -5683,12 +5820,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.7890625
       ],
       "alerts_s": [
         6.5234375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-007-1",
@@ -5700,91 +5839,105 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.39453125
       ],
       "alerts_s": [
         16.9921875
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-007-2",
       "group": "2nd_0098/007",
       "duration_s": 21.50390625,
-      "exposure_s": 11.186718749999999,
+      "exposure_s": 9.899999999999999,
       "n_spins": 2,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         18.30078125
+      ],
+      "false_alarm_offsets_s": [
+        1.4234374999999986
       ]
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-007-3",
       "group": "2nd_0098/007",
       "duration_s": 18.57421875,
-      "exposure_s": 10.112499999999999,
+      "exposure_s": 6.189062499999999,
       "n_spins": 2,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 1,
-      "false_alarms": 1,
+      "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.8671875
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-008-1",
       "group": "2nd_0098/008",
       "duration_s": 22.48046875,
-      "exposure_s": 13.823437499999999,
+      "exposure_s": 6.189062499999999,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.2578125
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-008-2",
       "group": "2nd_0098/008",
       "duration_s": 19.55078125,
-      "exposure_s": 10.405468749999999,
+      "exposure_s": 5.993749999999999,
       "n_spins": 2,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-008-3",
       "group": "2nd_0098/008",
       "duration_s": 31.26953125,
-      "exposure_s": 11.362499999999997,
+      "exposure_s": 2.34375,
       "n_spins": 5,
       "spins_detected": 2,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.1796875
       ],
       "alerts_s": [
         6.5234375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-008-4",
@@ -5796,76 +5949,86 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-008-5",
       "group": "2nd_0098/008",
       "duration_s": 48.84765625,
-      "exposure_s": 28.684374999999996,
+      "exposure_s": 16.3453125,
       "n_spins": 4,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.1015625
       ],
       "alerts_s": [
         16.9921875
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-009-1",
       "group": "2nd_0098/009",
       "duration_s": 28.33984375,
-      "exposure_s": 17.49765625,
+      "exposure_s": 4.8828125,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         5.56640625
       ],
       "alerts_s": [
         10.44921875
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-009-2",
       "group": "2nd_0098/009",
       "duration_s": 15.64453125,
-      "exposure_s": 5.77890625,
+      "exposure_s": 2.9296875,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.59375
       ],
       "alerts_s": [
         6.5234375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-010-1",
       "group": "2nd_0098/010",
       "duration_s": 34.19921875,
-      "exposure_s": 23.296093749999997,
+      "exposure_s": 6.384374999999999,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         26.796875
       ],
       "alerts_s": [
         31.38671875
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-010-2",
@@ -5877,12 +6040,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.02734375
       ],
       "alerts_s": [
         10.44921875
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-010-3",
@@ -5894,63 +6059,71 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.375
       ],
       "alerts_s": [
         6.5234375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-010-4",
       "group": "2nd_0098/010",
       "duration_s": 19.55078125,
-      "exposure_s": 7.378124999999999,
+      "exposure_s": 2.2828124999999986,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         13.53515625
       ],
       "alerts_s": [
         15.68359375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-011-1",
       "group": "2nd_0098/011",
       "duration_s": 45.91796875,
-      "exposure_s": 29.953906249999996,
+      "exposure_s": 6.970312499999999,
       "n_spins": 3,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.8671875
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-011-2",
       "group": "2nd_0098/011",
       "duration_s": 30.29296875,
-      "exposure_s": 14.878124999999999,
+      "exposure_s": 4.6875,
       "n_spins": 3,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.453125
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-012-1",
@@ -5962,12 +6135,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.12109375
       ],
       "alerts_s": [
         14.375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-015-1",
@@ -5979,46 +6154,52 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.671875
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-015-2",
       "group": "2nd_0098/015",
       "duration_s": 21.50390625,
-      "exposure_s": 10.600781249999999,
+      "exposure_s": 6.286718749999999,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         13.84765625
       ],
       "alerts_s": [
         19.609375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-016-1",
       "group": "2nd_0098/016",
       "duration_s": 32.24609375,
-      "exposure_s": 20.073437499999997,
+      "exposure_s": 12.927343749999999,
       "n_spins": 3,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.2578125
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "2nd_0098/Shimmer_0098-016-2",
@@ -6030,63 +6211,71 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.92578125
       ],
       "alerts_s": [
         7.83203125
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-001-1",
       "group": "3rd_A22C/001",
       "duration_s": 16.62109375,
-      "exposure_s": 6.56015625,
+      "exposure_s": 2.34375,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         2.87109375
       ],
       "alerts_s": [
         5.21484375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-003-1",
       "group": "3rd_A22C/003",
       "duration_s": 19.55078125,
-      "exposure_s": 6.401562499999999,
+      "exposure_s": 5.505468749999999,
       "n_spins": 3,
       "spins_detected": 2,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.609375
       ],
       "alerts_s": [
         7.83203125
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-003-2",
       "group": "3rd_A22C/003",
       "duration_s": 23.45703125,
-      "exposure_s": 12.358593749999999,
+      "exposure_s": 7.751562499999999,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.2578125
       ],
       "alerts_s": [
         9.140625
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-003-3",
@@ -6098,8 +6287,10 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-004-1",
@@ -6111,8 +6302,10 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-004-2",
@@ -6124,9 +6317,13 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         9.140625
+      ],
+      "false_alarm_offsets_s": [
+        0.6617187500000004
       ]
     },
     {
@@ -6139,8 +6336,10 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [],
-      "alerts_s": []
+      "alerts_s": [],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-005-1",
@@ -6152,27 +6351,33 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         5.21484375
+      ],
+      "false_alarm_offsets_s": [
+        -1.03515625
       ]
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-005-2",
       "group": "3rd_A22C/005",
       "duration_s": 13.69140625,
-      "exposure_s": 5.77890625,
+      "exposure_s": 4.296875,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         0.91796875
       ],
       "alerts_s": [
         5.21484375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-005-3",
@@ -6184,12 +6389,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.84765625
       ],
       "alerts_s": [
         5.21484375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-005-4",
@@ -6201,12 +6408,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.98046875
       ],
       "alerts_s": [
         10.44921875
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-006-1",
@@ -6218,63 +6427,71 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         1.30859375
       ],
       "alerts_s": [
         5.21484375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-009-1",
       "group": "3rd_A22C/009",
       "duration_s": 12.71484375,
-      "exposure_s": 4.99765625,
+      "exposure_s": 4.8828125,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         5.56640625
       ],
       "alerts_s": [
         10.44921875
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-010-1",
       "group": "3rd_A22C/010",
       "duration_s": 20.72265625,
-      "exposure_s": 7.475781249999999,
+      "exposure_s": 1.6968749999999986,
       "n_spins": 2,
       "spins_detected": 0,
       "n_episodes": 1,
       "episodes_detected": 1,
-      "false_alarms": 1,
+      "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         6.46484375
       ],
       "alerts_s": [
         7.83203125
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-010-2",
       "group": "3rd_A22C/010",
       "duration_s": 17.59765625,
-      "exposure_s": 5.717968750000001,
+      "exposure_s": 3.8453125000000004,
       "n_spins": 2,
       "spins_detected": 1,
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         4.43359375
       ],
       "alerts_s": [
         5.21484375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-011-1",
@@ -6286,12 +6503,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         3.7890625
       ],
       "alerts_s": [
         6.5234375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-011-2",
@@ -6303,9 +6522,13 @@
       "n_episodes": 1,
       "episodes_detected": 0,
       "false_alarms": 1,
+      "duplicate_alerts": 0,
       "latencies_s": [],
       "alerts_s": [
         10.44921875
+      ],
+      "false_alarm_offsets_s": [
+        0.7984375000000004
       ]
     },
     {
@@ -6318,12 +6541,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         2.91015625
       ],
       "alerts_s": [
         6.5234375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     },
     {
       "source_id": "3rd_A22C/Shimmer_A22C-012-2",
@@ -6335,12 +6560,14 @@
       "n_episodes": 1,
       "episodes_detected": 1,
       "false_alarms": 0,
+      "duplicate_alerts": 0,
       "latencies_s": [
         2.03125
       ],
       "alerts_s": [
         6.5234375
-      ]
+      ],
+      "false_alarm_offsets_s": []
     }
   ],
   "dataset_hours": 0.8158365885416666,
@@ -6354,5 +6581,5 @@
     "gyro_p99_spin_dps": 608.3005247177422
   },
   "n_streams": 78,
-  "runtime_seconds": 986.9
+  "runtime_seconds": 183.4
 }

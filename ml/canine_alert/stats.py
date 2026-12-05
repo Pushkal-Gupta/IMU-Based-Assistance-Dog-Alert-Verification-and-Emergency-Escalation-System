@@ -215,3 +215,114 @@ def auc_from(y: np.ndarray, scores: np.ndarray) -> float:
 def recall_from(y: np.ndarray, pred: np.ndarray) -> float:
     positives = np.sum(y == 1)
     return float(np.sum((y == 1) & (pred == 1)) / positives) if positives else float("nan")
+
+
+# --------------------------------------------------------------------------- #
+# overdispersion: false-alarm counts and clustered sensitivities
+# --------------------------------------------------------------------------- #
+def dispersion(counts: Sequence[float], exposures: Sequence[float]) -> float:
+    """Pearson dispersion phi of event counts under a common-rate Poisson model.
+
+    phi = 1 for Poisson data; phi > 1 means false alarms cluster in some
+    recordings, which an exact Poisson (Garwood) interval ignores.
+    """
+    c = np.asarray(counts, dtype=float)
+    e = np.asarray(exposures, dtype=float)
+    keep = e > 0
+    c, e = c[keep], e[keep]
+    if c.size < 2 or c.sum() == 0:
+        return float("nan")
+    mu = e * c.sum() / e.sum()
+    return float(np.sum((c - mu) ** 2 / mu) / (c.size - 1))
+
+
+def negbin_rate_interval(
+    counts: Sequence[float], exposures: Sequence[float], level: float = 0.95
+) -> Interval:
+    """Profile-likelihood interval for a common rate under a negative binomial.
+
+    Model: count_i ~ NB(mean = rate * exposure_i, var = mean + alpha * mean^2).
+    The extra-Poisson variance alpha is profiled out, so recordings that are
+    false-alarm-prone widen the interval instead of being treated as
+    independent Poisson draws.
+    """
+    from scipy.optimize import brentq, minimize_scalar
+    from scipy.special import gammaln
+
+    c = np.asarray(counts, dtype=float)
+    e = np.asarray(exposures, dtype=float)
+    keep = e > 0
+    c, e = c[keep], e[keep]
+    if c.sum() == 0:
+        return Interval(0.0, 0.0, float("nan"), level, "negative binomial profile")
+
+    def loglik(rate: float, log_alpha: float) -> float:
+        alpha = np.exp(log_alpha)
+        mu = rate * e
+        r = 1.0 / alpha
+        return float(np.sum(gammaln(c + r) - gammaln(r) - gammaln(c + 1)
+                            + r * np.log(r / (r + mu)) + c * np.log(mu / (r + mu))))
+
+    def profile(rate: float) -> float:
+        res = minimize_scalar(lambda la: -loglik(rate, la), bounds=(-12.0, 6.0), method="bounded")
+        return -float(res.fun)
+
+    mle = float(c.sum() / e.sum())
+    best = minimize_scalar(lambda lr: -profile(np.exp(lr)), bounds=(np.log(mle) - 3, np.log(mle) + 3),
+                           method="bounded")
+    rate_hat = float(np.exp(best.x))
+    lmax = -float(best.fun)
+    cut = _st.chi2.ppf(level, 1) / 2.0
+    f = lambda lr: lmax - profile(np.exp(lr)) - cut  # noqa: E731
+    lo = float(np.exp(brentq(f, np.log(rate_hat) - 8, np.log(rate_hat))))
+    hi = float(np.exp(brentq(f, np.log(rate_hat), np.log(rate_hat) + 8)))
+    return Interval(rate_hat, lo, hi, level, "negative binomial profile")
+
+
+def zero_event_upper_bound(exposure: float, level: float = 0.95) -> float:
+    """One-sided upper bound on a rate after observing zero events.
+
+    -ln(1 - level) / exposure; 3 / exposure at 95% (the "rule of three").  It is
+    the lowest false-alarm rate a dataset of this exposure could demonstrate
+    even if the detector never false-alarmed.
+    """
+    return float(-np.log(1.0 - level) / exposure) if exposure > 0 else float("nan")
+
+
+def exposure_to_demonstrate(rate: float, level: float = 0.95) -> float:
+    """Alarm-free exposure needed for the zero-event bound to reach ``rate``."""
+    return float(-np.log(1.0 - level) / rate) if rate > 0 else float("nan")
+
+
+def beta_binomial(successes: Sequence[int], trials: Sequence[int], level: float = 0.95) -> dict:
+    """Clustered proportion: pooled p, intra-class correlation, design effect.
+
+    The ICC is the ANOVA (method-of-moments) estimator for binary outcomes in
+    clusters.  The prediction interval is for a *new* cluster's proportion,
+    from a beta distribution with the pooled mean and that ICC: it says how
+    differently the next recording group could behave, which a confidence
+    interval for the pooled mean does not.
+    """
+    k = np.asarray(successes, dtype=float)
+    n = np.asarray(trials, dtype=float)
+    keep = n > 0
+    k, n = k[keep], n[keep]
+    N, m = n.sum(), k.size
+    p = k.sum() / N
+    n0 = (N - np.sum(n ** 2) / N) / (m - 1)
+    msb = np.sum(n * (k / n - p) ** 2) / (m - 1)
+    msw = np.sum(k - k ** 2 / n) / (N - m)
+    icc = float(max(0.0, (msb - msw) / (msb + (n0 - 1) * msw))) if msb + (n0 - 1) * msw > 0 else 0.0
+    out = {
+        "pooled": float(p),
+        "icc": icc,
+        "mean_cluster_size": float(N / m),
+        "design_effect": float(1.0 + (N / m - 1.0) * icc),
+        "n_clusters": int(m),
+    }
+    if 0 < icc < 1 and 0 < p < 1:
+        s = 1.0 / icc - 1.0
+        a, b = p * s, (1 - p) * s
+        lo, hi = _st.beta.ppf([(1 - level) / 2, 1 - (1 - level) / 2], a, b)
+        out["prediction_interval"] = [float(lo), float(hi)]
+    return out

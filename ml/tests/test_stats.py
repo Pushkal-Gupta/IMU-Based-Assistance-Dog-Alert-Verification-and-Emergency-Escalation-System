@@ -79,3 +79,37 @@ def test_holm_is_monotone_and_never_below_raw():
 
 def test_wilcoxon_returns_one_when_nothing_differs():
     assert stats.wilcoxon_paired([0.5, 0.6], [0.5, 0.6]) == 1.0
+
+
+def test_negbin_interval_is_wider_than_poisson_when_counts_cluster():
+    from canine_alert.stats import negbin_rate_interval, poisson_rate_interval
+
+    counts = [0, 0, 0, 0, 9, 0, 0, 7, 0, 0]
+    exposures = [0.05] * 10
+    nb = negbin_rate_interval(counts, exposures)
+    po = poisson_rate_interval(sum(counts), sum(exposures))
+    assert nb.estimate == pytest.approx(po.estimate, rel=1e-3)
+    assert nb.high > po.high
+
+
+def test_dispersion_is_one_for_perfectly_regular_counts():
+    from canine_alert.stats import dispersion
+
+    assert dispersion([2, 2, 2, 2], [1.0, 1.0, 1.0, 1.0]) == pytest.approx(0.0)
+    assert dispersion([0, 8, 0, 0], [1.0, 1.0, 1.0, 1.0]) > 1.0
+
+
+def test_zero_event_bound_is_the_rule_of_three():
+    from canine_alert.stats import exposure_to_demonstrate, zero_event_upper_bound
+
+    assert zero_event_upper_bound(1.0) == pytest.approx(3.0, rel=0.01)
+    assert exposure_to_demonstrate(0.023) == pytest.approx(130.0, rel=0.01)
+
+
+def test_beta_binomial_icc_is_zero_for_identical_clusters():
+    from canine_alert.stats import beta_binomial
+
+    out = beta_binomial([5, 5, 5, 5], [10, 10, 10, 10])
+    assert out["pooled"] == pytest.approx(0.5) and out["icc"] == 0.0
+    clustered = beta_binomial([10, 0, 10, 0], [10, 10, 10, 10])
+    assert clustered["icc"] > 0.9
