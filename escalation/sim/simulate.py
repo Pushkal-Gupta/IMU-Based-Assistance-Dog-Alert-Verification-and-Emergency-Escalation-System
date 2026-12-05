@@ -108,12 +108,32 @@ def page(channel: Channel, source: str, now: float, humans: _HumanSide, result: 
     return True
 
 
+def episode_p_detect(mean: float, icc: float, rng: random.Random) -> float:
+    """One episode's detection probability under a beta-binomial model.
+
+    For Beta(a, b) the intra-class correlation of Bernoulli draws sharing one
+    probability is 1 / (a + b + 1), so a + b = (1 - icc) / icc.  The mean is
+    preserved, which keeps a single attempt's detection rate at ``mean``; only
+    the gain from repeats shrinks.
+    """
+    if icc <= 0 or mean <= 0.0 or mean >= 1.0:
+        return mean
+    if icc >= 1:
+        return 1.0 if rng.random() < mean else 0.0
+    concentration = (1.0 - icc) / icc
+    return rng.betavariate(mean * concentration, (1.0 - mean) * concentration)
+
+
 def simulate_episode(sc: Scenario, rng: random.Random, sequence: int = 0) -> EpisodeResult:
     """Simulate one genuine alert.  Time zero is the dog's first alert."""
     # ---- detection ---------------------------------------------------------
+    # The per-episode probability is drawn only when correlation is enabled,
+    # so independent-repeat scenarios keep their random stream (and their
+    # published numbers) bit for bit.
+    p_detect = episode_p_detect(sc.p_detect, sc.detect_icc, rng) if sc.detect_icc > 0 else sc.p_detect
     t_submit = None
     for attempt in range(sc.max_repeats + 1):
-        if rng.random() < sc.p_detect:
+        if rng.random() < p_detect:
             t_submit = attempt * sc.repeat_interval_s + rng.choice(sc.latencies_s)
             break
     result = EpisodeResult(detected=t_submit is not None)
@@ -261,8 +281,24 @@ def run_scenario(sc: Scenario, n: int, seed: int = 0) -> list[EpisodeResult]:
     return [simulate_episode(sc, rng, sequence=i) for i in range(n)]
 
 
-def summarise(results: list[EpisodeResult], checkpoints=(60, 120, 180, 300, 600)) -> dict:
+#: 180, 300 and 660 s are the 3, 5 and 11 min clinical anchors (status
+#: epilepticus t1 = 5 min; post-ictal cardiorespiratory dysfunction within
+#: 3-11 min).  The clock here starts at the dog's alert, not the seizure.
+CHECKPOINTS_S = (60, 120, 180, 300, 600, 660)
+
+
+def summarise(results: list[EpisodeResult], checkpoints=CHECKPOINTS_S) -> dict:
+    """Outcome shares over ``results``.
+
+    ``p_human_within`` is unconditional (the detector's misses count as
+    failures) and keeps its historical name because the paper reads it; the
+    event it counts is a human *acknowledging a page*, not help arriving.
+    ``p_ack_within_given_detected`` is the same event conditional on the
+    collar having detected the alert, which isolates the ladder from the
+    detector.
+    """
     n = len(results)
+    n_detected = sum(r.detected for r in results)
     acked = [r.first_ack_s for r in results if r.first_ack_s is not None]
     by: dict[str, int] = {}
     for r in results:
@@ -272,6 +308,10 @@ def summarise(results: list[EpisodeResult], checkpoints=(60, 120, 180, 300, 600)
         "n": n,
         "p_detected": sum(r.detected for r in results) / n,
         "p_human_within": {str(c): sum(1 for a in acked if a <= c) / n for c in checkpoints},
+        "n_detected": n_detected,
+        "p_ack_within_given_detected": {
+            str(c): (sum(1 for a in acked if a <= c) / n_detected if n_detected else None) for c in checkpoints
+        },
         "median_time_to_human_s": _quantile(acked, 0.5),
         "p90_time_to_human_s": _quantile(acked, 0.9),
         "first_responder": {k: v / n for k, v in sorted(by.items())},

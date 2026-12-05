@@ -1,0 +1,993 @@
+{
+  "generated_at_utc": "2026-12-05T15:00:41Z",
+  "source": "escalation/artifacts/sensitivity.json: lhs",
+  "n_samples": 300,
+  "episodes_per_sample": 2000,
+  "method": "PRCC on ranks (other parameters' ranks regressed out), t-test with n - 2 - (k - 1) dof; 5-95% percentile band over the hypercube; no central value by design",
+  "ranges": {
+    "p_detect": {
+      "low": 0.5176369168356999,
+      "high": 0.7575879765395893,
+      "source": "measured: ml/artifacts/research.json: continuous.<deployed>.nested_refractory_60s.episode_sensitivity_ci_bootstrap",
+      "rationale": "95% cluster-bootstrap interval of the deployed detector's episode sensitivity"
+    },
+    "caregiver.p_responds": {
+      "low": 0.4,
+      "high": 0.95,
+      "source": "illustrative",
+      "rationale": "from a caregiver who is often unavailable to one who is almost always reachable"
+    },
+    "caregiver.median_s": {
+      "low": 15.0,
+      "high": 180.0,
+      "source": "illustrative",
+      "rationale": "phone in hand to a caregiver who notices the page minutes later"
+    },
+    "caregiver.sigma": {
+      "low": 0.5,
+      "high": 1.2,
+      "source": "illustrative",
+      "rationale": "log-normal spread of human phone-response delays"
+    },
+    "emergency.p_responds": {
+      "low": 0.8,
+      "high": 0.999,
+      "source": "illustrative",
+      "rationale": "a monitoring centre that misses one page in five to one in a thousand"
+    },
+    "emergency.median_s": {
+      "low": 15.0,
+      "high": 180.0,
+      "source": "illustrative",
+      "rationale": "answer time of a monitoring centre or dispatch line"
+    },
+    "emergency.sigma": {
+      "low": 0.3,
+      "high": 1.0,
+      "source": "illustrative",
+      "rationale": "spread of a staffed service's answer time"
+    },
+    "p_page_lost": {
+      "low": 0.0,
+      "high": 0.15,
+      "source": "illustrative",
+      "rationale": "SMS/push loss, phone off or out of coverage"
+    },
+    "owner_asleep.p_responds": {
+      "low": 0.3,
+      "high": 0.9,
+      "source": "illustrative",
+      "rationale": "share of sleeping owners woken by one phone alert"
+    },
+    "owner_asleep.median_s": {
+      "low": 20.0,
+      "high": 120.0,
+      "source": "illustrative",
+      "rationale": "time for a woken owner to answer"
+    },
+    "owner_asleep.sigma": {
+      "low": 0.5,
+      "high": 1.2,
+      "source": "illustrative",
+      "rationale": "spread of a woken owner's response"
+    }
+  },
+  "scenarios": {
+    "owner_incapacitated": {
+      "parameters": [
+        "p_detect",
+        "caregiver.p_responds",
+        "caregiver.median_s",
+        "caregiver.sigma",
+        "emergency.p_responds",
+        "emergency.median_s",
+        "emergency.sigma",
+        "p_page_lost"
+      ],
+      "outputs": {
+        "p_detected": {
+          "band_5_95": [
+            0.527475,
+            0.7475250000000001
+          ],
+          "min": 0.5135,
+          "max": 0.7655,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.9914376152830863,
+              "p_value": 2.4809577003289616e-259
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.23794018321597007,
+              "p_value": 3.876529188895068e-05
+            },
+            "caregiver.median_s": {
+              "prcc": 0.1535215197421992,
+              "p_value": 0.008482035292267093
+            },
+            "caregiver.sigma": {
+              "prcc": 0.14571721745145,
+              "p_value": 0.01252643003420943
+            },
+            "emergency.p_responds": {
+              "prcc": 0.1973632840656447,
+              "p_value": 0.0006804153420494312
+            },
+            "emergency.median_s": {
+              "prcc": 0.020631758512296643,
+              "p_value": 0.7250732790064278
+            },
+            "emergency.sigma": {
+              "prcc": -0.0543397938560344,
+              "p_value": 0.35400108793335655
+            },
+            "p_page_lost": {
+              "prcc": -0.011783124515961292,
+              "p_value": 0.8408241460352477
+            }
+          },
+          "ranking": [
+            "p_detect",
+            "caregiver.p_responds",
+            "emergency.p_responds",
+            "caregiver.median_s",
+            "caregiver.sigma",
+            "emergency.sigma",
+            "emergency.median_s",
+            "p_page_lost"
+          ]
+        },
+        "p_ack_within_180_given_detected": {
+          "band_5_95": [
+            0.15570727008058158,
+            0.7528287232115203
+          ],
+          "min": 0.12033511043412033,
+          "max": 0.8778571428571429,
+          "prcc": {
+            "p_detect": {
+              "prcc": -0.00317925939376242,
+              "p_value": 0.956785646789749
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.9282650256328813,
+              "p_value": 5.0387415421727595e-127
+            },
+            "caregiver.median_s": {
+              "prcc": -0.9690726671201577,
+              "p_value": 6.967564174856461e-179
+            },
+            "caregiver.sigma": {
+              "prcc": -0.030660026730481675,
+              "p_value": 0.6011867646025972
+            },
+            "emergency.p_responds": {
+              "prcc": 0.1457766724091964,
+              "p_value": 0.012490099227686999
+            },
+            "emergency.median_s": {
+              "prcc": -0.02187457117072141,
+              "p_value": 0.7092404257498384
+            },
+            "emergency.sigma": {
+              "prcc": 0.019563755206605856,
+              "p_value": 0.7387734958182391
+            },
+            "p_page_lost": {
+              "prcc": -0.4519454521870218,
+              "p_value": 3.728795871090818e-16
+            }
+          },
+          "ranking": [
+            "caregiver.median_s",
+            "caregiver.p_responds",
+            "p_page_lost",
+            "emergency.p_responds",
+            "caregiver.sigma",
+            "emergency.median_s",
+            "emergency.sigma",
+            "p_detect"
+          ]
+        },
+        "p_ack_within_300_given_detected": {
+          "band_5_95": [
+            0.5575298316093633,
+            0.9542172062013013
+          ],
+          "min": 0.40282447881640887,
+          "max": 0.9840823970037453,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.16659773704708442,
+              "p_value": 0.00424290531766266
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.8195790783719388,
+              "p_value": 2.3486734868755147e-72
+            },
+            "caregiver.median_s": {
+              "prcc": -0.6690142987459996,
+              "p_value": 2.2006756224888283e-39
+            },
+            "caregiver.sigma": {
+              "prcc": -0.2929833612639227,
+              "p_value": 3.288489113111415e-07
+            },
+            "emergency.p_responds": {
+              "prcc": 0.4434144809454643,
+              "p_value": 1.5249001359323415e-15
+            },
+            "emergency.median_s": {
+              "prcc": -0.9341580525201776,
+              "p_value": 2.9902153261915055e-132
+            },
+            "emergency.sigma": {
+              "prcc": -0.16037935847631662,
+              "p_value": 0.00593502926743295
+            },
+            "p_page_lost": {
+              "prcc": -0.4873615998745718,
+              "p_value": 6.93847640409561e-19
+            }
+          },
+          "ranking": [
+            "emergency.median_s",
+            "caregiver.p_responds",
+            "caregiver.median_s",
+            "p_page_lost",
+            "emergency.p_responds",
+            "caregiver.sigma",
+            "p_detect",
+            "emergency.sigma"
+          ]
+        },
+        "p_ack_within_660_given_detected": {
+          "band_5_95": [
+            0.8652729667633619,
+            0.9846905751590359
+          ],
+          "min": 0.8075079872204473,
+          "max": 0.998674618952949,
+          "prcc": {
+            "p_detect": {
+              "prcc": -0.10868162683538261,
+              "p_value": 0.06318543345526897
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.8954761886206466,
+              "p_value": 2.6365468474859844e-104
+            },
+            "caregiver.median_s": {
+              "prcc": -0.1968261486643824,
+              "p_value": 0.0007042482906107116
+            },
+            "caregiver.sigma": {
+              "prcc": -0.19702658388693076,
+              "p_value": 0.0006952660516439507
+            },
+            "emergency.p_responds": {
+              "prcc": 0.8427415011950712,
+              "p_value": 2.9905515256198355e-80
+            },
+            "emergency.median_s": {
+              "prcc": -0.42416727715672675,
+              "p_value": 3.175509835872587e-14
+            },
+            "emergency.sigma": {
+              "prcc": -0.4076606484419129,
+              "p_value": 3.6953188316695044e-13
+            },
+            "p_page_lost": {
+              "prcc": -0.8318735715991049,
+              "p_value": 2.139128542138918e-76
+            }
+          },
+          "ranking": [
+            "caregiver.p_responds",
+            "emergency.p_responds",
+            "p_page_lost",
+            "emergency.median_s",
+            "emergency.sigma",
+            "caregiver.sigma",
+            "caregiver.median_s",
+            "p_detect"
+          ]
+        },
+        "p_ack_within_180": {
+          "band_5_95": [
+            0.09335,
+            0.5015000000000002
+          ],
+          "min": 0.0715,
+          "max": 0.6265,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.6944784709888359,
+              "p_value": 1.677704787300139e-43
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.9187672446722414,
+              "p_value": 1.7855543635922304e-119
+            },
+            "caregiver.median_s": {
+              "prcc": -0.9637074970770254,
+              "p_value": 6.04780280617136e-169
+            },
+            "caregiver.sigma": {
+              "prcc": 0.023939906613358344,
+              "p_value": 0.6832061199496005
+            },
+            "emergency.p_responds": {
+              "prcc": 0.121537632129568,
+              "p_value": 0.037598047484721425
+            },
+            "emergency.median_s": {
+              "prcc": -0.003958682032829301,
+              "p_value": 0.9462056887568796
+            },
+            "emergency.sigma": {
+              "prcc": -0.003415230087215141,
+              "p_value": 0.9535816729676769
+            },
+            "p_page_lost": {
+              "prcc": -0.394835175337495,
+              "p_value": 2.2710042993538928e-12
+            }
+          },
+          "ranking": [
+            "caregiver.median_s",
+            "caregiver.p_responds",
+            "p_detect",
+            "p_page_lost",
+            "emergency.p_responds",
+            "caregiver.sigma",
+            "emergency.median_s",
+            "emergency.sigma"
+          ]
+        },
+        "p_ack_within_300": {
+          "band_5_95": [
+            0.32782500000000003,
+            0.6606
+          ],
+          "min": 0.2395,
+          "max": 0.736,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.881590590853091,
+              "p_value": 6.998912708197804e-97
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.7645908027518018,
+              "p_value": 1.8713567968936013e-57
+            },
+            "caregiver.median_s": {
+              "prcc": -0.5782370001116017,
+              "p_value": 1.53508880253912e-27
+            },
+            "caregiver.sigma": {
+              "prcc": -0.207751697430348,
+              "p_value": 0.0003434970686549286
+            },
+            "emergency.p_responds": {
+              "prcc": 0.32446139732083995,
+              "p_value": 1.310623440855287e-08
+            },
+            "emergency.median_s": {
+              "prcc": -0.901478357187974,
+              "p_value": 7.602828968432122e-108
+            },
+            "emergency.sigma": {
+              "prcc": -0.1555661620468293,
+              "p_value": 0.0076362980350020235
+            },
+            "p_page_lost": {
+              "prcc": -0.3173597258797136,
+              "p_value": 2.8029874651957878e-08
+            }
+          },
+          "ranking": [
+            "emergency.median_s",
+            "p_detect",
+            "caregiver.p_responds",
+            "caregiver.median_s",
+            "emergency.p_responds",
+            "p_page_lost",
+            "caregiver.sigma",
+            "emergency.sigma"
+          ]
+        },
+        "p_ack_within_660": {
+          "band_5_95": [
+            0.48445,
+            0.713075
+          ],
+          "min": 0.4385,
+          "max": 0.7535,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.9774016551868152,
+              "p_value": 1.9029828504678524e-198
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.762482352212185,
+              "p_value": 5.770799056608193e-57
+            },
+            "caregiver.median_s": {
+              "prcc": -0.01998097326478217,
+              "p_value": 0.7334113713987044
+            },
+            "caregiver.sigma": {
+              "prcc": -0.05836433866786825,
+              "p_value": 0.3194372384288399
+            },
+            "emergency.p_responds": {
+              "prcc": 0.696565523750113,
+              "p_value": 7.380297756169738e-44
+            },
+            "emergency.median_s": {
+              "prcc": -0.26433907311236743,
+              "p_value": 4.490815223928171e-06
+            },
+            "emergency.sigma": {
+              "prcc": -0.30347218943363746,
+              "p_value": 1.171653172405628e-07
+            },
+            "p_page_lost": {
+              "prcc": -0.6282150254611969,
+              "p_value": 1.41510952410086e-33
+            }
+          },
+          "ranking": [
+            "p_detect",
+            "caregiver.p_responds",
+            "emergency.p_responds",
+            "p_page_lost",
+            "emergency.sigma",
+            "emergency.median_s",
+            "caregiver.sigma",
+            "caregiver.median_s"
+          ]
+        },
+        "analytic_p_ack_ever_given_detected": {
+          "band_5_95": [
+            0.8742967645836692,
+            0.9877032037358241
+          ],
+          "min": 0.8183798729262608,
+          "max": 0.997997390502152,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.002966900950148177,
+              "p_value": 0.9596696125168963
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.9381221587288038,
+              "p_value": 4.780585749624474e-136
+            },
+            "caregiver.median_s": {
+              "prcc": 0.10929764397168745,
+              "p_value": 0.06169541615582482
+            },
+            "caregiver.sigma": {
+              "prcc": 0.009776153706862623,
+              "p_value": 0.8676616106922117
+            },
+            "emergency.p_responds": {
+              "prcc": 0.9092824110834452,
+              "p_value": 8.343241330226796e-113
+            },
+            "emergency.median_s": {
+              "prcc": -0.034858048815192916,
+              "p_value": 0.5523089491043549
+            },
+            "emergency.sigma": {
+              "prcc": 0.02142502024016305,
+              "p_value": 0.7149535038012942
+            },
+            "p_page_lost": {
+              "prcc": -0.9026687767943062,
+              "p_value": 1.4183798198686572e-108
+            }
+          },
+          "ranking": [
+            "caregiver.p_responds",
+            "emergency.p_responds",
+            "p_page_lost",
+            "caregiver.median_s",
+            "emergency.median_s",
+            "emergency.sigma",
+            "caregiver.sigma",
+            "p_detect"
+          ]
+        }
+      }
+    },
+    "owner_asleep": {
+      "parameters": [
+        "p_detect",
+        "caregiver.p_responds",
+        "caregiver.median_s",
+        "caregiver.sigma",
+        "emergency.p_responds",
+        "emergency.median_s",
+        "emergency.sigma",
+        "p_page_lost",
+        "owner_asleep.p_responds",
+        "owner_asleep.median_s",
+        "owner_asleep.sigma"
+      ],
+      "outputs": {
+        "p_detected": {
+          "band_5_95": [
+            0.531475,
+            0.751
+          ],
+          "min": 0.5085,
+          "max": 0.765,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.9920526486573886,
+              "p_value": 2.5506594630203466e-261
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.09432395427049708,
+              "p_value": 0.1089529156063354
+            },
+            "caregiver.median_s": {
+              "prcc": -0.033179295999529755,
+              "p_value": 0.5736134882560283
+            },
+            "caregiver.sigma": {
+              "prcc": 0.10877287987626065,
+              "p_value": 0.06433841946798782
+            },
+            "emergency.p_responds": {
+              "prcc": -0.02028258756835848,
+              "p_value": 0.7308886625619248
+            },
+            "emergency.median_s": {
+              "prcc": 0.07213874868108684,
+              "p_value": 0.2206621805160135
+            },
+            "emergency.sigma": {
+              "prcc": 0.011728649815856581,
+              "p_value": 0.8423598021598149
+            },
+            "p_page_lost": {
+              "prcc": 0.023107487150366486,
+              "p_value": 0.6951622980486533
+            },
+            "owner_asleep.p_responds": {
+              "prcc": -0.13136747240357088,
+              "p_value": 0.0252765870344487
+            },
+            "owner_asleep.median_s": {
+              "prcc": -0.050498251532026334,
+              "p_value": 0.39156264263147134
+            },
+            "owner_asleep.sigma": {
+              "prcc": -0.07851180248420549,
+              "p_value": 0.18243589067042007
+            }
+          },
+          "ranking": [
+            "p_detect",
+            "owner_asleep.p_responds",
+            "caregiver.sigma",
+            "caregiver.p_responds",
+            "owner_asleep.sigma",
+            "emergency.median_s",
+            "owner_asleep.median_s",
+            "caregiver.median_s",
+            "p_page_lost",
+            "emergency.p_responds",
+            "emergency.sigma"
+          ]
+        },
+        "p_ack_within_180_given_detected": {
+          "band_5_95": [
+            0.4687503722610665,
+            0.9129992063846456
+          ],
+          "min": 0.36728147554129914,
+          "max": 0.958904109589041,
+          "prcc": {
+            "p_detect": {
+              "prcc": -0.11704442290335261,
+              "p_value": 0.04643296889933493
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.7022176401120847,
+              "p_value": 2.1453233963508515e-44
+            },
+            "caregiver.median_s": {
+              "prcc": -0.833917350719648,
+              "p_value": 2.532034975003197e-76
+            },
+            "caregiver.sigma": {
+              "prcc": -0.08604344260034673,
+              "p_value": 0.14383697304481138
+            },
+            "emergency.p_responds": {
+              "prcc": 0.12531207408432793,
+              "p_value": 0.03290941060667338
+            },
+            "emergency.median_s": {
+              "prcc": -0.008473269445516811,
+              "p_value": 0.8857579333231844
+            },
+            "emergency.sigma": {
+              "prcc": 0.0012470133151001573,
+              "p_value": 0.983130655219997
+            },
+            "p_page_lost": {
+              "prcc": -0.2587919230107873,
+              "p_value": 8.032407731677335e-06
+            },
+            "owner_asleep.p_responds": {
+              "prcc": 0.9010330511658002,
+              "p_value": 1.7453315906460138e-106
+            },
+            "owner_asleep.median_s": {
+              "prcc": -0.6168556447229506,
+              "p_value": 8.553187093711425e-32
+            },
+            "owner_asleep.sigma": {
+              "prcc": -0.39111797625018135,
+              "p_value": 4.8844061617998195e-12
+            }
+          },
+          "ranking": [
+            "owner_asleep.p_responds",
+            "caregiver.median_s",
+            "caregiver.p_responds",
+            "owner_asleep.median_s",
+            "owner_asleep.sigma",
+            "p_page_lost",
+            "emergency.p_responds",
+            "p_detect",
+            "caregiver.sigma",
+            "emergency.median_s",
+            "emergency.sigma"
+          ]
+        },
+        "p_ack_within_300_given_detected": {
+          "band_5_95": [
+            0.7782467937647642,
+            0.982711303699562
+          ],
+          "min": 0.6746626686656672,
+          "max": 0.9933899905571294,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.05688691264729669,
+              "p_value": 0.33437092667405466
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.7389305007623523,
+              "p_value": 2.6034595681231852e-51
+            },
+            "caregiver.median_s": {
+              "prcc": -0.4842529826125723,
+              "p_value": 1.862369249565848e-18
+            },
+            "caregiver.sigma": {
+              "prcc": -0.16540018500441941,
+              "p_value": 0.004743211724331123
+            },
+            "emergency.p_responds": {
+              "prcc": 0.42350853589338844,
+              "p_value": 4.7470956224619917e-14
+            },
+            "emergency.median_s": {
+              "prcc": -0.8773617488895101,
+              "p_value": 7.608252079810214e-94
+            },
+            "emergency.sigma": {
+              "prcc": -0.11629275158914201,
+              "p_value": 0.04786567219019711
+            },
+            "p_page_lost": {
+              "prcc": -0.43993969903139524,
+              "p_value": 3.7139116071131826e-15
+            },
+            "owner_asleep.p_responds": {
+              "prcc": 0.8039877409091313,
+              "p_value": 5.652277479922765e-67
+            },
+            "owner_asleep.median_s": {
+              "prcc": -0.2778843011022091,
+              "p_value": 1.533930307789798e-06
+            },
+            "owner_asleep.sigma": {
+              "prcc": -0.2300262021207895,
+              "p_value": 7.703909381717302e-05
+            }
+          },
+          "ranking": [
+            "emergency.median_s",
+            "owner_asleep.p_responds",
+            "caregiver.p_responds",
+            "caregiver.median_s",
+            "p_page_lost",
+            "emergency.p_responds",
+            "owner_asleep.median_s",
+            "owner_asleep.sigma",
+            "caregiver.sigma",
+            "emergency.sigma",
+            "p_detect"
+          ]
+        },
+        "p_ack_within_660_given_detected": {
+          "band_5_95": [
+            0.9243186437546194,
+            0.993545750920549
+          ],
+          "min": 0.8665496049165935,
+          "max": 0.9990512333965844,
+          "prcc": {
+            "p_detect": {
+              "prcc": -0.148512363760517,
+              "p_value": 0.01133463869663799
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.8260025260025277,
+              "p_value": 1.1183366097583239e-73
+            },
+            "caregiver.median_s": {
+              "prcc": -0.04134066733883317,
+              "p_value": 0.4831373336401926
+            },
+            "caregiver.sigma": {
+              "prcc": -0.08701392995245413,
+              "p_value": 0.13935449058768423
+            },
+            "emergency.p_responds": {
+              "prcc": 0.7876713216584734,
+              "p_value": 1.5605647458095502e-62
+            },
+            "emergency.median_s": {
+              "prcc": -0.36417054526064485,
+              "p_value": 1.5973636281061207e-10
+            },
+            "emergency.sigma": {
+              "prcc": -0.3022440649677724,
+              "p_value": 1.5371680089763656e-07
+            },
+            "p_page_lost": {
+              "prcc": -0.7672492190284586,
+              "p_value": 1.6947212027678996e-57
+            },
+            "owner_asleep.p_responds": {
+              "prcc": 0.758918560919254,
+              "p_value": 1.3726030272971348e-55
+            },
+            "owner_asleep.median_s": {
+              "prcc": -0.4321314998233593,
+              "p_value": 1.2681568464970672e-14
+            },
+            "owner_asleep.sigma": {
+              "prcc": -0.1952894766487679,
+              "p_value": 0.0008271465497865378
+            }
+          },
+          "ranking": [
+            "caregiver.p_responds",
+            "emergency.p_responds",
+            "p_page_lost",
+            "owner_asleep.p_responds",
+            "owner_asleep.median_s",
+            "emergency.median_s",
+            "emergency.sigma",
+            "owner_asleep.sigma",
+            "p_detect",
+            "caregiver.sigma",
+            "caregiver.median_s"
+          ]
+        },
+        "p_ack_within_180": {
+          "band_5_95": [
+            0.28612499999999996,
+            0.6155250000000001
+          ],
+          "min": 0.2115,
+          "max": 0.703,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.8156841496090508,
+              "p_value": 2.0064337950021858e-70
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.6641665888701663,
+              "p_value": 2.8966314738257005e-38
+            },
+            "caregiver.median_s": {
+              "prcc": -0.7913957828438279,
+              "p_value": 1.639422878445007e-63
+            },
+            "caregiver.sigma": {
+              "prcc": -0.03870514670124192,
+              "p_value": 0.5114868696834831
+            },
+            "emergency.p_responds": {
+              "prcc": 0.08144661047138858,
+              "p_value": 0.16657453048026075
+            },
+            "emergency.median_s": {
+              "prcc": 0.0372514835284241,
+              "p_value": 0.5274852481461743
+            },
+            "emergency.sigma": {
+              "prcc": 0.006325409637868753,
+              "p_value": 0.9145877203073703
+            },
+            "p_page_lost": {
+              "prcc": -0.18552609189664254,
+              "p_value": 0.0015069376623553978
+            },
+            "owner_asleep.p_responds": {
+              "prcc": 0.8675749568679979,
+              "p_value": 2.295117107446448e-89
+            },
+            "owner_asleep.median_s": {
+              "prcc": -0.5270831099726728,
+              "p_value": 3.9031710797245606e-22
+            },
+            "owner_asleep.sigma": {
+              "prcc": -0.3387028931833823,
+              "p_value": 3.2419694154591912e-09
+            }
+          },
+          "ranking": [
+            "owner_asleep.p_responds",
+            "p_detect",
+            "caregiver.median_s",
+            "caregiver.p_responds",
+            "owner_asleep.median_s",
+            "owner_asleep.sigma",
+            "p_page_lost",
+            "emergency.p_responds",
+            "caregiver.sigma",
+            "emergency.median_s",
+            "emergency.sigma"
+          ]
+        },
+        "p_ack_within_300": {
+          "band_5_95": [
+            0.45730000000000004,
+            0.7095250000000001
+          ],
+          "min": 0.4015,
+          "max": 0.7425,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.9433282858077239,
+              "p_value": 5.400349783339237e-140
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.6035214356674167,
+              "p_value": 3.655977453379739e-30
+            },
+            "caregiver.median_s": {
+              "prcc": -0.35950485326548937,
+              "p_value": 2.8294898953887477e-10
+            },
+            "caregiver.sigma": {
+              "prcc": -0.07616961964156915,
+              "p_value": 0.19587293744224055
+            },
+            "emergency.p_responds": {
+              "prcc": 0.25267092179003736,
+              "p_value": 1.3299482383537773e-05
+            },
+            "emergency.median_s": {
+              "prcc": -0.7506815013498411,
+              "p_value": 8.907088014364211e-54
+            },
+            "emergency.sigma": {
+              "prcc": -0.10572519932207083,
+              "p_value": 0.07222442525585494
+            },
+            "p_page_lost": {
+              "prcc": -0.23327868939693439,
+              "p_value": 6.048482297504615e-05
+            },
+            "owner_asleep.p_responds": {
+              "prcc": 0.6564826448821544,
+              "p_value": 3.910305380843712e-37
+            },
+            "owner_asleep.median_s": {
+              "prcc": -0.1618616624153145,
+              "p_value": 0.005731822588850491
+            },
+            "owner_asleep.sigma": {
+              "prcc": -0.21618343535010853,
+              "p_value": 0.00020764310371508153
+            }
+          },
+          "ranking": [
+            "p_detect",
+            "emergency.median_s",
+            "owner_asleep.p_responds",
+            "caregiver.p_responds",
+            "caregiver.median_s",
+            "emergency.p_responds",
+            "p_page_lost",
+            "owner_asleep.sigma",
+            "owner_asleep.median_s",
+            "emergency.sigma",
+            "caregiver.sigma"
+          ]
+        },
+        "p_ack_within_660": {
+          "band_5_95": [
+            0.506975,
+            0.72955
+          ],
+          "min": 0.458,
+          "max": 0.7575,
+          "prcc": {
+            "p_detect": {
+              "prcc": 0.9882591436072582,
+              "p_value": 4.941266453931014e-237
+            },
+            "caregiver.p_responds": {
+              "prcc": 0.6110157724559363,
+              "p_value": 4.528066026186699e-31
+            },
+            "caregiver.median_s": {
+              "prcc": -0.04378689301684947,
+              "p_value": 0.45760289755033756
+            },
+            "caregiver.sigma": {
+              "prcc": 0.010007334426492225,
+              "p_value": 0.8652563070369167
+            },
+            "emergency.p_responds": {
+              "prcc": 0.48234655220051603,
+              "p_value": 2.6429942155167076e-18
+            },
+            "emergency.median_s": {
+              "prcc": -0.09970769629093736,
+              "p_value": 0.09010322939701523
+            },
+            "emergency.sigma": {
+              "prcc": -0.14494652860809915,
+              "p_value": 0.01348295319589183
+            },
+            "p_page_lost": {
+              "prcc": -0.4961868268029911,
+              "p_value": 1.979340468941469e-19
+            },
+            "owner_asleep.p_responds": {
+              "prcc": 0.44368338298105064,
+              "p_value": 2.0380656669731032e-15
+            },
+            "owner_asleep.median_s": {
+              "prcc": -0.22447718168768216,
+              "p_value": 0.00011548550321916635
+            },
+            "owner_asleep.sigma": {
+              "prcc": -0.16684629757044217,
+              "p_value": 0.004385474733868144
+            }
+          },
+          "ranking": [
+            "p_detect",
+            "caregiver.p_responds",
+            "p_page_lost",
+            "emergency.p_responds",
+            "owner_asleep.p_responds",
+            "owner_asleep.median_s",
+            "owner_asleep.sigma",
+            "emergency.sigma",
+            "emergency.median_s",
+            "caregiver.median_s",
+            "caregiver.sigma"
+          ]
+        }
+      }
+    }
+  }
+}

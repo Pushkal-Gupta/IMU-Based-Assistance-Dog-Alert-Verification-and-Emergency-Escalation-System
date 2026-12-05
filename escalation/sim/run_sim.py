@@ -30,10 +30,21 @@ from escalation.sim.scenario import (  # noqa: E402
     SCENARIOS,
     Responder,
 )
+from escalation.sim.sensitivity import (  # noqa: E402
+    oat_incapacitated,
+    repeat_correlation,
+    requirement_grid,
+    second_order,
+)
 from escalation.sim.simulate import false_alarm_burden, run_scenario, summarise  # noqa: E402
 
 RESEARCH = REPO / "ml" / "artifacts" / "research.json"
+#: Written by the turn-angle analysis; holds cluster-bootstrap draws of each
+#: detector's episode sensitivity under ``bootstrap.p_detect_draws``.
+TURN_ANGLE = REPO / "ml" / "artifacts" / "turn_angle.json"
 OUT = REPO / "escalation" / "artifacts" / "simulation.json"
+#: Shared with escalation/sim/lhs.py; each writer replaces only its own key.
+SENSITIVITY = REPO / "escalation" / "artifacts" / "sensitivity.json"
 
 T1_GRID = (15.0, 30.0, 45.0, 60.0, 90.0, 120.0)
 T2_GRID = (30.0, 60.0, 120.0, 180.0)
@@ -55,8 +66,19 @@ def detector_from_artifacts() -> dict:
         "false_alarms_per_hour_strict": research["continuous"][deployed]["nested_refractory_0s"][
             "false_alarms_per_hour"
         ],
+        "p_detect_ci": stream.get("episode_sensitivity_ci_bootstrap"),
         "source": "ml/artifacts/research.json: continuous.<deployed>.nested_refractory_60s",
     }
+
+
+def bootstrap_draws() -> dict[str, list[float]] | None:
+    """Detector name -> bootstrap draws of p_detect, or None if not yet produced."""
+    if not TURN_ANGLE.exists():
+        return None
+    draws = json.loads(TURN_ANGLE.read_text()).get("bootstrap", {}).get("p_detect_draws")
+    if not isinstance(draws, dict) or not draws:
+        return None
+    return draws
 
 
 def _clean(summary: dict) -> dict:
@@ -73,6 +95,8 @@ def main() -> int:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--n", type=int, default=20_000, help="episodes per scenario")
     parser.add_argument("--seed", type=int, default=2025)
+    parser.add_argument("--outer", type=int, default=200, help="second-order MC: bootstrap draws used")
+    parser.add_argument("--inner", type=int, default=2000, help="second-order MC: episodes per draw")
     args = parser.parse_args()
     logging.getLogger("escalation").setLevel(logging.CRITICAL)
     started = time.time()
@@ -104,6 +128,11 @@ def main() -> int:
         s = summarise(run_scenario(sc, args.n // 2, args.seed + r))
         repeats[str(r)] = {k: s[k] for k in ("p_detected", "p_human_within", "median_time_to_human_s")}
 
+    # 2b. the same, when repeats are correlated (one Beta-distributed p_detect
+    #     per episode).  Independent repeats overstate the gain.
+    repeats_correlated = repeat_correlation(
+        SCENARIOS["owner_incapacitated"].with_(**base), args.n // 2, args.seed)
+
     # 3. T1/T2 trade-off: time-to-help when the owner cannot respond, against
     #    caregiver pages per day that false alarms cause when they can.
     grid = []
@@ -133,6 +162,10 @@ def main() -> int:
     }
     requirement["required_reduction_factor"] = det["false_alarms_per_hour"] / requirement["max_far_per_hour_for_target"]
 
+    # 4b. the same requirement over an assumption grid and a range of caregiver
+    #     tolerances; owner alarms per night as a second burden metric.
+    req_grid = requirement_grid(det["false_alarms_per_hour"])
+
     # 5. sensitivity of the asleep-owner outcome to the human assumptions
     tornado = []
     asleep = SCENARIOS["owner_asleep"].with_(**base)
@@ -157,11 +190,27 @@ def main() -> int:
             })
         tornado.append(row)
 
+    # 5b. sensitivity of the incapacitated-owner outcome (the headline), conditional
+    #     on detection, including the emergency tier and p_detect at its CI bounds.
+    ci = det.get("p_detect_ci")
+    oat = oat_incapacitated(SCENARIOS["owner_incapacitated"].with_(**base), args.n // 2, args.seed,
+                            (ci["low"], ci["high"]) if ci else None)
+
+    # 6. second-order Monte Carlo over the detectors' bootstrap draws.
+    draws = bootstrap_draws()
+    if draws is None:
+        second = {"skipped": "no bootstrap draws", "source": str(TURN_ANGLE.relative_to(REPO))}
+    else:
+        second = second_order(SCENARIOS["owner_incapacitated"].with_(**base), draws,
+                              args.outer, args.inner, args.seed)
+        second["source"] = str(TURN_ANGLE.relative_to(REPO)) + ": bootstrap.p_detect_draws"
+        second["latencies_source"] = det["source"]
+
     out = {
         "generated_at_utc": time.strftime("%Y-%m-%dT%H:%M:%SZ", time.gmtime()),
         "n_per_scenario": args.n,
         "seed": args.seed,
-        "detector": {k: v for k, v in det.items() if k != "latencies_s"},
+        "detector": {k: v for k, v in det.items() if k not in ("latencies_s", "p_detect_ci")},
         "n_latency_samples": len(det["latencies_s"]),
         "assumptions": {
             "owner_awake": vars(OWNER_AWAKE),
@@ -182,13 +231,36 @@ def main() -> int:
         "burden_curve": burden_curve,
         "requirement": requirement,
         "tornado_owner_asleep": tornado,
+        "dog_repeats_correlated": repeats_correlated,
+        "p_detect_ci": det["p_detect_ci"],
+        # The 972 cells go to sensitivity.json; the envelopes stay here.
+        "requirement_grid": {k: v for k, v in req_grid.items() if k != "grid"},
+        "oat_incapacitated": oat,
+        "second_order_mc": second,
         "runtime_seconds": round(time.time() - started, 1),
     }
     OUT.parent.mkdir(parents=True, exist_ok=True)
     OUT.write_text(json.dumps(out, indent=2) + "\n")
+    sensitivity = json.loads(SENSITIVITY.read_text()) if SENSITIVITY.exists() else {}
+    sensitivity["requirement_grid"] = {
+        "source": "escalation/sim/run_sim.py (summary in simulation.json: requirement_grid)",
+        "columns": list(req_grid["grid"][0]),
+        "rows": [list(c.values()) for c in req_grid["grid"]],
+    }
+    SENSITIVITY.write_text(json.dumps(sensitivity, indent=1) + "\n")
     print(f"wrote {OUT} in {out['runtime_seconds']} s")
     print(f"  FA/h for <=1 caregiver page/week: {requirement['max_far_per_hour_for_target']:.4f} "
           f"({requirement['required_reduction_factor']:.0f}x below measured)")
+    env = req_grid["overall"]["max_far_per_hour"]
+    print(f"  required FA/h over assumption x tolerance grid: {env['min']:.4f} - {env['max']:.4f}")
+    b = oat["baseline"]["p_ack_within_given_detected"]["300"]
+    print(f"  incapacitated P(ack<=300s | detected) baseline {b['p']:.3f} (SE {b['se']:.3f})")
+    for row in oat["parameters"]:
+        lo, hi = row["p_ack_within_300_given_detected_range"]
+        print(f"    {row['parameter']:24s} {lo:.3f} - {hi:.3f}")
+    for row in repeats_correlated["rows"]:
+        print(f"  repeats ICC={row['icc']:.2f}: P(detected)={row['p_detected']['p']:.3f} "
+              f"(analytic {row['p_detected_analytic']:.3f})")
     return 0
 
 

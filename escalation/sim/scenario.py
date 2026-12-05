@@ -70,6 +70,13 @@ class Scenario:
     #: one missed alert is the only alert.
     max_repeats: int = 0
     repeat_interval_s: float = 30.0
+    #: Intra-class correlation of detection across the repeats of one episode.
+    #: Zero treats every repeat as an independent coin with ``p_detect``, which
+    #: is optimistic: repeats by the same dog, on the same collar, in the same
+    #: orientation tend to be missed together.  Above zero, each episode draws
+    #: its own detection probability from a Beta with mean ``p_detect`` and
+    #: this ICC, and every repeat of the episode uses it.
+    detect_icc: float = 0.0
 
     # --- humans ------------------------------------------------------------
     caregiver: Responder = CAREGIVER
