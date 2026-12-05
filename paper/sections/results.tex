@@ -1,161 +1,118 @@
 \section{Results}
 \label{sec:results}
 
-\subsection{Detection: Reproduction and Uncertainty}
-\label{sec:res-detection}
-Table~\ref{tab:logo} and Figure~\ref{fig:models} report the detection layer under LOGO. The supervised models beat the heuristic at segment level: the heuristic's F1 is lower than the deployed forest's by \R{cmp.base.dF1} (95\% cluster-bootstrap interval of the difference \R{cmp.base.dF1CI}, Holm-adjusted $p=\R{cmp.base.pF1}$)---and at event level the deployed forest is correct on \R{cmp.base.mcB} events on which the heuristic is wrong against \R{cmp.base.mcC} the other way (exact McNemar $p=\R{cmp.base.mcP}$). The heuristic's AUC, however, is not distinguishable from the forest's (difference \R{cmp.base.dAUC}, \R{cmp.base.dAUCCI}): a single mean-gyroscope-magnitude statistic ranks windows almost as well as 20 selected features, and the learned models' advantage is in calibrating a decision boundary rather than in separating the classes. Among the learned models no difference from the deployed 32-tree forest survives correction, including the 200-tree reference forest (F1 difference \R{cmp.rf.dF1CI}) and the SVM (\R{cmp.svm.dF1CI}). Within-subject F1 (random split, optimistic by construction) exceeds LOGO F1 for every model except naive Bayes, reproducing the source study's observation that cross-subject difficulty lies in the minority class.
+\subsection{From curated clips to continuous recordings}
+\label{sec:res-waterfall}
+Table~\ref{tab:waterfall} follows the published pipeline from the metric reported by the source study's protocol to what a collar would do. Under leave-one-group-out its event recall on curated clips is \R{logo.rfe.evRec}: a clip counts as detected if any window in it is positive, with no alert rule. Adding the gate, with its policy chosen out of sample on curated clips, gives \R{nest.rfe.sens}. Replayed on the continuous recordings with the same policy and no refractory period, the gate detects \R{cont.rfe.r0.spinsens} of individual spins but raises \R{cont.rfe.r0.fah}~FA/h. With the 60\,s refractory period, \R{cont.rfe.r60.epdet} of \R{cont.rfe.r60.epn} episodes are detected (\R{cont.rfe.r60.epsens}) at \R{cont.rfe.r60.fah}~FA/h. We call this configuration the \emph{forest, curated policy}. The reproduction's other results (classifier comparisons, ablations, shift protocols) agree with the source study and are in the supplement.
 
-The intervals are wide. The deployed forest's event recall is \R{logo.rfe.evRec} with a 95\% interval of \R{logo.rfe.evRecCI}; with \R{ds.eventgroups}~groups, of which a handful contribute most of the spins, the data cannot pin the detector down to better than about $\pm0.1$ in recall, and point estimates that differ by a few hundredths should not be ranked.
-
-\begin{table}[H]
-\caption{Detection under leave-one-group-out. Bracketed values are 95\% cluster-bootstrap intervals over recording groups. Within-subject F1 uses a random window split and is optimistic by construction. Raw-window baselines and gradient boosting share the same folds.\label{tab:logo}}
-\begin{adjustwidth}{-\extralength}{0cm}
+\begin{table}[t]
+\caption{The published forest pipeline (forest, curated policy) from curated clips to continuous recordings, and the forest and the turn-angle detector with stream-selected operating points. Bracketed: 95\% intervals of two kinds. Sensitivity intervals are cluster-bootstrap over recording groups in every row; FA/h intervals are exact Poisson in the curated-policy rows and cluster-bootstrap in the stream-selected rows, so the two blocks' FA/h intervals are not directly comparable.\label{tab:waterfall}}
 \small
-\begin{tabularx}{\fulllength}{lccccc}
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xll}
 \toprule
-\textbf{Model} & \textbf{Within F1} & \textbf{LOGO segment F1} & \textbf{LOGO segment AUC} & \textbf{Event recall} & \textbf{Event specificity}\\
+\textbf{Evaluation} & \textbf{Sensitivity} & \textbf{FA/h}\\
 \midrule
-\inputtable{generated/tables/logo.tex}
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_models.pdf}
-\caption{Detection metrics under LOGO with 95\% cluster-bootstrap intervals. The deployed forest is highlighted. Intervals overlap for all learned models.\label{fig:models}}
-\end{figure}
-
-\textbf{Learned features do not help on this dataset.} Neither raw-window model beats the hand-crafted pipeline: ROCKET reaches segment F1 \R{abl.rocket.F1} (AUC \R{abl.rocket.AUC}) and the 1-D CNN \R{abl.cnn.F1} (AUC \R{abl.cnn.AUC}), against \R{abl.rfe.F1} (AUC \R{abl.rfe.AUC}) for the deployed forest; gradient boosting on the features is comparable to the forest (\R{abl.hgb.F1}, AUC \R{abl.hgb.AUC}). With \R{ds.poswindows}~positive windows, a model that must learn its own features has little to learn from.
-
-\textbf{Ablations.} The rotation-invariant magnitude features alone (\R{fam.magnitudesonly.n} features) reach segment F1 \R{fam.magnitudesonly.F1} and AUC \R{fam.magnitudesonly.AUC}, and the \R{fam.gyromagnitudeonly.n} gyroscope-magnitude features alone reach \R{fam.gyromagnitudeonly.F1} and \R{fam.gyromagnitudeonly.AUC}---no worse than all \R{cfg.nfeat}. Accelerometer-only features are clearly weaker (F1 \R{fam.accelonly.F1}). A 2.1\,s window scored higher than the source study's 2.6\,s (F1 \R{win.2p1.F1} vs.\ \R{win.2p6.F1}) and longer windows were worse (3.6\,s: \R{win.3p6.F1}). These comparisons were made on the same LOGO folds that they are reported on and are hypothesis-generating; we did not change the shipped configuration on the strength of them, but they matter for Section~\ref{sec:robust}.
-
-\textbf{Shift protocols.} Holding out a whole collection session or a whole Shimmer unit (Table~\ref{tab:shift}) leaves segment AUC essentially unchanged (deployed forest: \R{loso.rfe.segAUC} and \R{lodo.rfe.segAUC}, against \R{logo.rfe.segAUC} under LOGO) but moves event recall and specificity by several points in both directions. The heuristic keeps its recall under shift at the cost of much lower specificity (\R{loso.base.evSpec} under leave-one-session-out). Training on one Shimmer unit and testing on the other is the closest proxy the data offer for a change of hardware, and it costs the deployed forest event recall (\R{lodo.rfe.evRec} vs.\ \R{logo.rfe.evRec}).
-
-\begin{table}[H]
-\caption{Session and device shift. Leave-one-session-out holds out each of the three collection days; leave-one-device-out holds out each Shimmer3 unit.\label{tab:shift}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\small
-\begin{tabularx}{\fulllength}{lCCCCCCCC}
-\toprule
- & \multicolumn{4}{c}{\textbf{Leave-one-session-out}} & \multicolumn{4}{c}{\textbf{Leave-one-device-out}}\\
-\cmidrule(lr){2-5}\cmidrule(lr){6-9}
-\textbf{Model} & \textbf{F1} & \textbf{AUC} & \textbf{Ev.\ rec.} & \textbf{Ev.\ spec.} & \textbf{F1} & \textbf{AUC} & \textbf{Ev.\ rec.} & \textbf{Ev.\ spec.}\\
+Curated clips, any positive window (event recall) & \R{logo.rfe.evRec} \R{logo.rfe.evRecCI} & not defined\\
+Curated clips, gate with nested curated policy & \R{nest.rfe.sens} \R{nest.rfe.sensCI} & not defined\\
+Continuous, same policy, $R=0$ (per spin) & \R{cont.rfe.r0.spinsens} \R{cont.rfe.r0.spinsensCI} & \R{cont.rfe.r0.fah} \R{cont.rfe.r0.fahCI}\\
+Continuous, same policy, $R=60$\,s (per episode) & \R{cont.rfe.r60.epsens} \R{cont.rfe.r60.epsensCI} & \R{cont.rfe.r60.fah} \R{cont.rfe.r60.fahCI}\\
 \midrule
-\inputtable{generated/tables/shift.tex}
-\bottomrule
-\end{tabularx}
-\end{adjustwidth}
-\end{table}
-
-\subsection{The Verification Gate and Continuous Streams}
-\label{sec:res-gate}
-On curated events, the single-level sweep over \R{sweep.npolicies}~policies selects \R{single.rfe.policy} for the deployed forest, with event sensitivity \R{op.single.sens} and \R{op.single.far}\% false alarms per negative event (Figure~\ref{fig:gate}a). Requiring three votes caps sensitivity (best \R{sweep.bestsens.k3} at $K=3$ against \R{sweep.bestsens.k2} at $K=2$): the trained alert lasts about 2.5\,s, a window 2.6\,s, and at a 1.3\,s stride only two or three windows can be majority-spin.
-
-\textbf{Nested selection.} Under nested selection the procedure chose \R{nest.rfe.npolicies} different policies across the \R{nest.rfe.nfolds}~outer folds (most often \R{nest.rfe.modal}, in \R{nest.rfe.modalcount} folds). Its out-of-sample event sensitivity is \R{nest.rfe.sens} (\R{nest.rfe.sensCI}) at \R{nest.rfe.far}\% (\R{nest.rfe.farCI}\%) false alarms per negative event, which slightly exceeds the 5\% bound the policy was selected to meet. Single-level selection was not optimistic here---the nested estimate is \R{nest.rfe.absdiff} \emph{higher} than the single-level one, well inside its interval---and the main thing nesting reveals is how unstable the selected policy is: with this little data, which policy wins depends on which recording is held out.
-
-\textbf{Continuous streams.} Table~\ref{tab:streams} and Figure~\ref{fig:gate}b report the detector as a deployed collar would run it. With the 60\,s refractory period, \R{cont.rfe.r60.epdet} of \R{cont.rfe.r60.epn} alert episodes are detected (\R{cont.rfe.r60.epsens}, \R{cont.rfe.r60.epsensCI}) at \R{cont.rfe.r60.fah}~FA/h (95\% exact interval \R{cont.rfe.r60.fahCI}) over \R{cont.rfe.r60.exposure}\,h of spin-free exposure, with a median latency of \R{cont.rfe.r60.lat}\,s from the dog starting to spin. At matched policy this agrees with the curated-event estimate (\R{cont.ratio.nested60}$\times$ the nested curated rate of \R{nest.rfe.fah}~FA/h, and \R{cont.ratio.single60}$\times$ the single-level \R{op.single.fah}~FA/h): for the gate as shipped, curated scoring is not biased. Without the refractory period, however, strict any-overlap scoring gives \R{cont.rfe.r0.fah}~FA/h (\R{cont.rfe.r0.fahCI}), \R{cont.ratio.nested0}$\times$ the nested curated rate (\R{cont.ratio.single0}$\times$ at the single-level policy). A curated negative event can hold at most one false alarm and is kept at least 1\,s from any spin, so curated scoring both acts as an implicit refractory period and never scores the approach to, and recovery from, a spin---where the gate re-fires. Allowing a post-spin tolerance shows how much of this excess is boundary timing (Figure~\ref{fig:gate}b): with $\tau=10$\,s the rate falls to \R{cont.rfe.tol10.fah}~FA/h and with $\tau=20$\,s to \R{cont.rfe.tol20.fah}~FA/h, still well above the curated estimate. The refractory period is therefore a load-bearing part of the gate, and only continuous scoring can show it.
-
-On continuous streams the learned models' advantage largely disappears. The heuristic, also with a nested policy, detects \R{cont.base.r60.epsens} of episodes at \R{cont.base.r60.fah}~FA/h with the refractory period---indistinguishable from the forest at this sample size---although without the refractory period its false-alarm rate (\R{cont.base.r0.fah}~FA/h) is substantially higher than the forest's.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_gate.pdf}
-\caption{(\textbf{a}) The $K$-of-$N$ policy sweep on curated events for the deployed forest; the ring marks the single-level selection and the diamond the nested out-of-sample estimate with 95\% intervals. (\textbf{b}) False alarms per hour on continuous recordings as a function of the post-spin scoring tolerance $\tau$ (no refractory period, nested policy); the dashed line is the rate the curated protocol implies.\label{fig:gate}}
-\end{figure}
-
-\begin{table}[H]
-\caption{Gate performance with nested policy selection: on curated events, and on continuous recordings with strict any-overlap scoring ($\tau=0$). Without the refractory period ($R=0$) every spin is a target; with $R=60$\,s spins closer than 60\,s form one episode. Intervals on FA/h are exact Poisson.\label{tab:streams}}
-\begin{adjustwidth}{-\extralength}{0cm}
-\small
-\footnotesize
-\begin{tabular}{lccccccc}
-\toprule
- & \multicolumn{2}{c}{\textbf{Curated events}} & \multicolumn{2}{c}{\textbf{Stream, $R=0$}} & \multicolumn{3}{c}{\textbf{Stream, $R=60$\,s}}\\
-\cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-8}
-\textbf{Model} & \textbf{Sens.} & \textbf{FA/ev.\ (\%)} & \textbf{Spin sens.} & \textbf{FA/h} & \textbf{Ep.\ sens.} & \textbf{FA/h} & \textbf{Lat.\ (s)}\\
-\midrule
-\inputtable{generated/tables/streams.tex}
-\bottomrule
-\end{tabular}
-\end{adjustwidth}
-\end{table}
-
-Figure~\ref{fig:timeline} shows one held-out recording end to end.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_timeline.pdf}
-\caption{One held-out recording (\TimelineRecording) as the collar would process it. (\textbf{a}) Gyroscope magnitude; shaded spans are annotated spins; the dashed line is the per-axis full scale at which the Shimmer3 saturates. (\textbf{b}) Window probabilities from a model that never saw this recording's group, the vote threshold, and the alerts the gate raises (refractory period off for visibility).\label{fig:timeline}}
-\end{figure}
-
-\subsection{Formal Verification of the Escalation Protocol}
-\label{sec:formal-results}
-Table~\ref{tab:tlc} lists the \R{tlc.ntotal} TLC checks: \R{tlc.nchecks} on the single-alert model and \R{tlc.multi.n} on the two-alert model (\R{tlc.nwitness} and \R{tlc.multi.nwitness} of which are reachability witnesses, omitted from the table, all violated as required). Every check came out as expected. For the system as built, every safety property of the ladder itself holds under arbitrary owner and caregiver behaviour, relay death and network partitions: no channel is paged twice; the relay pages the emergency contact only after $T_1+T_2$ (or $T_1$ with no caregiver configured); the relay never escalates after the owner responded; with a live relay every alert closes by $T_1+T_2$; if the backend ever learned of the alert, it closes within $T_1+T_2+W+1$ ticks even if the relay dies; and terminal states absorb. With a reliable phone and network, the three end-to-end properties also hold.
-
-Under faults, TLC produced counterexamples to three properties, each of which is a real behaviour of the design:
-
-\begin{enumerate}
-\item \textbf{The watchdog skips the caregiver tier.} In the shortest counterexample (Appendix~\ref{app:cex}) the phone dies just after mirroring the alert to the backend. The backend sees an open alert and no heartbeats, and the Direct watchdog pages the emergency contact at tick \R{tlc.premature.tick} (\R{tlc.premature.s}\,s)---before the caregiver would have been paged at $T_1$---and, the phone being dead, the caregiver is never paged at all. A network partition produces the same premature page while the relay is still alive; the relay then escalates on its own as well, and the emergency contact is paged twice (the \texttt{AtMostOneEmergencyPage} counterexample).
-\item \textbf{A lost acknowledgement causes an emergency page.} The owner acknowledges; the phone dies before mirroring that to the backend; the watchdog sees an open alert with a silent relay and escalates. This is the designed ``err towards escalating'' behaviour, and model checking makes its cost explicit.
-\item \textbf{An alert can be lost silently.} If the network is down when the gate fires and the phone dies before it reconnects, the backend never learns of the alert and nobody beyond the owner's dead phone is ever told. No backend design can repair this; only a second path from the collar can.
-\end{enumerate}
-
-The \emph{Ladder} watchdog removes the first defect. It is verified never to page the emergency contact before $T_1+T_2$, preserves at-most-once paging by each party and the bounded-response guarantee, and can still reach the emergency contact; duplicate pages between relay and backend under a partition remain possible and require idempotent paging at a shared provider.
-
-\textbf{Relay restarts and concurrent alerts.} Letting a dead phone restart exposed a fourth defect. The restarted relay has forgotten the alert but heartbeats normally, so the watchdog---which acts only on silence---never takes over: \texttt{Bounded\allowbreak{}Response\allowbreak{}With\allowbreak{}Watchdog} fails for both watchdog variants (a \R{tlc.restart.stranded.len}-state counterexample), and in the system as built only the 600\,s ceiling, which pages the emergency contact directly, would close the alert. With the orphan check the Ladder watchdog restores bounded response and still never skips the caregiver tier, pages no channel twice and never reopens a closed alert. The two-alert model shows that \emph{how} an orphan is recognised matters. With a count of open alerts, a second alert raised after the restart keeps the count above zero and hides the forgotten one, and bounded response fails again (a \R{tlc.multi.count.len}-state counterexample). With alert identifiers every alert is closed in time, and neither the caregiver tier nor at-most-once paging is violated for either alert (\R{tlc.multi.maxstates} distinct states). The relay now sends the identifiers of the alerts it holds with every heartbeat.
-
-\begin{table}[H]
-\caption{TLC results (reachability witnesses omitted). ``Reliable'': phone never dies and network never partitions; ``faults'': both may happen at any time; ``restarts'': a dead phone may also restart, having forgotten the alert. Direct: watchdog as first built; Ladder: ladder-aware variant; +orphan: with the orphan check. Rows below the rule are from the two-alert model (scaled constants), comparing no orphan check with one based on the heartbeat's open-alert count or on its alert identifiers. Violated rows give the length of TLC's shortest counterexample; their state counts are those explored before it was found.\label{tab:tlc}}
-\small
-\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xlllr}
-\toprule
-\textbf{Property} & \textbf{Model} & \textbf{Watchdog} & \textbf{Verdict} & \textbf{States}\\
-\midrule
-\inputtable{generated/tables/tlc.tex}
+Forest, stream-selected ($L=\R{ta.primaryL}$) & \R{ta.rfe.L10.epsens} \R{ta.rfe.L10.epsensCI} & \R{ta.rfe.L10.fah} \R{ta.rfe.L10.fahBootCI}\\
+Turn angle, selected on streams ($L=\R{ta.primaryL}$) & \R{ta.ta.L10.epsens} \R{ta.ta.L10.epsensCI} & \R{ta.ta.L10.fah} \R{ta.ta.L10.fahBootCI}\\
 \bottomrule
 \end{tabularx}
 \end{table}
 
-\textbf{Conformance and an integration defect.} The property-based tests found no disagreement between the shipped engine and the model's invariants in \R{prop.examples}~random executions per property. Writing the model, however, required stating precisely how the backend associates heartbeats with alerts---and the code did it inconsistently: the relay labelled heartbeats with the \emph{owner's} contact identifier while the watchdog matched them against the alert's \emph{dog} identifier. The two never matched, so in deployment the watchdog would have treated every relay as one that had never heartbeated and would have fallen back to its 600\,s ceiling. Every unit test passed with the bug present, because each side was tested against its own fixtures. We fixed it and added a regression test.
+\subsection{What separates an alert from a false alarm}
+\label{sec:res-why}
+On curated clips the one-statistic gyroscope-magnitude heuristic ranks windows almost as well as the forest (segment AUC difference \R{cmp.base.dAUC}, 95\% CI \R{cmp.base.dAUCCI}; supplement), and the features the forest selects are dominated by measures of motion intensity and spread. Both detectors measure vigour. Fig.~\ref{fig:turn}a illustrates why that may not be enough: around an alert episode, total rotation about the vertical is high before and after the spin as well as during it, whereas net rotation rises mainly during the spin.
 
-\textbf{The production watchdog.} Porting the Ladder watchdog with the orphan check into the Java backend exposed two further places where the code did not do what the model assumed. A relay update replaced the stored alert outright, so a relay that reconnected after the watchdog had closed an alert could reopen it---violating \texttt{BackendTerminalAbsorbing}, which holds in the model only because the model's backend never reopens a closed alert---and the reopened alert could then be paged again. And the 600\,s ceiling was measured from the alert's \emph{latest} update rather than its first arrival, so every relay transition postponed it. Both are fixed: the backend keeps the first-arrival time, its own pages and any terminal state across relay updates. The backend's \R{be.tests} tests pass, including the conformance test over \R{be.episodes} random fault schedules, in which no property was violated; the existing backend test suite, which had not compiled, was repaired as part of this work.
+The post hoc ablation (Table~\ref{tab:revision}, upper block) locates the discrimination. Integrating the rotation about gravity to a \emph{total} rather than a net turn, with everything else unchanged and the same nested selection, detected \R{ta.abl.totv.L10.epsens} of episodes at \R{ta.abl.totv.L10.fah}~FA/h, and the total angular-rate magnitude, which uses neither operation, \R{ta.abl.totmag.L10.epsens} at \R{ta.abl.totmag.L10.fah}~FA/h. Dropping the projection onto gravity but keeping the net turn, as the norm of the integrated angular-rate vector, detected \R{ta.abl.netvec.L10.epsens} at \R{ta.abl.netvec.L10.fah}~FA/h, within sampling error of the turn-angle detector (paired differences \R{ta.abl.netvec.dsens}, 95\% CI \R{ta.abl.netvec.dsensCI}, in sensitivity and \R{ta.abl.netvec.dfah}~FA/h, \R{ta.abl.netvec.dfahCI}). What separates the alert on these data is integrating to a net turn; projecting onto the estimated vertical adds nothing measurable. The norm $\lVert\int\boldsymbol{\omega}\,dt\rVert$ is itself invariant to a fixed mounting rotation, so the projection is not needed for invariance either. We keep it because it measures the quantity that defines the alert, a turn about the vertical, and gives the turn a direction; whether that helps against everyday rotations that are not about the vertical cannot be measured here.
 
-\subsection{End-to-End Outcomes}
-\label{sec:sim-results}
-With the measured detector (episode sensitivity \R{sim.pdetect}), the dominant loss in every scenario is the alert that is never detected (Figure~\ref{fig:sim}a). When the owner is incapacitated, a human responds within 300\,s in \R{sim.ownerincapacitated.p300}\% of episodes (median \R{sim.ownerincapacitated.median}\,s among those reached), and the ladder delivers that response in \R{sim.ownerincapacitated.p300givendet}\% of the episodes the collar detects. If the dog repeats an unacknowledged alert up to three times, 30\,s apart, detection rises to \R{sim.rep3.pdet}\% and the 300\,s figure to \R{sim.rep3.p300}\%, at the cost of a later median (\R{sim.rep3.median}\,s). Whether trained dogs repeat in this way is not in the dataset, and it is the single largest lever on outcomes available without better sensing. When the owner is awake, \R{sim.ownerawake.byowner}\% of episodes are closed by the owner and only \R{sim.ownerawake.care}\% reach the caregiver; asleep, \R{sim.ownerasleep.care}\% do.
+Fig.~\ref{fig:turn}b is descriptive. At the alerts the forest raised (stream-selected), total rotation over the preceding 3\,s was similar for the \R{ta.anat.rfe.ntrue} detections and the \R{ta.anat.rfe.nfalse} false alarms (medians \R{ta.anat.rfe.totaltrue}\textdegree{} and \R{ta.anat.rfe.totalfalse}\textdegree{}), while net rotation was lower at the false alarms (\R{ta.anat.rfe.nettrue}\textdegree{} and \R{ta.anat.rfe.netfalse}\textdegree{}); with \R{ta.anat.rfe.nfalse} false alarms this is an illustration, not a test. The turn-angle detector's own \R{ta.anat.ta.nfalse} false alarms were themselves net turns: median net rotation \R{ta.anat.ta.netfalse}\textdegree{} against total \R{ta.anat.ta.totalfalse}\textdegree{}. The dog turned, but not as an alert. This is in-sample evidence for the main threat to the detector, non-alert turning (Section~\ref{sec:threats}).
 
-Fault injection reproduces the model-checking findings quantitatively (Figure~\ref{fig:sim}b). With the phone dying at a random time in the first 240\,s while the owner is incapacitated, the Direct watchdog skips the caregiver tier (pages the emergency contact before any caregiver page) in \R{sim.incapacitatedrelaydies.skipped}\% of episodes; the Ladder watchdog in \R{sim.incapacitatedrelaydies.ladder.skipped}\%. Under partitions, duplicate emergency pages occur in \R{sim.incapacitatedpartition.dup}\% of episodes with the Direct watchdog and \R{sim.incapacitatedpartition.ladder.dup}\% with the Ladder watchdog, and with an awake owner \R{sim.awakepartition.afterack}\% of episodes page someone after the owner has already responded. Alerts lost because the phone died before the backend heard of them occur in \R{sim.incapacitatedrelaydies.lost}\% of those stress episodes. When the phone instead restarts 15--90\,s after dying, the forgotten alert reaches a human within 300\,s in \R{sim.incapacitatedrelayrestarts.p300givendet}\% of detected episodes with the watchdog as built and \R{sim.incapacitatedrelayrestarts.ladder.p300givendet}\% with the Ladder watchdog alone (90th-percentile time to a human \R{sim.incapacitatedrelayrestarts.p90}\,s and \R{sim.incapacitatedrelayrestarts.ladder.p90}\,s: the ceiling), against \R{sim.incapacitatedrelayrestarts.ladderorphan.p300givendet}\% with the orphan check (\R{sim.incapacitatedrelayrestarts.ladderorphan.p90}\,s), which also never skips the caregiver tier. The sensitivity analysis over the asleep-owner assumptions is informative mainly about speed. Within 300\,s the monitoring tier catches nearly every detected episode that owner and caregiver miss, so that figure moves only between \R{tornado.p300.min}\% and \R{tornado.p300.max}\% across all variations---it is governed by detection, not by the humans. Within 180\,s it ranges from \R{tornado.p180.min}\% to \R{tornado.p180.max}\%, most strongly with caregiver availability (\R{tornado.care.lo}\% at \R{tornado.care.vlo} to \R{tornado.care.hi}\% at \R{tornado.care.vhi}) and caregiver response time (\R{tornado.caremed.lo}\% at a \R{tornado.caremed.vlo}\,s median to \R{tornado.caremed.hi}\% at \R{tornado.caremed.vhi}\,s).
-
-\begin{figure}[H]
+\begin{figure}[t]
 \centering
-\includegraphics[width=\linewidth]{figures/fig_sim.pdf}
-\caption{(\textbf{a}) Probability that a human has responded, by time after the dog alerts, for three owner states and for an incapacitated owner whose dog repeats an unacknowledged alert. The curves plateau below 1 because undetected alerts never start the ladder. (\textbf{b}) Share of episodes in which the emergency contact is paged before any caregiver page, under injected faults, for the watchdog as built and the ladder-aware variant.\label{fig:sim}}
+\includegraphics[width=\linewidth]{figures/fig_turn.pdf}
+\caption{Net turn against total rotation about the estimated vertical. (a) Over the trailing 3\,s, aligned to the first spin onset of each of the \R{clip.n} recordings (median and interquartile range). (b) At each alert the forest raised on the continuous recordings (forest, stream-selected, $L=\R{ta.primaryL}$\,FA/h): \R{ta.anat.rfe.ntrue} inside an alert episode and \R{ta.anat.rfe.nfalse} false alarms. Points on the diagonal have net = total, that is they turned in one direction only. Descriptive; the false alarms are too few for a test.\label{fig:turn}}
 \end{figure}
 
-\textbf{False-alarm burden and the requirement it implies.} With the shipped timings and the assumed owner behaviour, \R{burden.preach}\% of false alarms reach the caregiver: the owner-acknowledgement stage attenuates false alarms by a factor of \R{burden.attenuation} before they reach anyone else. That is not enough. At the measured training-session rate of \R{burden.measured.fah}~FA/h a caregiver would be paged about \R{burden.measured.careday} times a day. Inverting Equation~(\ref{eq:burden}) for one caregiver page per week requires a detector false-alarm rate of at most \R{req.maxfah}~FA/h (\R{req.maxfaday} per day; Figure~\ref{fig:burden}a)---\R{req.factor}$\times$ below the measured rate, and of the same order as the 0.2--2.1 false alarms per day of clinically validated seizure wearables~\cite{naganur2022meta,meritamlarsen2023nonEEG}. One emergency page per month requires \R{req.maxfahemerg}~FA/h. The timing grid (Figure~\ref{fig:burden}b) shows the trade-off the ladder can offer on top of this: shortening $T_1$ to 30\,s raises the probability of help within 180\,s for an incapacitated owner but lets \R{grid.t1short.preach}\% of false alarms through to the caregiver, against \R{burden.preach}\% at 60\,s and \R{grid.t1long.preach}\% at 120\,s.
+\subsection{Continuous recordings: the primary comparison}
+\label{sec:res-streams}
+Fig.~\ref{fig:streams}a and Table~\ref{tab:front} give the three detectors' fronts. At the primary limit $L=\R{ta.primaryL}$\,FA/h the turn-angle detector detected \R{ta.ta.L10.epdet} of \R{ta.ta.L10.epn} episodes (\R{ta.ta.L10.epsens}) with \R{ta.ta.L10.fa} false alarms (\R{ta.ta.L10.fah}~FA/h), and the forest \R{ta.rfe.L10.epdet} (\R{ta.rfe.L10.epsens}) with \R{ta.rfe.L10.fa} (\R{ta.rfe.L10.fah}~FA/h). The pre-specified paired differences (turn angle minus forest, stream-selected) were \R{ta.primary.dfah}~FA/h (95\% CI \R{ta.primary.dfahCI}) and \R{ta.primary.dsens} in episode sensitivity (\R{ta.primary.dsensCI}). The decision rule (Section~\ref{sec:selection}) allows ``fewer false alarms'' only if the FA/h interval lies entirely below zero \emph{and} the lower bound of the sensitivity difference is above $-0.10$. The sensitivity condition was met; the false-alarm condition was not, because the FA/h interval includes zero. By the rule the two detectors therefore have \emph{comparable} sensitivity and false-alarm rate. The comparison is underpowered: it rests on \R{ta.ta.L10.fa} against \R{ta.rfe.L10.fa} false alarms over \R{clip.exposure}\,h of exposure. Against the heuristic (post hoc arm), which with a stream-selected policy detected \R{ta.base.L10.epsens} of episodes at \R{ta.base.L10.fah}~FA/h, the turn-angle detector's sensitivity was higher by \R{ta.vsbase.dsens} (\R{ta.vsbase.dsensCI}), with an FA/h difference of \R{ta.vsbase.dfah} (\R{ta.vsbase.dfahCI}).
 
-\begin{figure}[H]
+Relaxing the limit to $L=20$ helped the forest more than the turn-angle detector (\R{ta.rfe.L20.epsens} at \R{ta.rfe.L20.fah}~FA/h against \R{ta.ta.L20.epsens} at \R{ta.ta.L20.fah}). The limit $L=5$ lies below the resolution floor of \R{clip.floor}~FA/h, so inner folds cannot verify it and the $L=5$ rows are descriptive only. The forest's lower sensitivity there (\R{ta.rfe.L5.epsens} against \R{ta.ta.L5.epsens}) is mostly an artefact of its threshold grid: with a finer grid it detected \R{ta.grid.rfe.L5.epsens} of episodes with \R{ta.grid.rfe.L5.fa} false alarms (Table~\ref{tab:revision}). The turn-angle selection was stable: $T=3$\,s, $\Theta=360$\textdegree{} in \R{ta.ta.modalcount} of \R{ds.groups} outer folds at $L=\R{ta.primaryL}$, against \R{ta.rfe.nchoices} different forest policies. That point is the one the disclosed exploratory probe had found (Section~\ref{sec:plan}), so its stability across folds is weak independent evidence. With $R=60$\,s no detector produced a duplicate alert within an episode; this holds for that refractory period only.
+
+\begin{table}[t]
+\caption{Detectors on the continuous recordings with nested stream selection at three false-alarm limits $L$ (\R{ta.ta.L10.epn} episodes, \R{clip.exposure}\,h of spin-free exposure). Intervals are 95\%; $\varphi$ is the Pearson dispersion of per-recording false-alarm counts. $L=5$ lies below the resolution floor (\R{clip.floor}~FA/h) and those rows are descriptive; there $\varphi<1$ for the turn angle and the forest, so their counts are not overdispersed. With three or fewer false alarms the percentile-bootstrap lower bound is 0. The negative-binomial model is intercept-only and its dispersion is weakly identified at these counts, so its intervals are not uniformly wider than the Poisson or bootstrap ones (forest, $L=5$). ``Forest'' is the forest, stream-selected. The heuristic arm is post hoc.\label{tab:front}}
+\small
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{llcCcCCc}
+\toprule
+\textbf{Detector} & $\boldsymbol{L}$ & \textbf{Ep.} & \textbf{Sensitivity (bootstrap)} & \textbf{FA} & \textbf{FA/h (bootstrap)} & \textbf{FA/h (neg.\ binomial)} & $\boldsymbol{\varphi}$\\
+\midrule
+Turn angle & 20 & \R{ta.ta.L20.epdet} & \R{ta.ta.L20.epsens} \R{ta.ta.L20.epsensCI} & \R{ta.ta.L20.fa} & \R{ta.ta.L20.fah} \R{ta.ta.L20.fahBootCI} & \R{ta.ta.L20.fahNBCI} & \R{ta.ta.L20.phi}\\
+ & 10 & \R{ta.ta.L10.epdet} & \R{ta.ta.L10.epsens} \R{ta.ta.L10.epsensCI} & \R{ta.ta.L10.fa} & \R{ta.ta.L10.fah} \R{ta.ta.L10.fahBootCI} & \R{ta.ta.L10.fahNBCI} & \R{ta.ta.L10.phi}\\
+ & 5 & \R{ta.ta.L5.epdet} & \R{ta.ta.L5.epsens} \R{ta.ta.L5.epsensCI} & \R{ta.ta.L5.fa} & \R{ta.ta.L5.fah} \R{ta.ta.L5.fahBootCI} & \R{ta.ta.L5.fahNBCI} & \R{ta.ta.L5.phi}\\
+\midrule
+Forest & 20 & \R{ta.rfe.L20.epdet} & \R{ta.rfe.L20.epsens} \R{ta.rfe.L20.epsensCI} & \R{ta.rfe.L20.fa} & \R{ta.rfe.L20.fah} \R{ta.rfe.L20.fahBootCI} & \R{ta.rfe.L20.fahNBCI} & \R{ta.rfe.L20.phi}\\
+ & 10 & \R{ta.rfe.L10.epdet} & \R{ta.rfe.L10.epsens} \R{ta.rfe.L10.epsensCI} & \R{ta.rfe.L10.fa} & \R{ta.rfe.L10.fah} \R{ta.rfe.L10.fahBootCI} & \R{ta.rfe.L10.fahNBCI} & \R{ta.rfe.L10.phi}\\
+ & 5 & \R{ta.rfe.L5.epdet} & \R{ta.rfe.L5.epsens} \R{ta.rfe.L5.epsensCI} & \R{ta.rfe.L5.fa} & \R{ta.rfe.L5.fah} \R{ta.rfe.L5.fahBootCI} & \R{ta.rfe.L5.fahNBCI} & \R{ta.rfe.L5.phi}\\
+\midrule
+Heuristic & 20 & \R{ta.base.L20.epdet} & \R{ta.base.L20.epsens} \R{ta.base.L20.epsensCI} & \R{ta.base.L20.fa} & \R{ta.base.L20.fah} \R{ta.base.L20.fahBootCI} & \R{ta.base.L20.fahNBCI} & \R{ta.base.L20.phi}\\
+ & 10 & \R{ta.base.L10.epdet} & \R{ta.base.L10.epsens} \R{ta.base.L10.epsensCI} & \R{ta.base.L10.fa} & \R{ta.base.L10.fah} \R{ta.base.L10.fahBootCI} & \R{ta.base.L10.fahNBCI} & \R{ta.base.L10.phi}\\
+ & 5 & \R{ta.base.L5.epdet} & \R{ta.base.L5.epsens} \R{ta.base.L5.epsensCI} & \R{ta.base.L5.fa} & \R{ta.base.L5.fah} \R{ta.base.L5.fahBootCI} & \R{ta.base.L5.fahNBCI} & \R{ta.base.L5.phi}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Secondary analyses} (descriptive). The post hoc fixed point $T=3$\,s, $\Theta=360$\textdegree{} detected \R{ta.fixed.epdet} episodes with \R{ta.fixed.fa} false alarms, and its clockwise-only variant \R{ta.fixedsigned.epdet} with \R{ta.fixedsigned.fa}; the nested signed variant detected \R{ta.tas.L10.epdet} with \R{ta.tas.L10.fa}. Used as a veto, the turn angle reduced the stream-selected forest's false alarms from \R{ta.rfe.L10.fa} to \R{ta.veto.rfe.fa} with \R{ta.veto.rfe.epdet} episodes detected. Without the refractory period the turn-angle detector raised \R{ta.R0.ta.fa} false alarms and the forest \R{ta.R0.rfe.fa}; at 30\,s, \R{ta.R30.ta.fa} and \R{ta.R30.rfe.fa}. Allowing 2\,s before onset and 2.6\,s after the episode changed the turn-angle detector to \R{ta.tol.pre2_post2p6.ta.epdet} episodes and \R{ta.tol.pre2_post2p6.ta.fa} false alarms (forest: \R{ta.tol.pre2_post2p6.rfe.epdet} and \R{ta.tol.pre2_post2p6.rfe.fa}), so a few false alarms of each detector are early or late alerts to a real episode. Leave-one-session-out sensitivities were \R{ta.loso1.ta.epsens}, \R{ta.loso2.ta.epsens} and \R{ta.loso3.ta.epsens} for the turn angle and \R{ta.loso1.rfe.epsens}, \R{ta.loso2.rfe.epsens} and \R{ta.loso3.rfe.epsens} for the forest. At $L=10$ and 20, false alarms were overdispersed between recordings ($\varphi>1$, Table~\ref{tab:front}), and rates varied between sessions (turn angle: \R{ta.sess1.ta.fah}, \R{ta.sess2.ta.fah} and \R{ta.sess3.ta.fah}~FA/h over \R{ta.sess1.exposure}, \R{ta.sess2.exposure} and \R{ta.sess3.exposure}\,min). Detection varied between recording groups too (post hoc): the beta-binomial intra-class correlation of the turn-angle detector was \R{ta.bb.icc}, and the 95\% prediction interval for a new group's sensitivity \R{ta.bb.pi}.
+
+\textbf{Post hoc analyses added in revision} (descriptive; Table~\ref{tab:revision}). These were not in the analysis plan. The ablation of the detector's two operations is described in Section~\ref{sec:res-why}, and the forest at $L=5$ with a finer threshold grid above. During spins $\hat{\mathbf{g}}$ tilted by a median \R{ta.sat.tilt.median}\textdegree{} from its pre-spin direction, and $\Psi_T$ at the end of a spin changed by a median \R{ta.sat.ratio.pct}\% when $\hat{\mathbf{g}}$ was held at its pre-spin value (Section~\ref{sec:ta}). \R{ta.sat.spinssat} of the \R{ds.spins} spins reached the gyroscope's full scale on at least one axis. Of the turn-angle detector's \R{ta.sat.miss.n} missed episodes, \R{ta.sat.miss.below} never reached the selected $\Theta$ (\R{ta.sat.miss.belowsat} of them saturated) and \R{ta.sat.miss.blocked} were blocked by an earlier alert within the refractory period; rotating then clipping at the release's full scale left its sensitivity between \R{ta.sat.rotclip.ta.sensmin} and \R{ta.sat.rotclip.ta.sensmax}. Clipping at 300 and 400\,\textdegree{}/s gave the turn-angle detector \R{ta.sat.clip300.ta.epdet} and \R{ta.sat.clip400.ta.epdet} episodes, and the forest \R{ta.sat.clip300.rfe.epdet} and \R{ta.sat.clip400.rfe.epdet}. A gravity span of 2\,s instead of the pre-specified 1\,s detected \R{ta.abl.netvtwo.L10.epdet} episodes with \R{ta.abl.netvtwo.L10.fa} false alarms; it was not tuned for and is reported only to show that the pre-specified span is not a favourable choice.
+
+\emph{Exposure.} After an alert the refractory period silences the detector, so \R{ta.exp.ta.maskedpct}\% of the turn-angle detector's spin-free exposure and \R{ta.exp.rfe.maskedpct}\% of the forest's could not hold a false alarm. Over the remaining time the rates were \R{ta.exp.ta.fahunmasked}~FA/h \R{ta.exp.ta.fahunmaskedCI} and \R{ta.exp.rfe.fahunmasked}~FA/h \R{ta.exp.rfe.fahunmaskedCI}. Of the false alarms, \R{ta.exp.ta.faperi} of \R{ta.exp.ta.fa} (turn angle) and \R{ta.exp.rfe.faperi} of \R{ta.exp.rfe.fa} (forest) fell within \R{ta.exp.peri}\,s of an episode. Dropping one recording group at a time moved the pooled rate between \R{ta.exp.ta.loofahmin} and \R{ta.exp.ta.loofahmax}~FA/h (turn angle) and \R{ta.exp.rfe.loofahmin} and \R{ta.exp.rfe.loofahmax}~FA/h (forest); per-group results are in the supplement data. In the paired bootstrap the turn-angle detector was better on both sensitivity and FA/h in \R{ta.exp.dom.both}\% of resamples and the forest in \R{ta.exp.dom.forest}\%.
+
+\emph{Threshold grid.} With the forest's and heuristic's grids extended to \R{ta.grid.thrmax} so that no fold selected an edge value (before: \R{ta.grid.edge.rfe.orig.L10} of \R{ta.grid.nfolds} forest folds at $L=10$), the stream-selected forest detected \R{ta.grid.rfe.L10.epdet} episodes with \R{ta.grid.rfe.L10.fa} false alarms at $L=10$; the paired differences became \R{ta.grid.vsrfe.dsens} \R{ta.grid.vsrfe.dsensCI} in sensitivity and \R{ta.grid.vsrfe.dfah} \R{ta.grid.vsrfe.dfahCI}~FA/h, and the decision is unchanged.
+
+\begin{table}[t]
+\caption{Post hoc analyses added in revision, nested stream selection by the pre-specified rule. Upper block: ablation of the turn-angle detector's two operations at $L=\R{ta.primaryL}$\,FA/h (first row: the detector as pre-specified). Lower block: the forest at $L=5$ with a finer threshold grid (below the resolution floor; descriptive). Intervals are 95\% cluster bootstrap.\label{tab:revision}}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xcccc}
+\toprule
+\textbf{Statistic thresholded} & \textbf{Ep.} & \textbf{Sensitivity} & \textbf{FA} & \textbf{FA/h}\\
+\midrule
+Net turn about gravity, $|\int\boldsymbol{\omega}\cdot\hat{\mathbf{g}}\,dt|$ & \R{ta.ta.L10.epdet} & \R{ta.ta.L10.epsens} \R{ta.ta.L10.epsensCI} & \R{ta.ta.L10.fa} & \R{ta.ta.L10.fah}\\
+Total rotation about gravity, $\int|\boldsymbol{\omega}\cdot\hat{\mathbf{g}}|\,dt$ & \R{ta.abl.totv.L10.epdet} & \R{ta.abl.totv.L10.epsens} \R{ta.abl.totv.L10.epsensCI} & \R{ta.abl.totv.L10.fa} & \R{ta.abl.totv.L10.fah}\\
+Net turn without gravity, $\lVert\int\boldsymbol{\omega}\,dt\rVert$ & \R{ta.abl.netvec.L10.epdet} & \R{ta.abl.netvec.L10.epsens} \R{ta.abl.netvec.L10.epsensCI} & \R{ta.abl.netvec.L10.fa} & \R{ta.abl.netvec.L10.fah}\\
+Total angular-rate magnitude, $\int\lVert\boldsymbol{\omega}\rVert\,dt$ & \R{ta.abl.totmag.L10.epdet} & \R{ta.abl.totmag.L10.epsens} \R{ta.abl.totmag.L10.epsensCI} & \R{ta.abl.totmag.L10.fa} & \R{ta.abl.totmag.L10.fah}\\
+\midrule
+Forest, $L=5$, finer $\theta$ grid & \R{ta.grid.rfe.L5.epdet} & \R{ta.grid.rfe.L5.epsens} \R{ta.grid.rfe.L5.epsensCI} & \R{ta.grid.rfe.L5.fa} & \R{ta.grid.rfe.L5.fah}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Collar rotation and sensor range}
+\label{sec:res-rotation}
+These rotations are stress tests: which of them a collar turning around the neck would produce is not known for this release (Section~\ref{sec:secondary}). Rotating every recording as a whole changed $\Psi_T$ by at most \R{ta.rot.maxpsi}\textdegree{}, floating-point rounding, and left the turn-angle detector's episodes and false alarms identical under all \R{ta.rot.n} rotations (Fig.~\ref{fig:streams}b). The heuristic, which uses $|g|$ only, was also unchanged. The forest (stream-selected), which uses per-axis features, fell from \R{ta.rfe.L10.epsens} to between \R{ta.rot.rfe.sensmin} and \R{ta.rot.rfe.sensmax} (\R{ta.rot.rfe.x90} after a 90\textdegree{} rotation about $x$), with its false-alarm rate between \R{ta.rot.rfe.fahmin} and \R{ta.rot.rfe.fahmax}~FA/h. The turn-angle detector's advantage is invariance without training data or augmentation, not invariance as such: on curated clips, training the forest on rotation-augmented windows restored its event recall under random rotation (\R{rob.a.rotrandomso3.evRec}, against \R{rob.c.rotrandomso3.evRec} without augmentation and \R{rob.c.clean.evRec} unrotated), and a forest restricted to magnitude features was invariant (\R{rob.m.rotrandomso3.evRec} under every rotation; supplement). Clipping the gyroscope at $\pm$250\,\textdegree{}/s, the MPU6050 family's default range, reduced the turn-angle detector to \R{ta.clip250.ta.epdet} episodes and the forest to \R{ta.clip250.rfe.epdet}; the turn angle loses the part of each spin above the clip.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_streams.pdf}
+\caption{(a) Episode sensitivity against false alarms per hour on the continuous recordings, with nested stream selection at $L=20$, 10 and 5\,FA/h (large markers: the primary $L=10$) and 95\% cluster-bootstrap intervals. The shaded band lies below the resolution floor of \R{clip.floor}~FA/h, the lowest rate these data could demonstrate. (b) Episode sensitivity after rotating every recording by 90\textdegree{} about each sensor axis and by 20 random rotations, models and policies unchanged (stress tests; forest, stream-selected); bars mark the unrotated value.\label{fig:streams}}
+\end{figure}
+
+\subsection{The false-alarm target and the resolution floor}
+\label{sec:res-requirement}
+With the shipped timings and assumed owner behaviour, \R{burden.preach}\% of false alarms are not dismissed within $T_1$ and reach the caregiver. Inverting Equation~(\ref{eq:burden}) for one caregiver page per week gives the scenario target $\lambda^{*}=\R{req.maxfah}$~FA/h (Fig.~\ref{fig:burden}a); across the \R{reqgrid.ncells}-cell grid of owner response probabilities, delays and waking hours it ranges from \R{reqgrid.week.lo} to \R{reqgrid.week.hi}~FA/h. Accepting two caregiver pages a week, one every other day, or one a day raises it to \R{req.at.twoweek}, \R{req.at.halfday} and \R{req.at.day}~FA/h, and the whole grid spans \R{reqgrid.all.lo}--\R{reqgrid.all.hi}~FA/h. Every one of these lies below the rates measured at the primary limit, and below the resolution floor of the recordings (next paragraph). The owner bears the rest. As an illustration only, applying the training-session rate of the forest with its curated policy to a whole night, the owner would be woken about \R{reqgrid.nightmeasured} times in 8\,h, against \R{reqgrid.nightreq} at $\lambda^{*}$.
+
+The data cannot settle where any detector stands relative to $\lambda^{*}$. The recordings hold \R{clip.exposure}\,h of spin-free exposure, so even a detector with no false alarms could only be shown to have a rate below \R{clip.floor}~FA/h (the resolution floor in Fig.~\ref{fig:streams}a). Demonstrating $\lambda^{*}$ would need at least \R{req.hours}\,h of wear, and only if not a single false alarm occurred. If the true rate were $\lambda^{*}/2$, showing that it is below $\lambda^{*}$ with 80\% power would need about \R{power.hours80}\,h, and \R{req.hours}\,h would give about \R{power.at130}\% power. That exposure would have to come from everyday life, not from training sessions cut around a cued spin.
+
+\begin{figure}[t]
 \centering
 \includegraphics[width=\linewidth]{figures/fig_burden.pdf}
-\caption{(\textbf{a}) Pages caused by false alarms alone as a function of the detector's false-alarm rate, with the shipped $T_1=60$\,s and $T_2=120$\,s; the vertical lines mark the measured training-session rate and the rate that keeps caregiver pages to one per week. (\textbf{b}) Probability that a human responds within 180\,s when the owner is incapacitated, over the $(T_1, T_2)$ grid; the top axis gives the share of false alarms that reach the caregiver for each $T_1$.\label{fig:burden}}
+\caption{(a) Pages caused by false alarms alone as a function of the detector's false-alarm rate, with $T_1=\R{esc.t1}$\,s and $T_2=\R{esc.t2}$\,s; vertical lines mark the measured rate of the forest with its curated policy and the scenario target of one caregiver page per week. (b) Probability that a human acknowledges a page within 180\,s when the owner is incapacitated, over the $(T_1,T_2)$ grid; the top axis gives the share of false alarms that reach the caregiver for each $T_1$.\label{fig:burden}}
 \end{figure}
 
-\subsection{Embedded Implementation and Sensor Transfer}
-\label{sec:robust}
-The transpiled forest (\R{fw.trees}~trees, \R{fw.nodes}~nodes, \R{fw.kib}\,KiB) agrees with scikit-learn to \R{fw.transpile} in probability; the complete C pipeline, from raw window to probability, agrees with the Python pipeline to \R{fw.probaerr} on \R{fw.windows}~real windows, with worst feature relative error \R{fw.featerr}, and passes all \R{fw.checks}~host checks. The size/accuracy front over \R{front.n}~forest configurations (Figure~\ref{fig:front}) is flat: segment AUC spans only \R{front.aucmin}--\R{front.aucmax}, and \R{front.small.trees}~trees of depth \R{front.small.depth} (\R{front.small.kib}\,KiB) come within 0.01 AUC of the shipped forest. On the host, one window costs \R{bench.us}\,$\mu$s with the twiddle-table DFT against \R{bench.direct.us}\,$\mu$s with in-loop \texttt{sinf}/\texttt{cosf} (\R{bench.trig}~transcendental calls per window); the forest walk visits \R{bench.visits}~nodes. Cross-compiled for the ESP32, the detection core (features, forest, gate, sample ring) occupies \R{esp.corecodekib}\,KiB of code and \R{esp.corerokib}\,KiB of read-only tables---\R{esp.coreflashpct}\% of the \R{esp.flashkib}\,KiB firmware image, most of which is the BLE stack---and \R{esp.coreramkib}\,KiB of static RAM including the sample ring, the window and the DFT scratch buffer. The whole image uses \R{esp.ramkib}\,KiB of static RAM (\R{esp.rampct}\% of the available) but \R{esp.flashpct}\% of the default application partition, so further features would need a larger partition or a lighter BLE stack; the model itself is not the constraint. We have not timed the core on the ESP32 and give no estimate of its on-device latency.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=0.62\linewidth]{figures/fig_front.pdf}
-\caption{Segment AUC against flash footprint for \R{front.n} forest configurations (4--128 trees, depth 4--12) under LOGO.\label{fig:front}}
-\end{figure}
-
-\textbf{Transfer to the MPU6050.} Passing held-out windows through the datasheet's noise, offset and sensitivity errors and 16-bit quantisation leaves event recall unchanged (\R{rob.c.mpu6050datasheet.evRec} vs.\ \R{rob.c.clean.evRec}; Figure~\ref{fig:robust}), as do 5\,ms sampling jitter and a 50\,Hz rather than 51.2\,Hz collar. Range does matter: restricting the gyroscope to a 250\,\textdegree{}/s full scale---the MPU6050's power-on default---drops event recall to \R{rob.c.gyrofullscale250dps.evRec}, whereas the $\pm$2000\,\textdegree{}/s range the firmware configures loses nothing (and a 45\,Hz collar costs little, \R{rob.c.rate45hz.evRec}). \textbf{Collar rotation is the dominant risk.} A 90\textdegree{} rotation about the device $x$ axis drops event recall to \R{rob.c.rotx90deg.evRec}, and about $z$ to \R{rob.c.rotz90deg.evRec}; a uniformly random orientation to \R{rob.c.rotrandomso3.evRec}. Training with two randomly rotated copies of every window restores recall (\R{rob.a.rotrandomso3.evRec} under random rotation) with no loss of event recall on unrotated data (\R{rob.a.clean.evRec}) and a small loss of segment F1 (\R{rob.a.clean.F1} vs.\ \R{rob.c.clean.F1}), and the magnitude-only model is invariant by construction: its event recall is \R{rob.m.rotrandomso3.evRec} under every rotation, slightly below the unrotated full model's \R{rob.c.clean.evRec}. Because a collar does rotate around the neck between fittings, we recommend one of the two for any physical deployment.
-
-\begin{figure}[H]
-\centering
-\includegraphics[width=\linewidth]{figures/fig_robustness.pdf}
-\caption{Event recall of the deployed configuration on held-out windows under simulated sensor-transfer perturbations, for clean training, rotation-augmented training, and a model restricted to rotation-invariant magnitude features. The dashed line is unperturbed performance.\label{fig:robust}}
-\end{figure}
+\subsection{What escalation adds}
+\label{sec:res-sim}
+For an incapacitated owner the simulated ladder turned \R{oat.base.p300} of \emph{detected} alerts into an acknowledged page within 300\,s under the baseline assumptions, a figure governed mainly by the emergency tier's assumed delay. Unconditionally every undetected alert is lost: propagating each detector's bootstrap uncertainty in sensitivity, the probability of acknowledgement within 300\,s was \R{smc.ta.p300} \R{smc.ta.p300CI} with the turn-angle detector and \R{smc.rfe.p300} \R{smc.rfe.p300CI} with the forest, stream-selected. Scenarios, the sensitivity analysis, repeated alerts and fault injection are in the supplement.

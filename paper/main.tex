@@ -1,64 +1,55 @@
-%  MDPI Sensors submission.  Build: `make paper` from the repository root.
+%  Biomedical Signal Processing and Control submission.  Build: `make paper`.
 %  Every number in this manuscript is a \R{key} lookup into
 %  generated/numbers.tex, which paper/scripts/make_numbers.py writes from the
 %  experiment artifacts.  Do not type a result into this file by hand.
-\documentclass[sensors,article,submit,oneauthor]{Definitions/mdpi}
+\documentclass[review,3p]{elsarticle}
 
+\usepackage{amsmath,amssymb}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx}
+\usepackage{xcolor}
+\usepackage{float}
+\usepackage{xurl}
+\usepackage{lineno}
+\usepackage[hidelinks]{hyperref}
 \usepackage{tikz}
 \usetikzlibrary{arrows.meta,positioning,calc}
+\linenumbers
 \input{generated/numbers.tex}
-\input{generated/timeline_source.tex}
 % \input is not safe at the start of a tabular row (it breaks \midrule);
 % the primitive form is.
 \makeatletter
 \newcommand{\inputtable}[1]{\@@input #1 }
 \makeatother
+\newcolumntype{C}{>{\centering\arraybackslash}X}
 
-\firstpage{1}
-\makeatletter
-\setcounter{page}{\@firstpage}
-\makeatother
-\pubvolume{1}
-\issuenum{1}
-\articlenumber{0}
-\pubyear{2026}
-\copyrightyear{2026}
-\datereceived{ }
-\daterevised{ }
-\dateaccepted{ }
-\datepublished{ }
-\hreflink{https://doi.org/}
-
-\Title{Closing the Loop on Assistance-Dog Seizure Alerts: An IMU Collar with Streaming Verification, Model-Checked Escalation and a Quantified False-Alarm Requirement}
-
-\TitleCitation{Closing the Loop on Assistance-Dog Seizure Alerts}
-
-\newcommand{\orcidauthorA}{0009-0004-7032-6847}
-\Author{Pushkal Gupta \orcidA{}}
-
-\AuthorNames{Pushkal Gupta}
-
-\isAPAStyle{%
-       \AuthorCitation{Gupta, P.}
-         }{%
-        \isChicagoStyle{%
-        \AuthorCitation{Gupta, Pushkal.}
-        }{
-        \AuthorCitation{Gupta, P.}
-        }
-}
-
-\address{%
-School of Computer Science and Engineering, Vellore Institute of Technology, Vellore 632014, Tamil Nadu, India}
-
-\corres{Correspondence: pushkal.gupta2023@vitstudent.ac.in}
-
-\input{sections/abstract}
-\abstract{\AbstractText}
-
-\keyword{assistance dogs; seizure alert; inertial measurement unit; wearable sensing; streaming verification; alert escalation; formal verification; TLA+; Monte-Carlo simulation; edge machine learning}
+\journal{Biomedical Signal Processing and Control}
 
 \begin{document}
+
+\begin{frontmatter}
+
+\title{Turn-angle detection of a trained assistance-dog alert from a collar IMU: continuous-recording evaluation against the false-alarm rate an escalation chain can tolerate}
+
+\author{Pushkal Gupta\corref{cor1}}
+\ead{pushkal.gupta2023@vitstudent.ac.in}
+\cortext[cor1]{Corresponding author.}
+\affiliation{organization={School of Computer Science and Engineering, Vellore Institute of Technology},
+            city={Vellore},
+            postcode={632014},
+            state={Tamil Nadu},
+            country={India}}
+
+\begin{abstract}
+\input{sections/abstract}
+\end{abstract}
+
+\begin{keyword}
+wearable inertial sensing \sep assistance dogs \sep event detection \sep continuous-recording evaluation \sep false-alarm rate \sep rotation invariance \sep alert escalation
+\end{keyword}
+
+\end{frontmatter}
 
 \input{sections/introduction}
 \input{sections/related}
@@ -67,60 +58,32 @@ School of Computer Science and Engineering, Vellore Institute of Technology, Vel
 \input{sections/discussion}
 \input{sections/conclusions}
 
-\vspace{6pt}
+\section*{CRediT authorship contribution statement}
+\textbf{Pushkal Gupta:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
 
-\supplementary{The following supporting information is available with this article and in the project repository: Table S1: the full single-level verification-gate sweep (a), the policy chosen in every nested outer fold (b), and per-recording continuous-stream outcomes for the deployed model (c); Table S2: every TLC check with state counts (a), every simulation scenario (b), and the $(T_1,T_2)$ grid (c); Table S3: every robustness perturbation (a), every baseline and ablation (b), and the embedded size/accuracy front (c); File S1: the TLA$^+$ specifications \texttt{Escalation.tla} (one alert) and \texttt{EscalationMulti.tla} (two concurrent alerts); File S2: the simulation's assumptions, detector parameters and derived requirement.}
+\section*{Declaration of competing interest}
+The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
-\authorcontributions{The author confirms sole responsibility for conceptualization, methodology, software, validation, formal analysis, investigation, data curation, writing---original draft preparation, writing---review and editing, and visualization. The author has read and agreed to the published version of the manuscript.}
+\section*{Funding}
+This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
 
-\funding{This research received no external funding.}
+\section*{Ethics statement}
+This study is a secondary analysis of a publicly released dataset of collar-mounted IMU recordings from six assistance dogs~\cite{song2025figshare}. No animals or human participants were involved in the work reported here, and every human-behaviour parameter in the simulation describes a hypothetical person. In the source study the animal protocol was approved by the Dublin City University Research Ethics Committee (protocol 065), and research involving human participants by the Beaumont Hospital Research Ethics Committee (25/16) and the Dublin City University Research Ethics Committee (DCUREC/2025/065), with written informed consent~\cite{brady2025collar}. Reporting follows the applicable items of the ARRIVE 2.0 guidelines~\cite{perciedusert2020arrive} (Supplementary Section S7).
 
-\institutionalreview{Not applicable. This study is a secondary analysis of a publicly released, de-identified dataset; no animals or humans were involved in the work reported here. The original data collection was approved by the Dublin City University Research Ethics Committee (DCUREC/2025/065) and Beaumont Hospital REC (25/16), as reported by the source study~\cite{brady2025collar}.}
+\section*{Data availability}
+The dataset analysed is available on figshare at \url{https://doi.org/10.6084/m9.figshare.30022441}~\cite{song2025figshare}. All code, the pre-specified analysis plan (repository tag \texttt{\R{ta.tag}}), every generated artifact, and the scripts that regenerate each number, table and figure in this paper from the dataset are available at \url{https://github.com/Pushkal-Gupta/IMU-Based-Assistance-Dog-Alert-Verification-and-Emergency-Escalation-System}.
 
-\informedconsent{Not applicable.}
+\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
+During the preparation of this work the author used Claude (Anthropic) to assist with implementing analysis software, checking bibliographic metadata, and drafting and revising the manuscript, and used several publicly available chatbots to obtain critical comments on drafts. After using these tools, the author reviewed and edited the content as needed, reproduced every reported number from the released code, and takes full responsibility for the content of the published article.
 
-\dataavailability{The dataset analysed is publicly available on figshare at \url{https://doi.org/10.6084/m9.figshare.30022441}~\cite{song2025figshare}. All code, the TLA$^+$ specification, the simulation, every generated artifact and the scripts that regenerate this manuscript's numbers and figures are available in the project repository at \url{https://github.com/Pushkal-Gupta/IMU-Based-Assistance-Dog-Alert-Verification-and-Emergency-Escalation-System}.}
+\section*{Acknowledgements}
+The author thanks Brady et al.\ for releasing their annotated dataset.
 
-\acknowledgments{The author thanks Brady et al. for releasing their annotated dataset, without which this work could not have been done. During the preparation of this work the author used Claude (Anthropic) to assist with software implementation, statistical analysis, formal specification, literature verification and drafting of the manuscript. The author reviewed and edited all generated material, verified every reference against its DOI, reproduced every reported number from the released code, and takes full responsibility for the content of this publication.}
-
-\conflictsofinterest{The author declares no conflicts of interest.}
-
-\abbreviations{Abbreviations}{
-The following abbreviations are used in this manuscript:
-\\
-
-\noindent
-\begin{tabular}{@{}ll}
-ANOVA & analysis of variance\\
-AUC & area under the receiver operating characteristic curve\\
-BLE & Bluetooth Low Energy\\
-CDF & cumulative distribution function\\
-CI & confidence interval\\
-CNN & convolutional neural network\\
-DFT & discrete Fourier transform\\
-FA/h & false alarms per hour (of spin-free exposure when measured)\\
-IMU & inertial measurement unit\\
-LOGO & leave-one-group-out cross-validation\\
-LODO & leave-one-dog-out cross-validation\\
-PERS & personal emergency response system\\
-RBF & radial basis function\\
-RF & random forest\\
-ROCKET & random convolutional kernel transform\\
-SUDEP & sudden unexpected death in epilepsy\\
-SVM & support-vector machine\\
-TLA$^+$ & Temporal Logic of Actions (specification language)\\
-TLC & the TLA$^+$ explicit-state model checker
-\end{tabular}
-}
-
-\appendixtitles{yes}
-\appendixstart
 \appendix
-\input{sections/appendix}
+\section*{Supplementary material}
+Supplementary material (file S1) contains: the formal model of the escalation protocol, its TLC results and counterexamples, and the conformance tests; the reproduction of the source pipeline with paired tests, ablations and shift protocols; the embedded implementation, its host verification and its estimated cost; the sensor-transfer simulation; the hazard analysis; the simulation scenarios and sensitivity analysis; and per-recording outcomes.
 
-\begin{adjustwidth}{-\extralength}{0cm}
-\reftitle{References}
+\bibliographystyle{elsarticle-num}
 \bibliography{references}
-\PublishersNote{}
-\end{adjustwidth}
+
 \end{document}

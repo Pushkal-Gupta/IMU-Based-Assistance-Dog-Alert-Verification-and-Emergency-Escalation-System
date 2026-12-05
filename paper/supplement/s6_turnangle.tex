@@ -1,0 +1,59 @@
+\section{Turn-angle detector: additional results}
+\label{sec:s-ta}
+
+\begin{table}[H]
+\caption{Scoring tolerance before onset ($\tau_{\text{pre}}$) and after the episode ($\tau_{\text{post}}$), stream-selected operating points at $L=\R{ta.primaryL}$\,FA/h: episodes detected (of \R{ta.ta.L10.epn}) and false alarms.\label{tab:tolerance}}
+\small
+\begin{tabular}{llcccc}
+\toprule
+ & & \multicolumn{2}{c}{\textbf{Turn angle}} & \multicolumn{2}{c}{\textbf{Forest}}\\
+\cmidrule(lr){3-4}\cmidrule(lr){5-6}
+$\tau_{\text{pre}}$ (s) & $\tau_{\text{post}}$ (s) & Episodes & FA & Episodes & FA\\
+\midrule
+0 & 0 & \R{ta.tol.pre0_post0.ta.epdet} & \R{ta.tol.pre0_post0.ta.fa} & \R{ta.tol.pre0_post0.rfe.epdet} & \R{ta.tol.pre0_post0.rfe.fa}\\
+0 & 2.6 & \R{ta.tol.pre0_post2p6.ta.epdet} & \R{ta.tol.pre0_post2p6.ta.fa} & \R{ta.tol.pre0_post2p6.rfe.epdet} & \R{ta.tol.pre0_post2p6.rfe.fa}\\
+0 & 5 & \R{ta.tol.pre0_post5.ta.epdet} & \R{ta.tol.pre0_post5.ta.fa} & \R{ta.tol.pre0_post5.rfe.epdet} & \R{ta.tol.pre0_post5.rfe.fa}\\
+2 & 0 & \R{ta.tol.pre2_post0.ta.epdet} & \R{ta.tol.pre2_post0.ta.fa} & \R{ta.tol.pre2_post0.rfe.epdet} & \R{ta.tol.pre2_post0.rfe.fa}\\
+2 & 2.6 & \R{ta.tol.pre2_post2p6.ta.epdet} & \R{ta.tol.pre2_post2p6.ta.fa} & \R{ta.tol.pre2_post2p6.rfe.epdet} & \R{ta.tol.pre2_post2p6.rfe.fa}\\
+2 & 5 & \R{ta.tol.pre2_post5.ta.epdet} & \R{ta.tol.pre2_post5.ta.fa} & \R{ta.tol.pre2_post5.rfe.epdet} & \R{ta.tol.pre2_post5.rfe.fa}\\
+5 & 0 & \R{ta.tol.pre5_post0.ta.epdet} & \R{ta.tol.pre5_post0.ta.fa} & \R{ta.tol.pre5_post0.rfe.epdet} & \R{ta.tol.pre5_post0.rfe.fa}\\
+5 & 2.6 & \R{ta.tol.pre5_post2p6.ta.epdet} & \R{ta.tol.pre5_post2p6.ta.fa} & \R{ta.tol.pre5_post2p6.rfe.epdet} & \R{ta.tol.pre5_post2p6.rfe.fa}\\
+5 & 5 & \R{ta.tol.pre5_post5.ta.epdet} & \R{ta.tol.pre5_post5.ta.fa} & \R{ta.tol.pre5_post5.rfe.epdet} & \R{ta.tol.pre5_post5.rfe.fa}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Refractory period $R$, stream-selected operating points at $L=\R{ta.primaryL}$\,FA/h (selected with $R=60$\,s): episodes detected and false alarms.\label{tab:refractory}}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Turn angle}} & \multicolumn{2}{c}{\textbf{Forest}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+$R$ (s) & Episodes & FA & Episodes & FA\\
+\midrule
+0 & \R{ta.R0.ta.epdet} & \R{ta.R0.ta.fa} & \R{ta.R0.rfe.epdet} & \R{ta.R0.rfe.fa}\\
+10 & \R{ta.R10.ta.epdet} & \R{ta.R10.ta.fa} & \R{ta.R10.rfe.epdet} & \R{ta.R10.rfe.fa}\\
+30 & \R{ta.R30.ta.epdet} & \R{ta.R30.ta.fa} & \R{ta.R30.rfe.epdet} & \R{ta.R30.rfe.fa}\\
+60 & \R{ta.R60.ta.epdet} & \R{ta.R60.ta.fa} & \R{ta.R60.rfe.epdet} & \R{ta.R60.rfe.fa}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[H]
+\caption{Leave-one-session-out (sessions as outer folds, operating point selected on the other two sessions' streams at $L=\R{ta.primaryL}$\,FA/h). Per-fold values; no pooled interval.\label{tab:loso}}
+\small
+\begin{tabular}{lcccc}
+\toprule
+ & \multicolumn{2}{c}{\textbf{Turn angle}} & \multicolumn{2}{c}{\textbf{Forest}}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-5}
+Session & Episodes & FA & Episodes & FA\\
+\midrule
+1 & \R{ta.loso1.ta.epdet}/\R{ta.loso1.ta.epn} & \R{ta.loso1.ta.fa} & \R{ta.loso1.rfe.epdet}/\R{ta.loso1.rfe.epn} & \R{ta.loso1.rfe.fa}\\
+2 & \R{ta.loso2.ta.epdet}/\R{ta.loso2.ta.epn} & \R{ta.loso2.ta.fa} & \R{ta.loso2.rfe.epdet}/\R{ta.loso2.rfe.epn} & \R{ta.loso2.rfe.fa}\\
+3 & \R{ta.loso3.ta.epdet}/\R{ta.loso3.ta.epn} & \R{ta.loso3.ta.fa} & \R{ta.loso3.rfe.epdet}/\R{ta.loso3.rfe.epn} & \R{ta.loso3.rfe.fa}\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+The signed (clockwise-only) variant with nested selection detected \R{ta.tas.L20.epdet}, \R{ta.tas.L10.epdet} and \R{ta.tas.L5.epdet} episodes with \R{ta.tas.L20.fa}, \R{ta.tas.L10.fa} and \R{ta.tas.L5.fa} false alarms at $L=20$, 10 and 5\,FA/h. As a veto on the gyroscope-magnitude heuristic the turn angle gave \R{ta.veto.base.epdet} episodes with \R{ta.veto.base.fa} false alarms.

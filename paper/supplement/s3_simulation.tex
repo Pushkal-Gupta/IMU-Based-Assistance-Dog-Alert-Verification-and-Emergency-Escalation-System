@@ -1,0 +1,50 @@
+\section{End-to-end simulation}\label{sec:s-sim}
+
+\label{sec:sim}
+Model checking says which outcomes are possible; it does not say how likely they are. We simulate genuine alert episodes in one-second steps (the relay's tick rate) with the \emph{real} escalation engine and a port of the watchdog. Each episode samples: whether the collar detects the alert (probability equal to the episode sensitivity of the forest with its curated policy on the continuous recordings, $R=60$\,s; main text, Table 2) and its latency (drawn from that detector's measured latencies); optionally, up to $M$ repetitions of the alert 30\,s apart if it goes undetected; the owner's response (whether, and a log-normal delay); the caregiver's availability and delay; per-page delivery loss; and, in stress scenarios, relay death or a network partition at a uniformly random time in the first 240\,s, and a relay that restarts 15--90\,s after dying. All human parameters are \emph{assumptions} (Table~\ref{tab:assumptions}), and we report a sensitivity analysis over them. Each scenario uses \R{sim.n}~episodes. The one-at-a-time sensitivity arms in the main text use \R{oat.n} episodes each, half as many, because there are many arms and they share common random numbers, which makes differences between arms more precise than their absolute values.
+
+\begin{table}[H]
+\caption{Behavioural assumptions of the simulation. Response delays are log-normal with the given median and log-scale $\sigma$. These are not measurements; Section~\ref{sec:sim-results} varies them.\label{tab:assumptions}}
+\begin{tabularx}{\textwidth}{lCCC}
+\toprule
+\textbf{Party} & \textbf{P(responds)} & \textbf{Median delay (s)} & $\boldsymbol{\sigma}$\\
+\midrule
+Owner, awake & \R{asm.awake.p} & \R{asm.awake.med} & \R{asm.awake.sig}\\
+Owner, asleep & \R{asm.asleep.p} & \R{asm.asleep.med} & \R{asm.asleep.sig}\\
+Owner, incapacitated & 0 & --- & ---\\
+Caregiver & \R{asm.care.p} & \R{asm.care.med} & \R{asm.care.sig}\\
+Emergency contact (monitoring service) & \R{asm.emerg.p} & \R{asm.emerg.med} & \R{asm.emerg.sig}\\
+\midrule
+Page delivery loss (each page) & \multicolumn{3}{c}{\R{asm.loss}}\\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{False-alarm burden.} A false alarm reaches the caregiver only if the owner does not dismiss it within $T_1$, and the emergency tier only if the caregiver then does not answer within $T_2$. With a false-alarm rate $\lambda$ (per hour of wear), $h_w$ waking and $h_s$ sleeping hours per day and owner response cumulative distribution functions (CDFs) $F_w$, $F_s$, the expected caregiver pages per day are
+\begin{equation}
+C(\lambda) \;=\; \lambda \left[\, h_w \bigl(1 - F_w(T_1)\bigr) + h_s \bigl(1 - F_s(T_1)\bigr) \right],
+\label{eq:burden}
+\end{equation}
+and emergency pages per day are $C(\lambda)\,[1-(1-\ell)F_c(T_2)]$, with $F_c$ the caregiver CDF and $\ell$ the page-loss probability. Equation~(\ref{eq:burden}) is linear in $\lambda$, so the tolerable rate derived from it does not depend on the measured rate; the illustrative burden at the measured rate applies the training-session rate to all 24 hours, which is neither a lower nor an upper bound on all-day wear. We assume the owner dismisses a false alarm on the same delay distribution with which they would acknowledge a real one, and $h_w=16$, $h_s=8$. Equation~(\ref{eq:burden}) is checked against the simulation in the test suite. Inverting it for a target of one caregiver page per week gives the largest tolerable $\lambda$.
+
+
+\subsection{Results}
+\label{sec:sim-results}
+With the measured detector (the forest, curated policy: episode sensitivity \R{sim.pdetect}), the dominant loss in every scenario is the alert that is never detected (Figure~\ref{fig:sim}a). When the owner is incapacitated, a human responds within 300\,s in \R{sim.ownerincapacitated.p300}\% of episodes (median \R{sim.ownerincapacitated.median}\,s among those reached), and the ladder delivers that response in \R{sim.ownerincapacitated.p300givendet}\% of the episodes the collar detects. If the dog repeats an unacknowledged alert up to three times, 30\,s apart, detection rises to \R{sim.rep3.pdet}\% and the 300\,s figure to \R{sim.rep3.p300}\%, at the cost of a later median (\R{sim.rep3.median}\,s). Analytically, with the same per-attempt sensitivity (forest, curated policy), detection within three repeats rises to \R{icc0.pdet} if attempts are independent but only to \R{icc50.pdet} if a dog's attempts are correlated (intra-class correlation 0.5). Whether trained dogs repeat in this way is not in the dataset, and it is the single largest lever on outcomes available without better sensing. When the owner is awake, \R{sim.ownerawake.byowner}\% of episodes are closed by the owner and only \R{sim.ownerawake.care}\% reach the caregiver; asleep, \R{sim.ownerasleep.care}\% do.
+
+Fault injection reproduces the model-checking findings quantitatively (Figure~\ref{fig:sim}b). With the phone dying at a random time in the first 240\,s while the owner is incapacitated, the Direct watchdog skips the caregiver tier (pages the emergency contact before any caregiver page) in \R{sim.incapacitatedrelaydies.skipped}\% of episodes; the Ladder watchdog in \R{sim.incapacitatedrelaydies.ladder.skipped}\%. Under partitions, duplicate emergency pages occur in \R{sim.incapacitatedpartition.dup}\% of episodes with the Direct watchdog and \R{sim.incapacitatedpartition.ladder.dup}\% with the Ladder watchdog, and with an awake owner \R{sim.awakepartition.afterack}\% of episodes page someone after the owner has already responded. Alerts lost because the phone died before the backend heard of them occur in \R{sim.incapacitatedrelaydies.lost}\% of those stress episodes. When the phone instead restarts 15--90\,s after dying, the forgotten alert reaches a human within 300\,s in \R{sim.incapacitatedrelayrestarts.p300givendet}\% of detected episodes with the watchdog as built and \R{sim.incapacitatedrelayrestarts.ladder.p300givendet}\% with the Ladder watchdog alone (90th-percentile time to a human \R{sim.incapacitatedrelayrestarts.p90}\,s and \R{sim.incapacitatedrelayrestarts.ladder.p90}\,s: the ceiling), against \R{sim.incapacitatedrelayrestarts.ladderorphan.p300givendet}\% with the orphan check (\R{sim.incapacitatedrelayrestarts.ladderorphan.p90}\,s), which also never skips the caregiver tier. The sensitivity analysis over the asleep-owner assumptions is informative mainly about speed. Within 300\,s the monitoring tier catches nearly every detected episode that owner and caregiver miss, so that figure moves only between \R{tornado.p300.min}\% and \R{tornado.p300.max}\% across all variations---it is governed by detection, not by the humans. Within 180\,s it ranges from \R{tornado.p180.min}\% to \R{tornado.p180.max}\%, most strongly with caregiver availability (\R{tornado.care.lo}\% at \R{tornado.care.vlo} to \R{tornado.care.hi}\% at \R{tornado.care.vhi}) and caregiver response time (\R{tornado.caremed.lo}\% at a \R{tornado.caremed.vlo}\,s median to \R{tornado.caremed.hi}\% at \R{tornado.caremed.vhi}\,s).
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_sim.pdf}
+\caption{(\textbf{a}) Probability that a human has responded, by time after the dog alerts, for three owner states and for an incapacitated owner whose dog repeats an unacknowledged alert. The curves plateau below 1 because undetected alerts never start the ladder. (\textbf{b}) Share of episodes in which the emergency contact is paged before any caregiver page, under injected faults, for the watchdog as built and the ladder-aware variant.\label{fig:sim}}
+\end{figure}
+
+\textbf{False-alarm burden and the requirement it implies.} With the shipped timings and the assumed owner behaviour, \R{burden.preach}\% of false alarms reach the caregiver: the owner-acknowledgement stage attenuates false alarms by a factor of \R{burden.attenuation} before they reach anyone else. That is not enough. As an illustration, at the training-session rate of the forest with its curated policy, \R{burden.measured.fah}~FA/h, applied to all 24 hours, a caregiver would be paged about \R{burden.measured.careday} times a day. Inverting Equation~(\ref{eq:burden}) for one caregiver page per week requires a detector false-alarm rate of at most \R{req.maxfah}~FA/h (\R{req.maxfaday} per day; Figure~\ref{fig:burden}a), well below the measured rate; this is a scenario engineering target, not a clinical requirement. One emergency page per month requires \R{req.maxfahemerg}~FA/h. The timing grid (Figure~\ref{fig:burden}b) shows the trade-off the ladder can offer on top of this: shortening $T_1$ to 30\,s raises the probability of help within 180\,s for an incapacitated owner but lets \R{grid.t1short.preach}\% of false alarms through to the caregiver, against \R{burden.preach}\% at 60\,s and \R{grid.t1long.preach}\% at 120\,s.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_burden.pdf}
+\caption{(\textbf{a}) Pages caused by false alarms alone as a function of the detector's false-alarm rate, with the shipped $T_1=60$\,s and $T_2=120$\,s; the vertical lines mark the measured training-session rate and the rate that keeps caregiver pages to one per week. (\textbf{b}) Probability that a human responds within 180\,s when the owner is incapacitated, over the $(T_1, T_2)$ grid; the top axis gives the share of false alarms that reach the caregiver for each $T_1$.\label{fig:burden}}
+\end{figure}
+

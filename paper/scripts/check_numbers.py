@@ -24,12 +24,15 @@ PAPER = Path(__file__).resolve().parents[1]
 ALLOWED = {
     "0.25", "0.30", "0.50", "0.5", "0.95", "1.5", "2.5", "2.6", "1.3", "2.1", "3.6", "1.6", "3.1",
     "0.91", "2.1", "0.2", "1.92", "0.20", "79.4", "78.7", "51.2", "2.4", "0.01", "0.1", "1.0",
+    # ARRIVE 2.0 (a guideline version); selection-grid bounds (design inputs).
+    "2.0", "0.10", "0.15", "0.80",
 }
 
 
 def main() -> int:
     numbers = json.loads((PAPER / "generated" / "numbers.json").read_text())
-    sources = [PAPER / "main.tex", *sorted((PAPER / "sections").glob("*.tex"))]
+    sources = [PAPER / "main.tex", PAPER / "supplement.tex", *sorted((PAPER / "sections").glob("*.tex")),
+               *sorted((PAPER / "supplement").glob("*.tex"))]
     missing, typed = [], []
     generated_values = {v for v in numbers.values() if re.fullmatch(r"\d+\.\d+", v)}
     for path in sources:

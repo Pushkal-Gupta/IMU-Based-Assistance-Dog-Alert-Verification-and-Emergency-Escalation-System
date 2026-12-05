@@ -1,0 +1,70 @@
+\section{Escalation protocol, formal model and conformance}\label{sec:s-formal}
+
+\subsection{Escalation protocol}
+\label{sec:ladder}
+When the gate fires the relay opens an alert in \textsc{PendingOwner} and notifies the owner locally (Figure~\ref{fig:sm}). If the owner neither acknowledges nor dismisses within $T_1=\R{esc.t1}$\,s, the caregiver is paged and the alert moves to \textsc{PendingCaregiver}; if the caregiver does not acknowledge within a further $T_2=\R{esc.t2}$\,s, the emergency contact is paged. The emergency contact should be a named person or an accredited monitoring service, not an automated call to emergency services. Design commitments, each enforced by tests, are: deadlines are evaluated on an injected monotonic clock (a wall clock can jump); each channel is paged at most once per alert; ingestion is idempotent, because an alert's identity is derived from the collar's episode rather than from arrival time and BLE delivery is at-least-once; a channel that cannot be reached does not stall the ladder; terminal states absorb, so a late acknowledgement is recorded but does not withdraw an escalation; and stale location fixes are dropped rather than sent. While an alert is open the relay heartbeats to the backend every \R{esc.hb}\,s; the backend watchdog, as first built, paged the emergency contact directly if the relay was silent for more than $W=\R{esc.w}$\,s. Section~\ref{sec:formal-results} shows why that is a design flaw; the shipped watchdog continues the ladder instead, and also acts when a live relay's heartbeat no longer lists an open alert.
+
+\begin{figure}[H]
+\centering
+\resizebox{\linewidth}{!}{\input{figures/statemachine}}
+\caption{The escalation ladder run by the relay (solid) and the backend watchdog's take-over edges as built (dashed). Double borders mark terminal states. Section~\ref{sec:formal-results} shows why the dashed edge from \textsc{PendingOwner} is a design flaw and gives the ladder-aware replacement.\label{fig:sm}}
+\end{figure}
+
+
+\subsection{Formal model and conformance testing}
+\label{sec:formal}
+We specify one alert episode in TLA$^+$~\cite{lamport2002specifying} (file S1): the relay's ladder, the owner and caregiver (who may respond at any moment, or never), per-episode caregiver reachability, a network between relay and backend that may partition and heal at any time, a relay that may die and, optionally, restart, heartbeats, transition mirroring with an offline queue, and the watchdog. The relay keeps alerts in memory, so a relay that restarts has forgotten the alert: it heartbeats again but reports no open alert. Time is discrete with one tick per heartbeat interval, so $T_1$, $T_2$ and $W$ are \R{tlc.t1}, \R{tlc.t2} and \R{tlc.w} ticks; ticks are \emph{urgent}---time cannot pass while a timer, heartbeat or watchdog sweep is due---which models drivers that run at least once per tick. The check is bounded at \R{tlc.horizon}~ticks, beyond the latest possible escalation. A constant selects the watchdog variant: \emph{Direct} (as built) or \emph{Ladder}, which on relay silence continues the ladder on the relay's behalf---paging the caregiver once $T_1$ has elapsed and the emergency contact once $T_1+T_2$ has elapsed, both measured from the alert. A further constant adds an \emph{orphan check}: the watchdog also treats as abandoned an open alert that a live relay's latest heartbeat no longer lists. A second specification (file S1) checks two overlapping alerts of the same dog that share one relay, network and heartbeat, the second raised up to \R{tlc.multi.raisebys}\,s after the first; it compares three ways of recognising an orphan---not at all, by the heartbeat's count of open alerts (the field the relay sent), or by its list of open alert identifiers. To keep its state space tractable its constants are scaled to one tick per \R{tlc.multi.tick}\,s ($T_1$, $T_2$, $W$ = \R{tlc.multi.t1}, \R{tlc.multi.t2}, \R{tlc.multi.w} ticks), preserving the shipped ratio $T_1{:}T_2{:}W = 1{:}2{:}1$. Each property is checked in its own TLC run~\cite{yu1999tlc} so that one violation cannot mask another, and reachability witnesses (properties that \emph{must} fail) guard against vacuous passes.
+
+To connect the model to the code, property-based tests~\cite{maciver2019hypothesis} drive the shipped engine with random interleavings of clock advances, ticks, acknowledgements, dismissals, cancellations and duplicate submissions, under random policies and delivery failures, checking the model's invariants after every step (\R{prop.examples}~examples per property). For the backend, we ported the Ladder watchdog with the orphan check into the Java backend service and test it against the same properties. A randomised conformance test drives the service's real alert store and watchdog with a stand-in relay---the engine's ladder, in-memory alerts, and one in-order queue for transitions and heartbeats---under random relay deaths, restarts, partitions and human responses, in one-second steps. At every step it checks that the backend never pages the emergency contact before $T_1+T_2$, pages each channel at most once, never pages the emergency contact before someone has paged the caregiver, never reopens a closed alert, and closes every alert it knows of within $T_1+T_2+W$ plus one heartbeat and one sweep (\R{be.episodes} random fault schedules). Two deliberately broken variants---the Direct watchdog, and the Ladder watchdog without the orphan check---each fail the property the model predicts, which shows the test can detect the defects it targets.
+
+
+\subsection{Results}
+\label{sec:formal-results}
+Table~\ref{tab:tlc} lists the \R{tlc.ntotal} TLC checks: \R{tlc.nchecks} on the single-alert model and \R{tlc.multi.n} on the two-alert model (\R{tlc.nwitness} and \R{tlc.multi.nwitness} of which are reachability witnesses, omitted from the table, all violated as required). Every check came out as expected. For the system as built, every safety property of the ladder itself holds under arbitrary owner and caregiver behaviour, relay death and network partitions: no channel is paged twice; the relay pages the emergency contact only after $T_1+T_2$ (or $T_1$ with no caregiver configured); the relay never escalates after the owner responded; with a live relay every alert closes by $T_1+T_2$; if the backend ever learned of the alert, it closes within $T_1+T_2+W+1$ ticks even if the relay dies; and terminal states absorb. With a reliable phone and network, the three end-to-end properties also hold.
+
+Under faults, TLC produced counterexamples to three properties, each of which is a real behaviour of the design:
+
+\begin{enumerate}
+\item \textbf{The watchdog skips the caregiver tier.} In the shortest counterexample (Appendix~\ref{app:cex}) the phone dies just after mirroring the alert to the backend. The backend sees an open alert and no heartbeats, and the Direct watchdog pages the emergency contact at tick \R{tlc.premature.tick} (\R{tlc.premature.s}\,s)---before the caregiver would have been paged at $T_1$---and, the phone being dead, the caregiver is never paged at all. A network partition produces the same premature page while the relay is still alive; the relay then escalates on its own as well, and the emergency contact is paged twice (the \texttt{AtMostOneEmergencyPage} counterexample).
+\item \textbf{A lost acknowledgement causes an emergency page.} The owner acknowledges; the phone dies before mirroring that to the backend; the watchdog sees an open alert with a silent relay and escalates. This is the designed ``err towards escalating'' behaviour, and model checking makes its cost explicit.
+\item \textbf{An alert can be lost silently.} If the network is down when the gate fires and the phone dies before it reconnects, the backend never learns of the alert and nobody beyond the owner's dead phone is ever told. No backend design can repair this; only a second path from the collar can.
+\end{enumerate}
+
+The \emph{Ladder} watchdog removes the first defect. It is verified never to page the emergency contact before $T_1+T_2$, preserves at-most-once paging by each party and the bounded-response guarantee, and can still reach the emergency contact; duplicate pages between relay and backend under a partition remain possible and require idempotent paging at a shared provider.
+
+\textbf{Relay restarts and concurrent alerts.} Letting a dead phone restart exposed a fourth defect. The restarted relay has forgotten the alert but heartbeats normally, so the watchdog---which acts only on silence---never takes over: \texttt{Bounded\allowbreak{}Response\allowbreak{}With\allowbreak{}Watchdog} fails for both watchdog variants (a \R{tlc.restart.stranded.len}-state counterexample), and in the system as built only the 600\,s ceiling, which pages the emergency contact directly, would close the alert. With the orphan check the Ladder watchdog restores bounded response and still never skips the caregiver tier, pages no channel twice and never reopens a closed alert. The two-alert model shows that \emph{how} an orphan is recognised matters. With a count of open alerts, a second alert raised after the restart keeps the count above zero and hides the forgotten one, and bounded response fails again (a \R{tlc.multi.count.len}-state counterexample). With alert identifiers every alert is closed in time, and neither the caregiver tier nor at-most-once paging is violated for either alert (\R{tlc.multi.maxstates} distinct states). The relay now sends the identifiers of the alerts it holds with every heartbeat.
+
+\begin{table}[H]
+\caption{TLC results (reachability witnesses omitted). ``Reliable'': phone never dies and network never partitions; ``faults'': both may happen at any time; ``restarts'': a dead phone may also restart, having forgotten the alert. Direct: watchdog as first built; Ladder: ladder-aware variant; +orphan: with the orphan check. Rows below the rule are from the two-alert model (scaled constants), comparing no orphan check with one based on the heartbeat's open-alert count or on its alert identifiers. Violated rows give the length of TLC's shortest counterexample; their state counts are those explored before it was found.\label{tab:tlc}}
+\small
+\begin{tabularx}{\textwidth}{>{\raggedright\arraybackslash}Xlllr}
+\toprule
+\textbf{Property} & \textbf{Model} & \textbf{Watchdog} & \textbf{Verdict} & \textbf{States}\\
+\midrule
+\inputtable{generated/tables/tlc.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\textbf{Conformance and an integration defect.} The property-based tests found no disagreement between the shipped engine and the model's invariants in \R{prop.examples}~random executions per property. Writing the model, however, required stating precisely how the backend associates heartbeats with alerts---and the code did it inconsistently: the relay labelled heartbeats with the \emph{owner's} contact identifier while the watchdog matched them against the alert's \emph{dog} identifier. The two never matched, so in deployment the watchdog would have treated every relay as one that had never heartbeated and would have fallen back to its 600\,s ceiling. Every unit test passed with the bug present, because each side was tested against its own fixtures. We fixed it and added a regression test.
+
+\textbf{The backend watchdog.} Porting the Ladder watchdog with the orphan check into the Java backend exposed two further places where the code did not do what the model assumed. A relay update replaced the stored alert outright, so a relay that reconnected after the watchdog had closed an alert could reopen it---violating \texttt{BackendTerminalAbsorbing}, which holds in the model only because the model's backend never reopens a closed alert---and the reopened alert could then be paged again. And the 600\,s ceiling was measured from the alert's \emph{latest} update rather than its first arrival, so every relay transition postponed it. Both are fixed: the backend keeps the first-arrival time, its own pages and any terminal state across relay updates. The backend's \R{be.tests} tests pass, including the conformance test over \R{be.episodes} random fault schedules, in which no property was violated.
+
+
+\subsection{The shortest counterexample to \texttt{NoPrematureEmergency}}
+\label{app:cex}
+Table~\ref{tab:cex} reproduces TLC's shortest counterexample for the system as built, keeping only the states in which something other than the clock changed. One tick is \R{tlc.tick}\,s. The alert is mirrored to the backend at tick \R{tlc.premature.mirrored}, the phone dies at tick \R{tlc.premature.dies}, and once the backend has heard nothing for more than $W=\R{tlc.w}$ ticks the watchdog pages the emergency contact at tick \R{tlc.premature.tick}---while the caregiver, whom the relay would have paged at $T_1=\R{tlc.t1}$ ticks, is never paged.
+
+\begin{table}[H]
+\caption{Counterexample trace (TLC, Direct watchdog). \emph{Relay} and \emph{backend} are the two parties' views of the alert; \emph{last HB} is the tick of the last heartbeat the backend received; \emph{relay pages} counts relay notifications to the owner (O), caregiver (C) and emergency contact (E); \emph{WD} counts watchdog emergency pages.\label{tab:cex}}
+\footnotesize
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\textwidth}{rrlllXlcr}
+\toprule
+\textbf{\#} & \textbf{Tick} & \textbf{Relay} & \textbf{Phone} & \textbf{Network} & \textbf{Backend} & \textbf{Last HB} & \textbf{Relay pages} & \textbf{WD}\\
+\midrule
+\inputtable{generated/tables/tlc_cex.tex}
+\bottomrule
+\end{tabularx}
+\end{table}
+

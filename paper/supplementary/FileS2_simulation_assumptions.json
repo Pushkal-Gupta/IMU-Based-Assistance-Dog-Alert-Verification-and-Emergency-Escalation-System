@@ -31,8 +31,8 @@
   "detector": {
     "model": "random_forest_embedded",
     "p_detect": 0.6410256410256411,
-    "false_alarms_per_hour": 28.614216239768208,
-    "false_alarms_per_hour_strict": 60.40778983951066,
+    "false_alarms_per_hour": 27.32725454792009,
+    "false_alarms_per_hour_strict": 61.94177697528554,
     "source": "ml/artifacts/research.json: continuous.<deployed>.nested_refractory_60s"
   },
   "requirement": {
@@ -40,6 +40,6 @@
     "max_far_per_hour_for_target": 0.02341474728361678,
     "emergency_pages_per_month_target": 1.0,
     "max_far_per_hour_for_emergency_target": 0.018072164644767942,
-    "required_reduction_factor": 1222.0595803649558
+    "required_reduction_factor": 1167.095857021736
   }
 }

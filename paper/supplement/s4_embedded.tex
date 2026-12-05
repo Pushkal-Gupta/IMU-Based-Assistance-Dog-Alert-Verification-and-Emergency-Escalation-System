@@ -1,0 +1,38 @@
+\section{Embedded implementation and sensor transfer}\label{sec:s-embedded}
+
+\label{sec:embedded}
+The collar's algorithmic core (features, forest walk, gate, sample ring) is portable C99 with no Arduino dependency, so it compiles on a host and is tested against golden vectors produced by the Python pipeline from real dataset windows. The fitted forest is transpiled to flat integer and float tables; the exporter refuses to write a model whose transpiled predictions differ from scikit-learn's by more than $10^{-6}$. Variances use a two-pass computation: the one-pass form loses too much precision in float32 on a gyroscope channel. The frequency features use a direct 133-point DFT, because zero-padding to a power of two for an FFT would change the spectrum the model was trained on; the DFT reads a precomputed twiddle table rather than calling \texttt{sinf}/\texttt{cosf} in the inner loop. We measure per-window cost on the host and report machine-independent operation counts. The same sources are cross-compiled for the ESP32 (Arduino-ESP32 core \R{esp.platform}, default \texttt{-Os}), and we report the flash and static-RAM footprint that the compiler and linker assign to the detection core and to the whole firmware image.
+
+The firmware has also been flashed to a bench prototype (Figure~\ref{fig:proto}a): an ESP32 DevKit, a six-axis IMU breakout, a buzzer and two status LEDs on a breadboard, powered over USB. The breakout's identity register reads 0x70, which identifies an MPU-6500-class part rather than a genuine MPU6050; it exposes the same accelerometer and gyroscope registers and full-scale settings, and the firmware is configured to accept it. On this prototype we exercised the path from collar to caregiver: the firmware boots, configures the sensor, samples it on a hardware timer and runs the classification loop, and an alert injected from the serial console (bypassing the classifier) travelled over BLE to the relay, running on a laptop, and from there to the backend and the role dashboards (Figure~\ref{fig:proto}b). This was a functional integration test, not a measurement: we recorded no timing, power, BLE range or detection performance on the prototype.
+
+\begin{figure}[H]
+\centering
+\begin{minipage}[b]{0.43\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/proto_breadboard.jpg}\\[-2pt]{\footnotesize(\textbf{a})}
+\end{minipage}\hfill
+\begin{minipage}[b]{0.55\linewidth}\centering
+\includegraphics[width=\linewidth]{figures/proto_caregiver.jpg}\\[-2pt]{\footnotesize(\textbf{b})}
+\end{minipage}
+\caption{Bench prototype. (\textbf{a}) ESP32 DevKit (right) and six-axis IMU breakout (left) running the collar firmware; the green LED shows the collar armed. (\textbf{b}) The caregiver view of an alert injected on the prototype after it crossed BLE, the relay and the backend, here in \textsc{PendingCaregiver} because the owner did not respond within $T_1$.\label{fig:proto}}
+\end{figure}
+
+To study transfer to the MPU6050~\cite{invensense2013mpu6000} without hardware, we perturb held-out windows only, with models trained on clean data, using: rigid collar rotations about each device axis and uniformly random rotations in SO(3); the datasheet's noise densities, zero-rate and zero-$g$ offsets and sensitivity tolerances; clipping and 16-bit quantisation at the configured full scale; a narrower gyroscope full scale; sampling jitter; and sampling-rate mismatch. We repeat the rotations with a model trained on rotation-augmented data~\cite{um2017augmentation} and with a model restricted to the rotation-invariant magnitude features.
+
+
+\subsection{Results}
+\label{sec:robust}
+The transpiled forest (\R{fw.trees}~trees, \R{fw.nodes}~nodes, \R{fw.kib}\,KiB) agrees with scikit-learn to \R{fw.transpile} in probability; the complete C pipeline, from raw window to probability, agrees with the Python pipeline to \R{fw.probaerr} on \R{fw.windows}~real windows, with worst feature relative error \R{fw.featerr}, and passes all \R{fw.checks}~host checks. The size/accuracy front over \R{front.n}~forest configurations (Figure~\ref{fig:front}) is flat: segment AUC spans only \R{front.aucmin}--\R{front.aucmax}, and \R{front.small.trees}~trees of depth \R{front.small.depth} (\R{front.small.kib}\,KiB) come within 0.01 AUC of the shipped forest. On the host, one window costs \R{bench.us}\,$\mu$s with the twiddle-table DFT against \R{bench.direct.us}\,$\mu$s with in-loop \texttt{sinf}/\texttt{cosf} (\R{bench.trig}~transcendental calls per window); the forest walk visits \R{bench.visits}~nodes. Cross-compiled for the ESP32, the detection core (features, forest, gate, sample ring) occupies \R{esp.corecodekib}\,KiB of code and \R{esp.corerokib}\,KiB of read-only tables---\R{esp.coreflashpct}\% of the \R{esp.flashkib}\,KiB firmware image, most of which is the BLE stack---and \R{esp.coreramkib}\,KiB of static RAM including the sample ring, the window and the DFT scratch buffer. The whole image uses \R{esp.ramkib}\,KiB of static RAM (\R{esp.rampct}\% of the available) but \R{esp.flashpct}\% of the default application partition, so further features would need a larger partition or a lighter BLE stack; the model itself is not the constraint. We have not timed the core on the ESP32 and give no estimate of its on-device latency.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=0.62\linewidth]{figures/fig_front.pdf}
+\caption{Segment AUC against flash footprint for \R{front.n} forest configurations (4--128 trees, depth 4--12) under LOGO.\label{fig:front}}
+\end{figure}
+
+\textbf{Transfer to the MPU6050.} Passing held-out windows through the datasheet's noise, offset and sensitivity errors and 16-bit quantisation leaves event recall unchanged (\R{rob.c.mpu6050datasheet.evRec} vs.\ \R{rob.c.clean.evRec}; Figure~\ref{fig:robust}), as do 5\,ms sampling jitter and a 50\,Hz rather than 51.2\,Hz collar. Range does matter: restricting the gyroscope to a 250\,\textdegree{}/s full scale---the MPU6050's power-on default---drops event recall to \R{rob.c.gyrofullscale250dps.evRec}, whereas the $\pm$2000\,\textdegree{}/s range the firmware configures loses nothing (and a 45\,Hz collar costs little, \R{rob.c.rate45hz.evRec}). \textbf{Collar rotation is the dominant risk.} A 90\textdegree{} rotation about the device $x$ axis drops event recall to \R{rob.c.rotx90deg.evRec}, and about $z$ to \R{rob.c.rotz90deg.evRec}; a uniformly random orientation to \R{rob.c.rotrandomso3.evRec}. Training with two randomly rotated copies of every window restores recall (\R{rob.a.rotrandomso3.evRec} under random rotation) with no loss of event recall on unrotated data (\R{rob.a.clean.evRec}) and a small loss of segment F1 (\R{rob.a.clean.F1} vs.\ \R{rob.c.clean.F1}), and the magnitude-only model is invariant by construction: its event recall is \R{rob.m.rotrandomso3.evRec} under every rotation, slightly below the unrotated full model's \R{rob.c.clean.evRec}. Because a collar does rotate around the neck between fittings, we recommend one of the two for any physical deployment.
+
+\begin{figure}[H]
+\centering
+\includegraphics[width=\linewidth]{figures/fig_robustness.pdf}
+\caption{Event recall of the deployed configuration on held-out windows under simulated sensor-transfer perturbations, for clean training, rotation-augmented training, and a model restricted to rotation-invariant magnitude features. The dashed line is unperturbed performance.\label{fig:robust}}
+\end{figure}

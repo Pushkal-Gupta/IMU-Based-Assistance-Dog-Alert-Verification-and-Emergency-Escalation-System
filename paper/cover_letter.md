@@ -1,30 +1,29 @@
-<!-- Date it on the day you submit, then paste into the MDPI submission system or export to PDF. -->
+<!-- Date it on the day you submit. Numbers below must match paper/generated/numbers.json after `make paper`; re-check them if any artifact is regenerated. -->
 
 [Date]
 
-The Editor-in-Chief
-*Sensors*, MDPI
+The Editor
+*Biomedical Signal Processing and Control*
 
 Dear Editor,
 
-I submit the manuscript **"Closing the Loop on Assistance-Dog Seizure Alerts: An IMU Collar with Streaming Verification, Model-Checked Escalation and a Quantified False-Alarm Requirement"** for consideration as an Article in *Sensors*.
+I submit the manuscript **"Turn-angle detection of a trained assistance-dog alert from a collar IMU: continuous-recording evaluation against the false-alarm rate an escalation chain can tolerate"** for consideration as a research article.
 
-Trained seizure-alert assistance dogs signal an oncoming seizure. Recent work published in MDPI *Animals* showed that a collar-mounted inertial sensor can detect such a trained alert, but it stopped at detection. The situation the dog is trained for is one in which the owner may be unable to perceive the alert. This manuscript builds and evaluates the missing half: a streaming verification gate on an ESP32 collar, an owner → caregiver → emergency escalation ladder on the owner's phone, and a backend watchdog. I evaluate the complete chain with methods chosen to expose its weaknesses, and the results include a negative one.
+Some assistance dogs are trained to alert to an oncoming seizure with a standardised double spin, and a recent study showed that a collar-mounted IMU can recognise it. A detector like this is useful only if its alarms can be acted on, so its false-alarm rate in continuous wear is what matters, and curated-clip evaluation does not measure it. This manuscript addresses that signal-processing question on the only public dataset.
 
-The main findings are:
+The main contributions are:
 
-- **Continuous-recording evaluation exposes what curated clips hide.** On continuous recordings the detector raises 28.6 false alarms per hour with a 60 s refractory period and 60.4 without one; the curated-clip protocol used in prior work agrees with the first figure but cannot detect the second, because a clip can hold at most one alarm.
-- **Model checking found real defects, and the fixes are in production code.** TLA⁺ specifications checked with TLC cover phone failure and restart, network partitions and two concurrent alerts (40 checks, up to 8.7 million states). They exposed two watchdog design flaws: it bypasses the caregiver when the phone fails, and it strands an alert when the phone restarts. Both are fixed in the production Java backend and re-checked. A conformance test over 12,000 random fault schedules ties the backend to the model's properties, and property-based tests tie the relay's engine to them. Checking the model against the code also found three integration bugs, one of which had silently degraded the watchdog to a 600 s fallback.
-- **The required false-alarm rate is now quantified.** A Monte-Carlo simulation that drives the real escalation engine derives the false-alarm rate needed to keep the burden on caregivers acceptable: about three orders of magnitude below the rate I measure. I propose it as a concrete target for this application.
+- **A simple, physically motivated detector applied to the alert.** It integrates the angular rate about a causally estimated gravity direction and fires on the net heading change, an operation known from gait and turning analysis. It has two parameters and no learned weights, and it is invariant to a fixed mounting rotation without training data or augmentation. An ablation shows that integrating to a net turn, rather than motion vigour, is what separates the alert.
+- **A pre-specified continuous-recording evaluation.** The analysis plan was committed and tagged before the evaluation was run. Every detector's operating point was selected by nested cross-validation on the streams, and uncertainty is reported with cluster-bootstrap and negative-binomial intervals.
+  - The published pipeline's curated-clip recall of 0.896 falls to 0.641 of alert episodes at 27.3 false alarms per hour.
+  - Selected for the same false-alarm limit, the turn-angle detector and a stream-selected forest are comparable by the pre-specified rule (0.692 against 0.577 episode sensitivity); with 0.55 h of exposure the comparison is underpowered, and the paper says so.
+  - Under simulated collar rotation the turn-angle detector is unchanged, while the learned pipeline's sensitivity falls as low as 0.064.
+- **A target the field can work towards.** From an owner → caregiver → emergency escalation model, I derive the false-alarm rate that keeps caregiver pages to one per week (a scenario target of about 0.023 per hour, 0.009–0.081 across the assumptions). I also show that the public data cannot resolve rates below 5.5 per hour, and that at least 130 hours of alarm-free wear would be needed to demonstrate the target.
 
-The detection firmware also runs on a bench ESP32 prototype, on which the full alert path from collar to caregiver dashboard was exercised; I report its flash and RAM footprint, and I am explicit that on-device latency, power and detection were not measured.
+I believe the work fits the journal's scope in wearable physiological and behavioural signal processing, robust event detection and the evaluation of assistive monitoring devices. The paper makes no clinical claim and states what has not been validated, including on-device performance and all-day wear. Every number, table and figure is regenerated from the public dataset by one command, and the code is public.
 
-I believe the work suits *Sensors* because it combines wearable inertial sensing, embedded machine learning and dependable IoT system design, with a fully reproducible pipeline: every number and figure in the manuscript is regenerated from the public dataset by one command. The paper makes no clinical claims and states plainly what has not been validated, including on-device execution and all-day wear.
-
-This manuscript has not been published and is not under consideration elsewhere. I am the sole author, I have approved the submission, and I declare no conflicts of interest. The study is a secondary analysis of a public, de-identified dataset, and no animals or humans were involved. In line with MDPI policy, I disclose that a large language model assisted with software implementation, reference verification and drafting, as described in the Materials and Methods and Acknowledgments. I verified all content and take full responsibility for it.
-
-Code, the formal specification, the simulation and all artifacts are publicly available at https://github.com/Pushkal-Gupta/IMU-Based-Assistance-Dog-Alert-Verification-and-Emergency-Escalation-System.
+This manuscript has not been published and is not under consideration elsewhere. I am the sole author and declare no competing interests. The study is a secondary analysis of a publicly released dataset; no animals or human participants were involved, and the source study's ethics approvals are cited. The use of generative AI tools during preparation is declared in the manuscript.
 
 Yours sincerely,
 
-Pushkal Gupta (sole and corresponding author), School of Computer Science and Engineering, Vellore Institute of Technology, Vellore 632014, Tamil Nadu, India; pushkal.gupta2023@vitstudent.ac.in; ORCID 0009-0004-7032-6847
+Pushkal Gupta, School of Computer Science and Engineering, Vellore Institute of Technology, Vellore 632014, Tamil Nadu, India; pushkal.gupta2023@vitstudent.ac.in; ORCID 0009-0004-7032-6847

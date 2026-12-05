@@ -384,6 +384,105 @@ def fig_burden():
     save(fig, "fig_burden")
 
 
+# --------------------------------------------------------------------------- #
+# turn-angle detector (ml/artifacts/turn_angle.json)
+# --------------------------------------------------------------------------- #
+DETS = (("turn_angle", "turn angle", BLUE, "o"), ("random_forest_embedded", "forest", ORANGE, "s"),
+        ("gyro_magnitude_heuristic", "gyro-magnitude heuristic", INK_MUTED, "^"))
+
+
+def fig_turn():
+    """Net vs total rotation: around spin onsets, and at every alert raised."""
+    ta = load("ml/artifacts/turn_angle.json")
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.8))
+    grid = np.arange(-15.0, 30.01, 0.5)
+    for key, label, color in (("net", "net turn |Ψ₃|", BLUE), ("total", "total rotation ∫|ω_v|", ORANGE)):
+        rows = []
+        for tr in ta["aligned_traces"]:
+            t = np.asarray(tr["t"])
+            if t.size < 2:
+                continue
+            v = np.interp(grid, t, np.asarray(tr[key]), left=np.nan, right=np.nan)
+            rows.append(v)
+        M = np.array(rows)
+        med = np.nanmedian(M, axis=0)
+        lo, hi = np.nanpercentile(M, 25, axis=0), np.nanpercentile(M, 75, axis=0)
+        a1.fill_between(grid, lo, hi, color=color, alpha=0.18, lw=0)
+        a1.plot(grid, med, color=color, lw=1.8, label=label)
+    a1.axvline(0, color=INK_MUTED, lw=0.8, ls=":")
+    a1.set_xlabel("time from spin onset (s)")
+    a1.set_ylabel("degrees over trailing 3 s")
+    a1.legend(loc="upper right", fontsize=6.8)
+    tidy(a1)
+    panel(a1, "a", "around each alert episode (median, IQR)")
+
+    an = ta["anatomy"]["random_forest_embedded"]["alerts"]
+    for flag, label, color, m in ((True, "forest alert in an episode", BLUE, "o"),
+                                  (False, "forest false alarm", ORANGE, "s")):
+        pts = [(r["total"], r["net"]) for r in an if r["true"] is flag]
+        if pts:
+            x, y = zip(*pts)
+            a2.scatter(x, y, s=22, color=color, marker=m, edgecolors=WHITE, linewidths=0.8, label=label, zorder=3)
+    lim = max(max(r["total"] for r in an), 100) * 1.05
+    a2.plot([0, lim], [0, lim], color=GRID, lw=0.8)
+    a2.set_xlim(0, lim)
+    a2.set_ylim(0, lim)
+    a2.set_xlabel("total rotation over 3 s (deg)")
+    a2.set_ylabel("net turn over 3 s (deg)")
+    a2.legend(loc="upper left", fontsize=6.8)
+    tidy(a2)
+    panel(a2, "b", "at each alert the forest raised")
+    fig.tight_layout()
+    save(fig, "fig_turn")
+
+
+def fig_streams():
+    """Operating fronts on the continuous recordings, and collar rotation."""
+    ta = load("ml/artifacts/turn_angle.json")
+    floor = ta["clips"]["resolution_floor_fah"]
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.9), gridspec_kw={"width_ratios": [1.25, 1]})
+    a1.axvspan(0, floor, color=GRID, alpha=0.5, lw=0)
+    a1.text(floor * 0.5, 0.97, "below the\nresolution\nfloor", va="top", ha="center", fontsize=6.3, color=INK_SECONDARY)
+    for det, label, color, m in DETS:
+        fr = ta["fronts"][det]
+        Ls = sorted(fr, key=float)
+        xs = [fr[L]["false_alarms_per_hour"] for L in Ls]
+        ys = [fr[L]["episode_sensitivity"] for L in Ls]
+        a1.plot(xs, ys, color=color, lw=1.2, zorder=2)
+        for L, x, y in zip(Ls, xs, ys):
+            v = fr[L]
+            ex = v["false_alarms_per_hour_ci_bootstrap"]
+            ey = v["episode_sensitivity_ci_bootstrap"]
+            big = float(L) == ta["design"]["primary_limit_fah"]
+            a1.errorbar(x, y, xerr=[[x - ex["low"]], [ex["high"] - x]], yerr=[[y - ey["low"]], [ey["high"] - y]],
+                        color=color, lw=0.7, capsize=0, zorder=2, alpha=0.6)
+            a1.scatter([x], [y], s=46 if big else 20, marker=m, color=color, edgecolors=WHITE, linewidths=0.8,
+                       zorder=3, label=label if big else None)
+    a1.set_xlim(0, None)
+    a1.set_ylim(0, 1)
+    a1.set_xlabel("false alarms per hour of spin-free exposure")
+    a1.set_ylabel("episode sensitivity")
+    a1.legend(loc="lower right", fontsize=6.8)
+    tidy(a1)
+    panel(a1, "a", "nested selection at L = 20, 10, 5 FA/h")
+
+    rot = ta["secondary"]["rotation"]["by_rotation"]
+    labels = list(rot)
+    for k, (det, label, color, m) in enumerate(DETS):
+        ys = [rot[r][det]["episode_sensitivity"] for r in labels]
+        xs = np.full(len(ys), k) + np.linspace(-0.25, 0.25, len(ys))
+        a2.scatter(xs, ys, s=14, marker=m, color=color, edgecolors=WHITE, linewidths=0.6, zorder=3)
+        base = ta["fronts"][det][str(ta["design"]["primary_limit_fah"])]["episode_sensitivity"]
+        a2.plot([k - 0.35, k + 0.35], [base, base], color=INK, lw=1.0)
+    a2.set_xticks(range(len(DETS)), [d[1].replace("gyro-magnitude ", "gyro-mag.\n") for d in DETS])
+    a2.set_ylim(0, 1)
+    a2.set_ylabel("episode sensitivity")
+    tidy(a2)
+    panel(a2, "b", f"{len(labels)} whole-stream rotations")
+    fig.tight_layout()
+    save(fig, "fig_streams")
+
+
 def main() -> int:
     style()
     print("figures:")
@@ -394,6 +493,8 @@ def main() -> int:
     fig_front()
     fig_sim()
     fig_burden()
+    fig_turn()
+    fig_streams()
     (REPO / "paper" / "generated").mkdir(parents=True, exist_ok=True)
     (REPO / "paper" / "generated" / "timeline_source.tex").write_text(
         "\\newcommand{\\TimelineRecording}{\\texttt{" + sid.replace("_", "\\_") + "}}\n")

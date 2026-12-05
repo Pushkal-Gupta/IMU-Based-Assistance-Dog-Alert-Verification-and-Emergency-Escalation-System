@@ -454,6 +454,27 @@ def main() -> int:
     lo, hi = _ci["low"], _ci["high"]
     N["req.factorlo"] = i(round(lo / req["max_far_per_hour_for_target"], -1))
     N["req.factorhi"] = i(round(hi / req["max_far_per_hour_for_target"], -1))
+    # Alarm-free wear needed before the zero-event 95% bound reaches the
+    # requirement (rule of three: -ln 0.05 / rate).
+    N["req.hours"] = i(round(-math.log(0.05) / req["max_far_per_hour_for_target"], -1))
+    # Power of a one-sided exact Poisson test (5%) that the rate is below
+    # lambda*, when the true rate is lambda*/2: reject when the count is at
+    # most c, the largest c whose tail under lambda* is <= 0.05.
+    from scipy.stats import poisson
+    lam = req["max_far_per_hour_for_target"]
+
+    def _power(hours):
+        mu0, mu1 = lam * hours, lam / 2 * hours
+        c = -1
+        while poisson.cdf(c + 1, mu0) <= 0.05:
+            c += 1
+        return 0.0 if c < 0 else poisson.cdf(c, mu1)
+
+    N["power.at130"] = i(round(100 * _power(round(-math.log(0.05) / lam, -1))))
+    h = 10
+    while _power(h) < 0.80:
+        h += 10
+    N["power.hours80"] = i(round(h, -1))
     N["req.maxfahemerg"] = f(req["max_far_per_hour_for_emergency_target"], 3)
     measured = sim["detector"]["false_alarms_per_hour"]
     from_closed = [r for r in sim["t1_t2_grid"] if r["t1_s"] == 60.0 and r["t2_s"] == 120.0][0]
@@ -482,6 +503,57 @@ def main() -> int:
         N[f"tornado.{key}.vlo"] = f(row[0]["value"], 2 if row[0]["value"] < 1 else 0)
         N[f"tornado.{key}.vhi"] = f(row[-1]["value"], 2 if row[-1]["value"] < 1 else 0)
 
+    # ---- simulation sensitivity (WP5) -------------------------------------------
+    rg = sim["requirement_grid"]
+    wk = rg["by_tolerance"]["1_per_week"]["max_far_per_hour"]
+    N["reqgrid.week.lo"] = f(wk["min"], 3)
+    N["reqgrid.week.hi"] = f(wk["max"], 3)
+    N["reqgrid.all.lo"] = f(rg["overall"]["max_far_per_hour"]["min"], 3)
+    N["reqgrid.all.hi"] = f(rg["overall"]["max_far_per_hour"]["max"], 2)
+    N["reqgrid.ncells"] = rg["overall"]["n_cells"]
+    for tol, key in (("2_per_week", "twoweek"), ("0.5_per_day", "halfday"), ("1_per_day", "day")):
+        N[f"req.at.{key}"] = f(rg["at_shipped_assumptions"][tol]["max_far_per_hour"], 3)
+    N["req.preach"] = pct(rg["at_shipped_assumptions"]["1_per_week"]["p_reaches_caregiver"], 0)
+    N["reqgrid.nightmeasured"] = f(rg["owner_alarms_per_night_at_measured_far"]["8.0"], 0)
+    N["reqgrid.nightreq"] = f(rg["at_shipped_assumptions"]["1_per_week"]["owner_alarms_per_night_at_requirement"], 2)
+    oat = sim["oat_incapacitated"]
+    N["oat.n"] = i(oat["n_per_arm"])
+    N["oat.base.p300"] = f(oat["baseline"]["p_ack_within_given_detected"]["300"]["p"], 3)
+    N["oat.base.p180"] = f(oat["baseline"]["p_ack_within_given_detected"]["180"]["p"], 3)
+    arms = {p["parameter"]: {a["value"]: a for a in p["arms"]} for p in oat["parameters"]}
+    for v in (60.0, 90.0, 120.0):
+        N[f"oat.emergmed{int(v)}.p300"] = f(arms["emergency.median_s"][v]["p_ack_within_given_detected"]["300"]["p"], 3)
+    N["oat.emergp90.p300"] = f(arms["emergency.p_responds"][0.9]["p_ack_within_given_detected"]["300"]["p"], 3)
+    N["oat.loss10.p300"] = f(arms["p_page_lost"][0.1]["p_ack_within_given_detected"]["300"]["p"], 3)
+    for det, v in sim["second_order_mc"]["detectors"].items():
+        k = "ta" if det == "turn_angle" else "rfe"
+        N[f"smc.{k}.p300"] = f(v["p_ack_within_300"]["mean"], 2)
+        lo, hi = v["p_ack_within_300"]["interval_95"]
+        N[f"smc.{k}.p300CI"] = f"[{f(lo, 2)}, {f(hi, 2)}]"
+    for row in sim["dog_repeats_correlated"]["rows"]:
+        N[f"icc{int(row['icc'] * 100)}.pdet"] = f(row["p_detected"]["p"], 2)
+    ss = load("ml/artifacts/sim_sensitivity.json")
+    N["lhs.n"] = ss["n_samples"]
+    for sc, key in (("owner_incapacitated", "inc"), ("owner_asleep", "asleep")):
+        for out in ("p_ack_within_300_given_detected", "p_ack_within_180_given_detected", "p_ack_within_300"):
+            o = ss["scenarios"][sc]["outputs"][out]
+            okey = out.replace("p_ack_within_", "p").replace("_given_detected", "cond")
+            N[f"lhs.{key}.{okey}.lo"] = f(o["band_5_95"][0], 2)
+            N[f"lhs.{key}.{okey}.hi"] = f(o["band_5_95"][1], 2)
+            for prm, pv in o["prcc"].items():
+                N[f"lhs.{key}.{okey}.prcc.{prm.replace('.', '').replace('_', '')}"] = signed(pv["prcc"], 2)
+
+    # ---- estimated ESP32 cost (not measured on silicon) ----------------------
+    cyc = load("firmware/test/esp32_cycles.json")
+    N["cyc.mlo"] = f(cyc["cycles_per_window"][0] / 1e6, 2)
+    N["cyc.mhi"] = f(cyc["cycles_per_window"][1] / 1e6, 2)
+    N["cyc.mslo"] = f(cyc["ms_per_window_at_240mhz"][0], 1)
+    N["cyc.mshi"] = f(cyc["ms_per_window_at_240mhz"][1], 1)
+    N["cyc.stridelo"] = f(100 * cyc["fraction_of_stride_at_240mhz"][0], 2)
+    N["cyc.stridehi"] = f(100 * cyc["fraction_of_stride_at_240mhz"][1], 2)
+    write_hazard_table()
+
+    turn_angle_numbers(N, load("ml/artifacts/turn_angle.json"))
     write_results_tables(research, results, abl)
 
     OUT.mkdir(parents=True, exist_ok=True)
@@ -489,6 +561,273 @@ def main() -> int:
     (OUT / "numbers.json").write_text(json.dumps(N.values, indent=1, sort_keys=True) + "\n")
     print(f"wrote {len(N.values)} numbers to {OUT / 'numbers.tex'}")
     return 0
+
+
+# --------------------------------------------------------------------------- #
+# turn-angle detector (pre-specified analysis, ml/artifacts/turn_angle.json)
+# --------------------------------------------------------------------------- #
+TA_SHORT = {"turn_angle": "ta", "turn_angle_signed": "tas",
+            "random_forest_embedded": "rfe", "gyro_magnitude_heuristic": "base"}
+
+
+def _outcome_numbers(N, p, v, boot=True):
+    N[f"{p}.epdet"] = v["episodes_detected"]
+    N[f"{p}.epn"] = v["n_episodes"]
+    N[f"{p}.epsens"] = f(v["episode_sensitivity"])
+    N[f"{p}.fa"] = v["false_alarms"]
+    N[f"{p}.fah"] = f(v["false_alarms_per_hour"], 1)
+    if boot:
+        N[f"{p}.epsensCI"] = ci(v["episode_sensitivity_ci_bootstrap"])
+        N[f"{p}.fahBootCI"] = ci(v["false_alarms_per_hour_ci_bootstrap"], 1)
+        N[f"{p}.fahNBCI"] = ci(v["false_alarms_per_hour_ci_negbin"], 1)
+        N[f"{p}.fahCI"] = ci(v["false_alarms_per_hour_ci_exact"], 1)
+        N[f"{p}.phi"] = f(v["dispersion_phi_recordings"], 2)
+        N[f"{p}.lat"] = f(v["median_latency_s"], 1)
+
+
+def turn_angle_numbers(N, ta) -> None:
+    design = ta["design"]
+    N["ta.tag"] = ta["analysis_plan"]["tag"].replace("-", "{-}")
+    N["ta.nboot"] = i(design["n_boot"])
+    N["ta.primaryL"] = f(design["primary_limit_fah"], 0)
+    for det, short in TA_SHORT.items():
+        for L, v in ta["fronts"][det].items():
+            _outcome_numbers(N, f"ta.{short}.L{float(L):g}", v)
+        sel = ta["selections"][det][str(design["primary_limit_fah"])]
+        modal, count = next(iter(sel.items()))
+        N[f"ta.{short}.modal"] = modal
+        N[f"ta.{short}.modalcount"] = count
+        N[f"ta.{short}.nchoices"] = len(sel)
+    for key, cmp in (("primary", ta["primary_comparison"]), ("vsbase", ta["turn_angle_vs_heuristic"])):
+        N[f"ta.{key}.dfah"] = signed(cmp["delta_false_alarms_per_hour"]["estimate"], 1)
+        N[f"ta.{key}.dfahCI"] = ci(cmp["delta_false_alarms_per_hour"], 1)
+        N[f"ta.{key}.dsens"] = signed(cmp["delta_episode_sensitivity"]["estimate"])
+        N[f"ta.{key}.dsensCI"] = ci(cmp["delta_episode_sensitivity"])
+    N["ta.primary.decision"] = ta["primary_comparison"]["decision"].replace("_", " ")
+    bb = ta["fronts"]["turn_angle"][str(design["primary_limit_fah"])]["per_group_beta_binomial"]
+    N["ta.bb.icc"] = f(bb["icc"], 2)
+    N["ta.bb.deff"] = f(bb["design_effect"], 2)
+    N["ta.bb.pi"] = f"[{f(bb['prediction_interval'][0], 2)}, {f(bb['prediction_interval'][1], 2)}]"
+
+    sec = ta["secondary"]
+    _outcome_numbers(N, "ta.fixed", sec["fixed_point_3s_360deg"])
+    _outcome_numbers(N, "ta.fixedsigned", sec["fixed_point_3s_360deg_signed"])
+    _outcome_numbers(N, "ta.veto.rfe", sec["veto_on_random_forest_embedded"])
+    _outcome_numbers(N, "ta.veto.base", sec["veto_on_gyro_magnitude_heuristic"])
+    for R, by in sec["refractory"].items():
+        for det, v in by.items():
+            _outcome_numbers(N, f"ta.R{R}.{TA_SHORT[det]}", v, boot=False)
+    for key, by in sec["tolerance"].items():
+        k = key.replace(".", "p")
+        for det, v in by.items():
+            _outcome_numbers(N, f"ta.tol.{k}.{TA_SHORT[det]}", v, boot=False)
+    for det, rows in sec["leave_one_session_out"].items():
+        for n, row in enumerate(rows, 1):
+            p = f"ta.loso{n}.{TA_SHORT[det]}"
+            _outcome_numbers(N, p, row, boot=False)
+    rot = sec["rotation"]
+    N["ta.rot.maxpsi"] = sci(rot["max_abs_psi_change_deg"], 0)
+    N["ta.rot.n"] = len(rot["by_rotation"])
+    for det in ("turn_angle", "random_forest_embedded", "gyro_magnitude_heuristic"):
+        sh = TA_SHORT[det]
+        sens = [r[det]["episode_sensitivity"] for r in rot["by_rotation"].values()]
+        fah = [r[det]["false_alarms_per_hour"] for r in rot["by_rotation"].values()]
+        N[f"ta.rot.{sh}.sensmin"] = f(min(sens))
+        N[f"ta.rot.{sh}.sensmax"] = f(max(sens))
+        N[f"ta.rot.{sh}.sensmed"] = f(sorted(sens)[len(sens) // 2])
+        N[f"ta.rot.{sh}.fahmin"] = f(min(fah), 1)
+        N[f"ta.rot.{sh}.fahmax"] = f(max(fah), 1)
+        for axis in ("x90", "y90", "z90"):
+            N[f"ta.rot.{sh}.{axis}"] = f(rot["by_rotation"][axis][det]["episode_sensitivity"])
+    for det, v in sec["gyro_clip_250dps"].items():
+        _outcome_numbers(N, f"ta.clip250.{TA_SHORT[det]}", v, boot=False)
+
+    c = ta["clips"]
+    q = c["duration_quantiles_s"]
+    N["clip.n"] = c["n_clips"]
+    N["clip.median"] = f(q["50"], 0)
+    N["clip.q25"] = f(q["25"], 0)
+    N["clip.q75"] = f(q["75"], 0)
+    N["clip.max"] = f(q["100"], 0)
+    N["clip.min"] = f(q["0"], 1)
+    N["clip.underR"] = c["n_under_refractory"]
+    N["clip.overR"] = c["n_over_refractory"]
+    N["clip.exposure"] = f(c["exposure_hours"], 2)
+    N["clip.exposuremin"] = f(c["exposure_hours"] * 60, 0)
+    N["clip.near5"] = pct(c["exposure_share_near_spin"]["within_5s"], 0)
+    N["clip.near10"] = pct(c["exposure_share_near_spin"]["within_10s"], 0)
+    N["clip.onset"] = f(c["median_first_onset_s"], 1)
+    N["clip.floor"] = f(c["resolution_floor_fah"], 1)
+
+    for det in ("turn_angle", "random_forest_embedded", "gyro_magnitude_heuristic"):
+        a = ta["anatomy"][det]
+        sh = TA_SHORT[det]
+        for k in ("net", "total"):
+            for t in ("true", "false"):
+                N[f"ta.anat.{sh}.{k}{t}"] = f(a[f"median_{k}_{t}"], 0)
+        N[f"ta.anat.{sh}.ntrue"] = sum(1 for r in a["alerts"] if r["true"])
+        N[f"ta.anat.{sh}.nfalse"] = sum(1 for r in a["alerts"] if not r["true"])
+    for det, by in ta["per_session_rates"].items():
+        for n, (sess, v) in enumerate(sorted(by.items()), 1):
+            N[f"ta.sess{n}.{TA_SHORT[det]}.fah"] = f(v["false_alarms_per_hour"], 1)
+            N[f"ta.sess{n}.{TA_SHORT[det]}.fa"] = v["false_alarms"]
+            if det == "turn_angle":
+                N[f"ta.sess{n}.exposure"] = f(v["exposure_hours"] * 60, 1)
+
+    if "revision" in ta:
+        turn_angle_revision_numbers(N, ta["revision"])
+
+
+ABL_SHORT = {"net_vertical_span0.5": "netvhalf", "net_vertical_span1": "netv", "net_vertical_span2": "netvtwo",
+             "net_vector_no_gravity": "netvec", "total_vertical": "totv", "total_magnitude": "totmag"}
+
+
+def _short_outcome(N, p, v):
+    _outcome_numbers(N, p, v, boot=False)
+    if "episode_sensitivity_ci_bootstrap" in v:
+        N[f"{p}.epsensCI"] = ci(v["episode_sensitivity_ci_bootstrap"])
+
+
+def turn_angle_revision_numbers(N, rev) -> None:
+    """Post-hoc secondary analyses added in revision (``revision`` block)."""
+    # A1: extended gate-threshold grid
+    g = rev["grid_sensitivity"]
+    N["ta.grid.nfolds"] = g["n_folds"]
+    # History of the forest grid, as recorded in run_turn_angle.py: in the
+    # first nested run on curated-clip folds (32 groups with curated windows)
+    # 19 folds picked the lowest threshold of the 0.25-0.50 sweep.
+    N["rfegrid.nlow"] = i(19)
+    N["rfegrid.nfolds"] = i(32)
+    N["ta.grid.thrmin"] = f(min(g["thresholds"]), 2)
+    N["ta.grid.thrmax"] = f(max(g["thresholds"]), 2)
+    for det in ("random_forest_embedded", "gyro_magnitude_heuristic"):
+        sh = TA_SHORT[det]
+        for L, v in g["fronts"][det].items():
+            _short_outcome(N, f"ta.grid.{sh}.L{float(L):g}", v)
+        modal, count = next(iter(g["selections"][det]["10.0"].items()))
+        N[f"ta.grid.{sh}.modal"] = modal
+        N[f"ta.grid.{sh}.modalcount"] = count
+        for which in ("original", "extended"):
+            for L, n in g["edge_hits"][which][det].items():
+                N[f"ta.grid.edge.{sh}.{which[:4]}.L{float(L):g}"] = n
+    for L, e in g["edge_hits"]["original"]["turn_angle"].items():
+        N[f"ta.grid.edge.ta.L{float(L):g}"] = e["theta"]
+        N[f"ta.grid.edge.ta.L{float(L):g}.T"] = e["turn_s"]
+    for key, cmp in (("rfe", g["primary_vs_extended_forest"]), ("base", g["turn_angle_vs_extended_heuristic"])):
+        N[f"ta.grid.vs{key}.dfah"] = signed(cmp["delta_false_alarms_per_hour"]["estimate"], 1)
+        N[f"ta.grid.vs{key}.dfahCI"] = ci(cmp["delta_false_alarms_per_hour"], 1)
+        N[f"ta.grid.vs{key}.dsens"] = signed(cmp["delta_episode_sensitivity"]["estimate"])
+        N[f"ta.grid.vs{key}.dsensCI"] = ci(cmp["delta_episode_sensitivity"])
+        N[f"ta.grid.vs{key}.decision"] = cmp["decision"].replace("_", " ")
+
+    # A2: evidence ablation
+    a = rev["evidence_ablation"]
+    N["ta.abl.thetamaxnet"] = f(max(a["theta_grid_net_deg"]), 0)
+    N["ta.abl.thetamaxtotal"] = f(max(a["theta_grid_total_deg"]), 0)
+    for name, by in a["statistics"].items():
+        sh = ABL_SHORT[name]
+        for L, v in by.items():
+            p = f"ta.abl.{sh}.L{float(L):g}"
+            _short_outcome(N, p, v)
+            N[f"{p}.edge"] = v["edge_hits_theta"]
+            N[f"{p}.edgeT"] = v["edge_hits_turn_s"]
+            modal, count = next(iter(v["selections"].items()))
+            N[f"{p}.modal"] = modal
+            N[f"{p}.modalcount"] = count
+            if "vs_turn_angle" in v:
+                cmp = v["vs_turn_angle"]
+                N[f"ta.abl.{sh}.dfah"] = signed(cmp["delta_false_alarms_per_hour"]["estimate"], 1)
+                N[f"ta.abl.{sh}.dfahCI"] = ci(cmp["delta_false_alarms_per_hour"], 1)
+                N[f"ta.abl.{sh}.dsens"] = signed(cmp["delta_episode_sensitivity"]["estimate"])
+                N[f"ta.abl.{sh}.dsensCI"] = ci(cmp["delta_episode_sensitivity"])
+
+    # A3: exposure accounting
+    e = rev["exposure_accounting"]
+    N["ta.exp.peri"] = f(e["peri_episode_s"], 0)
+    for det, v in e["detectors"].items():
+        p = f"ta.exp.{TA_SHORT[det]}"
+        N[f"{p}.exposure"] = f(v["exposure_hours"], 3)
+        N[f"{p}.masked"] = f(v["masked_hours"], 3)
+        N[f"{p}.unmasked"] = f(v["unmasked_exposure_hours"], 3)
+        N[f"{p}.unmaskedmin"] = f(v["unmasked_exposure_hours"] * 60, 1)
+        N[f"{p}.maskedpct"] = pct(v["masked_hours"] / v["exposure_hours"], 0)
+        N[f"{p}.fa"] = v["false_alarms"]
+        N[f"{p}.fah"] = f(v["false_alarms_per_hour"], 1)
+        N[f"{p}.fahunmasked"] = f(v["false_alarms_per_unmasked_hour"], 1)
+        N[f"{p}.fahunmaskedCI"] = ci(v["false_alarms_per_unmasked_hour_ci_exact"], 1)
+        N[f"{p}.faperi"] = v["fa_peri_episode"]
+        N[f"{p}.faremote"] = v["fa_remote"]
+        N[f"{p}.missed"] = v["episodes_missed"]
+        N[f"{p}.blocked"] = v["missed_with_prior_alert_within_R"]
+        N[f"{p}.blockedrecov"] = v["missed_blocked_and_fires_without_refractory"]
+        lo = v["leave_one_group_out"]
+        N[f"{p}.loofahmin"] = f(lo["fah_min"], 1)
+        N[f"{p}.loofahmax"] = f(lo["fah_max"], 1)
+        N[f"{p}.loosensmin"] = f(lo["sens_min"])
+        N[f"{p}.loosensmax"] = f(lo["sens_max"])
+    for det, by in e["per_session"].items():
+        for n, (sess, v) in enumerate(sorted(by.items()), 1):
+            p = f"ta.exp.sess{n}.{TA_SHORT[det]}"
+            N[f"{p}.fa"] = v["false_alarms"]
+            N[f"{p}.fah"] = f(v["false_alarms_per_hour"], 1)
+            N[f"{p}.epdet"] = v["episodes_detected"]
+            if det == "turn_angle":
+                N[f"ta.exp.sess{n}.epn"] = v["episodes"]
+                N[f"ta.exp.sess{n}.rec"] = v["recordings"]
+                N[f"ta.exp.sess{n}.exposure"] = f(v["exposure_hours"] * 60, 1)
+    d = e["paired_bootstrap_dominance"]
+    N["ta.exp.dom.both"] = pct(d["share_ta_better_on_both"])
+    N["ta.exp.dom.weak"] = pct(d["share_ta_no_worse_on_both"])
+    N["ta.exp.dom.forest"] = pct(d["share_forest_better_on_both"])
+    N["ta.exp.dom.sens"] = pct(d["share_ta_higher_sensitivity"])
+    N["ta.exp.dom.fah"] = pct(d["share_ta_lower_fah"])
+
+    # A4: saturation, rotate-then-clip, clip grid, gravity tilt
+    s = rev["saturation_rotation"]
+    N["ta.sat.spins"] = s["spins"]
+    N["ta.sat.spinssat"] = s["spins_saturated"]
+    N["ta.sat.spinssatpct"] = pct(s["spins_saturated"] / s["spins"], 0)
+    N["ta.sat.thr"] = f(s["saturation_dps"], 0)
+    m = s["ta_misses"]
+    for k, key in (("n", "n"), ("below", "below_theta"), ("belowsat", "below_theta_saturated"),
+                   ("blocked", "blocked_by_prior_alert"), ("other", "other"), ("sat", "saturated")):
+        N[f"ta.sat.miss.{k}"] = m[key]
+    N["ta.sat.det.n"] = s["ta_detected_episodes"]["n"]
+    N["ta.sat.det.sat"] = s["ta_detected_episodes"]["saturated"]
+    rc = s["rotate_then_clip"]
+    N["ta.sat.rotclip.n"] = rc["n_rotations"]
+    N["ta.sat.rotclip.clip"] = f(rc["clip_dps"], 0)
+    for det, v in rc["summary"].items():
+        p = f"ta.sat.rotclip.{TA_SHORT[det]}"
+        for k in ("sens_min", "sens_median", "sens_max"):
+            N[f"{p}.{k.replace('_', '').replace('median', 'med')}"] = f(v[k])
+        for k in ("fah_min", "fah_median", "fah_max"):
+            N[f"{p}.{k.replace('_', '').replace('median', 'med')}"] = f(v[k], 1)
+    for c, by in s["gyro_clip"].items():
+        for det, v in by.items():
+            _outcome_numbers(N, f"ta.sat.clip{c}.{TA_SHORT[det]}", v, boot=False)
+    t = s["gravity_tilt"]
+    N["ta.sat.tilt.n"] = t["n_spins"]
+    N["ta.sat.tilt.median"] = f(t["median_tilt_deg"], 0)
+    N["ta.sat.tilt.mean"] = f(t["mean_tilt_deg"], 0)
+    N["ta.sat.tilt.q25"] = f(t["tilt_quartiles_deg"][0], 0)
+    N["ta.sat.tilt.q75"] = f(t["tilt_quartiles_deg"][1], 0)
+    N["ta.sat.tilt.pre"] = f(t["pre_onset_s"], 1)
+    N["ta.sat.ratio.median"] = f(t["median_ratio_fixed_over_tracking"], 2)
+    N["ta.sat.ratio.pct"] = i(round(100 * abs(1 - t["median_ratio_fixed_over_tracking"])))
+    N["ta.sat.ratio.pooled"] = f(t["pooled_ratio_fixed_over_tracking"], 2)
+
+
+def write_hazard_table() -> None:
+    """docs/hazards.csv as a LaTeX table for the supplement."""
+    import csv
+    TABLES.mkdir(parents=True, exist_ok=True)
+    esc = lambda t: t.replace("&", "\\&").replace("%", "\\%").replace("_", "\\_").replace(">=", "$\\geq$").replace("#", "\\#")  # noqa: E731
+    rows = []
+    with open(REPO / "docs" / "hazards.csv", newline="") as fh:
+        for r in csv.DictReader(fh):
+            rows.append(" & ".join(esc(r[k]) for k in ("id", "hazard", "effect", "existing_control", "status")) + "\\\\")
+    (TABLES / "hazards.tex").write_text("\n".join(rows) + "\n")
 
 
 # --------------------------------------------------------------------------- #
