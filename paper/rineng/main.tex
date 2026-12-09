@@ -1,4 +1,4 @@
-%  Biomedical Signal Processing and Control submission.  Build: `make paper`.
+%  Results in Engineering submission.  Build: `bash paper/rineng/build.sh`.
 %  Every number in this manuscript is a \R{key} lookup into
 %  generated/numbers.tex, which paper/scripts/make_numbers.py writes from the
 %  experiment artifacts.  Do not type a result into this file by hand.
@@ -31,7 +31,7 @@
 
 \begin{frontmatter}
 
-\title{Turn-angle detection of a trained assistance-dog alert from a collar IMU: continuous-recording evaluation against the false-alarm rate an escalation chain can tolerate}
+\title{A verified collar-to-caregiver alert pipeline for assistance dogs: an embedded turn-angle detector, continuous-recording evaluation and a model-checked escalation ladder}
 
 \author[vit]{Pushkal Gupta}
 \ead{pushkal.gupta2023@vitstudent.ac.in}
@@ -49,7 +49,7 @@
 \end{abstract}
 
 \begin{keyword}
-wearable inertial sensing \sep assistance dogs \sep event detection \sep continuous-recording evaluation \sep false-alarm rate \sep rotation invariance \sep alert escalation
+wearable inertial sensing \sep assistance dogs \sep embedded event detection \sep continuous-recording evaluation \sep false-alarm rate \sep model checking \sep TLA$^{+}$ \sep alert escalation
 \end{keyword}
 
 \end{frontmatter}
@@ -81,7 +81,7 @@ The authors thank Brady et al.\ for releasing their annotated dataset.
 
 \appendix
 \section*{Supplementary material}
-Supplementary material (file S1) contains: the formal model of the escalation protocol, its TLC results and counterexamples, and the conformance tests; the reproduction of the source pipeline with paired tests, ablations and shift protocols; the embedded implementation, its host verification and its estimated cost; the sensor-transfer simulation; the hazard analysis; the simulation scenarios and sensitivity analysis; and per-recording outcomes.
+Supplementary material (file S1) contains: additional turn-angle results and the per-seed repeatability runs; the reproduction of the source pipeline with paired tests, ablations and shift protocols; the formal model of the escalation protocol, its TLC results and counterexamples, and the conformance tests; the simulation scenarios, fault injection and sensitivity analysis; the embedded implementation of both detectors, their host verification and estimated cost, and the sensor-transfer simulation; the hazard analysis; the ARRIVE checklist; and per-recording outcomes.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}
