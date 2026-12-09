@@ -556,6 +556,11 @@ def main() -> int:
     turn_angle_numbers(N, load("ml/artifacts/turn_angle.json"))
     write_results_tables(research, results, abl)
 
+    # ---- added analyses (Results in Engineering manuscript; additive keys) ----
+    ta_embedded_numbers(N, load("firmware/test/ta_embedded.json"), load("firmware/test/ta_bench.json"))
+    end_to_end_numbers(N, load("ml/artifacts/end_to_end.json"))
+    repeats_numbers(N, load("ml/artifacts/repeats.json"))
+
     OUT.mkdir(parents=True, exist_ok=True)
     (OUT / "numbers.tex").write_text(N.tex())
     (OUT / "numbers.json").write_text(json.dumps(N.values, indent=1, sort_keys=True) + "\n")
@@ -918,6 +923,190 @@ def write_tlc_table(checks, multi=()) -> None:
                     f"{'up' if st['netUp'] == 'TRUE' else 'down'} & {clean(st['bst'])} & {st['lastHB']} & "
                     f"{pages} & {st['bpages']}\\\\")
     (TABLES / "tlc_cex.tex").write_text("\n".join(rows) + "\n")
+
+
+# --------------------------------------------------------------------------- #
+# added analyses: embedded turn-angle detector, end-to-end timing, repeats
+# --------------------------------------------------------------------------- #
+def _bytes(x):
+    return i(x)
+
+
+def ta_embedded_numbers(N, te, tb) -> None:
+    """C port of the turn-angle detector (firmware/test/ta_embedded.json).
+
+    Parity and host cost are measured on the host; ESP32 cycles are an
+    estimate from compiled code, not a measurement on silicon.
+    """
+    d, par = te["detector"], te["parity"]
+    N["tae.T"] = f(d["turn_s"], 0)
+    N["tae.theta"] = f(d["theta_deg"], 0)
+    N["tae.turnn"] = d["turn_samples"]
+    N["tae.gravn"] = d["gravity_samples"]
+    N["tae.nrec"] = par["n_recordings"]
+    N["tae.nsamples"] = i(par["n_samples"])
+    N["tae.nwin"] = i(par["n_windows"])
+    N["tae.maxdpsi"] = sci(par["max_abs_dpsi_deg"], 1)
+    N["tae.dpsiinput"] = sci(par["max_abs_dpsi_from_float32_input_deg"], 1)
+    N["tae.margin"] = f(par["min_abs_margin_to_theta_deg"], 2)
+    N["tae.votesdiff"] = par["window_votes_differing"]
+    N["tae.nalerts"] = par["n_alerts"]
+    oc = par["outcome_c"]
+    assert oc == par["outcome_python"] and par["alerts_identical"] and par["outcomes_identical"] and par["pass"]
+    N["tae.epdet"] = oc["episodes_detected"]
+    N["tae.epn"] = oc["n_episodes"]
+    N["tae.fa"] = oc["false_alarms"]
+    N["tae.spins"] = oc["spins_detected"]
+    lw = par["long_wear"]
+    N["tae.wear.hours"] = f(lw["hours"], 0)
+    N["tae.wear.samples"] = i(lw["samples"])
+    N["tae.wear.windows"] = i(lw["windows"])
+    N["tae.wear.on.max"] = sci(lw["resync_on"]["max_abs_dpsi_deg"], 1)
+    N["tae.wear.off.first"] = sci(lw["resync_off"]["first_hour_deg"], 1)
+    N["tae.wear.off.last"] = f(lw["resync_off"]["last_hour_deg"], 2)
+    N["tae.wear.off.max"] = f(lw["resync_off"]["max_abs_dpsi_deg"], 2)
+    N["tae.wear.votesdiff"] = lw["resync_on"]["votes_differing"] + lw["resync_off"]["votes_differing"]
+    h = te["cost_host"]
+    N["tae.host.ns"] = f(h["host_ns_per_sample"], 1)
+    N["tae.host.nsmin"] = f(tb["host_ns_per_sample_min"], 1)
+    N["tae.host.nsmax"] = f(tb["host_ns_per_sample_max"], 1)
+    N["tae.host.usstride"] = f(h["host_us_per_stride"], 2)
+    N["tae.host.forestus"] = f(h["forest_host_us_per_window_total"], 0)
+    N["tae.host.ratio"] = f(h["forest_over_ta_host_ratio"], 0)
+    m = te["memory"]
+    N["tae.state"] = _bytes(m["state_bytes"])
+    N["tae.code"] = _bytes(m["esp32_code_bytes_text"])
+    N["tae.lit"] = _bytes(m["esp32_literal_bytes"])
+    N["tae.flash"] = _bytes(m["esp32_code_bytes_text"] + m["esp32_literal_bytes"] + m["esp32_rodata_bytes"])
+    N["tae.forest.code"] = _bytes(m["forest_core_code_bytes"])
+    N["tae.forest.rodata"] = _bytes(m["forest_core_rodata_bytes"])
+    N["tae.forest.flash"] = _bytes(m["forest_core_code_bytes"] + m["forest_core_rodata_bytes"])
+    N["tae.forest.buffers"] = _bytes(m["forest_sketch_buffers_bytes"])
+    N["tae.flashratio"] = f((m["forest_core_code_bytes"] + m["forest_core_rodata_bytes"])
+                            / (m["esp32_code_bytes_text"] + m["esp32_literal_bytes"] + m["esp32_rodata_bytes"]), 0)
+    N["tae.ramratio"] = f(m["forest_sketch_buffers_bytes"] / m["state_bytes"], 0)
+    e = te["cost_esp32_estimate"]
+    N["tae.cyc.samplelo"] = i(e["cycles_per_sample"][0])
+    N["tae.cyc.samplehi"] = i(e["cycles_per_sample"][1])
+    N["tae.cyc.uslo"] = f(e["us_per_sample_at_240mhz"][0], 2)
+    N["tae.cyc.ushi"] = f(e["us_per_sample_at_240mhz"][1], 2)
+    N["tae.cyc.stridelo"] = i(e["cycles_per_stride"][0])
+    N["tae.cyc.stridehi"] = i(e["cycles_per_stride"][1])
+    N["tae.cyc.msstridelo"] = f(e["ms_per_stride_at_240mhz"][0], 3)
+    N["tae.cyc.msstridehi"] = f(e["ms_per_stride_at_240mhz"][1], 3)
+    N["tae.cyc.pctlo"] = sci(100 * e["fraction_of_stride_at_240mhz"][0], 1)
+    N["tae.cyc.pcthi"] = sci(100 * e["fraction_of_stride_at_240mhz"][1], 1)
+    N["tae.cyc.instr"] = f(e["instructions_per_sample"], 0)
+    N["tae.cyc.mhz"] = f(e["assumed_clock_mhz"], 0)
+    fo = te["forest_per_window_for_comparison"]
+    N["tae.cyc.ratiolo"] = f(fo["forest_over_ta_cycles_ratio"][0], 0)
+    N["tae.cyc.ratiohi"] = f(fo["forest_over_ta_cycles_ratio"][1], 0)
+
+
+def end_to_end_numbers(N, ee) -> None:
+    """Detection latency and spin-onset-to-acknowledgement (ml/artifacts/end_to_end.json)."""
+    des = ee["design"]
+    N["e2e.stride"] = f(des["stride_s_effective"], 2)
+    N["e2e.reps"] = i(des["reps_per_episode"])
+    N["e2e.horizon"] = f(ee["assumptions"]["horizon_s"], 0)
+    sel = des["selected_ta_params_L10"]
+    N["e2e.ta.modalcount"] = sel["(3.0, 360.0)"]
+    sb = ee["spin_behaviour"]
+    N["e2e.spin.n"] = sb["spin_duration_s"]["n"]
+    N["e2e.spin.dur"] = f(sb["spin_duration_s"]["median"], 1)
+    N["e2e.spin.durq25"] = f(sb["spin_duration_s"]["q25"], 1)
+    N["e2e.spin.durq75"] = f(sb["spin_duration_s"]["q75"], 1)
+    N["e2e.spin.net"] = f(sb["net_turn_per_annotated_spin_deg"]["median"], 0)
+    N["e2e.spin.reach360"] = pct(sb["share_spins_reaching_360deg"], 0)
+    N["e2e.spin.first360"] = pct(sb["share_first_spins_reaching_360deg"], 0)
+    N["e2e.spin.t360"] = f(sb["time_to_360deg_from_onset_s_all_episodes"]["median"], 1)
+    N["e2e.spin.never360"] = sb["episodes_never_reaching_360deg"]
+    N["e2e.spin.single"] = sb["spins_per_episode_counts"]["1"]
+    N["e2e.spin.nep"] = sb["n_episodes"]
+    for det, k in (("turn_angle_L10", "ta"), ("turn_angle_fixed_3s_360deg", "tafix"), ("forest_L10", "rfe")):
+        c = ee["consistency_with_scorer"][det]
+        assert c["latencies_match_scorer"]
+        dl = ee["detection_latency"][det]
+        N[f"e2e.{k}.det"] = dl["detected"]
+        N[f"e2e.{k}.n"] = dl["episodes"]
+        lat = dl["latency_from_onset_s"]
+        for q in ("median", "q25", "q75", "p95", "max", "min"):
+            N[f"e2e.{k}.lat.{q}"] = f(lat[q], 1)
+        N[f"e2e.{k}.afterspin1"] = signed(dl["latency_after_first_spin_end_s"]["median"], 1)
+        N[f"e2e.{k}.beforespin1end"] = pct(dl["share_before_first_spin_end"], 0)
+        N[f"e2e.{k}.byspin1win"] = pct(dl["share_by_first_spin_window"], 0)
+        N[f"e2e.{k}.single.lat"] = f(dl["latency_by_spins"]["single"]["median"], 2)
+        N[f"e2e.{k}.multi.lat"] = f(dl["latency_by_spins"]["multi"]["median"], 2)
+        N[f"e2e.{k}.after360"] = f(dl["alert_minus_time_to_360deg_s"]["median"], 2)
+        N[f"e2e.{k}.never360"] = dl["n_detected_never_reaching_360deg_in_span"]
+        N[f"e2e.{k}.quant"] = f(dl["stride_quantisation"]["expected_added_delay_s"], 2)
+        for sc, s in (("owner_awake", "awake"), ("owner_incapacitated", "inc")):
+            v = ee["end_to_end"][det][sc]
+            for t in ("60", "180", "300"):
+                N[f"e2e.{k}.{s}.p{t}cond"] = f(v["p_ack_within_given_detected"][t], 3)
+                N[f"e2e.{k}.{s}.p{t}"] = f(v["p_ack_within_unconditional"][t], 3)
+                N[f"e2e.{k}.{s}.p{t}CI"] = ci(v["p_ack_within_unconditional_ci_bootstrap"][t], 2)
+            tt = v["time_to_first_ack_given_detected_s"]
+            N[f"e2e.{k}.{s}.ackmed"] = f(tt["median"], 0)
+            N[f"e2e.{k}.{s}.ackp95"] = f(tt["p95"], 0)
+            N[f"e2e.{k}.{s}.never"] = pct(v["share_never_acked_given_detected"], 1)
+    pc = ee["pipeline_checks"]
+    checks = list(pc["fault_injection_sim"].values()) + list(pc["gateway_replay"].values())
+    assert all(c["status"] == "pass" for c in checks)
+    N["e2e.checks.n"] = len(checks)
+    N["e2e.checks.fault"] = len(pc["fault_injection_sim"])
+    N["e2e.checks.replay"] = len(pc["gateway_replay"])
+
+
+def repeats_numbers(N, rp) -> None:
+    """Post hoc repeatability over forest and bootstrap seeds (ml/artifacts/repeats.json)."""
+    des = rp["design"]
+    assert rp["reproduction_check"]["fronts_match_turn_angle_json"]
+    assert rp["reproduction_check"]["primary_match_turn_angle_json"]
+    N["rpt.nforest"] = len(des["forest_seeds"])
+    N["rpt.nboot"] = len(des["bootstrap_seeds"])
+    N["rpt.pubseed"] = des["published_forest_seed"]
+    fs = rp["forest_seed_repeats"]
+    L = "10.0"
+    s = fs["summary"]["fronts"][L]
+    N["rpt.rfe.epdet.min"] = i(s["episodes_detected"]["min"])
+    N["rpt.rfe.epdet.med"] = i(s["episodes_detected"]["median"])
+    N["rpt.rfe.epdet.max"] = i(s["episodes_detected"]["max"])
+    N["rpt.rfe.fa.min"] = i(s["false_alarms"]["min"])
+    N["rpt.rfe.fa.med"] = i(s["false_alarms"]["median"])
+    N["rpt.rfe.fa.max"] = i(s["false_alarms"]["max"])
+    N["rpt.rfe.fah.min"] = f(s["false_alarms_per_hour"]["min"], 1)
+    N["rpt.rfe.fah.med"] = f(s["false_alarms_per_hour"]["median"], 1)
+    N["rpt.rfe.fah.max"] = f(s["false_alarms_per_hour"]["max"], 1)
+    runs = fs["runs"]
+    fah = [r["fronts"][L]["false_alarms_per_hour"] for r in runs]
+    N["rpt.rfe.over10"] = sum(x > float(L) for x in fah)
+    pub = rp["reproduction_check"]["run"]["fronts"][L]
+    N["rpt.pub.epdet"] = pub["episodes_detected"]
+    N["rpt.pub.belowmed"] = sum(r["fronts"][L]["episodes_detected"] < pub["episodes_detected"] for r in runs)
+    pcs = fs["summary"]["primary_comparison"]
+    ds = pcs["delta_episode_sensitivity"]
+    N["rpt.dsens.min"] = signed(ds["estimate"]["min"])
+    N["rpt.dsens.med"] = signed(ds["estimate"]["median"])
+    N["rpt.dsens.max"] = signed(ds["estimate"]["max"])
+    pub_ds = rp["reproduction_check"]["run"]["primary_comparison"]["delta_episode_sensitivity"]["estimate"]
+    N["rpt.dsens.atleastpub"] = sum(r["primary_comparison"]["delta_episode_sensitivity"]["estimate"] >= pub_ds - 1e-12
+                                    for r in runs)
+    N["rpt.dsens.lowpos"] = sum(r["primary_comparison"]["delta_episode_sensitivity"]["low"] > 0 for r in runs)
+    df = pcs["delta_false_alarms_per_hour"]
+    N["rpt.dfah.min"] = signed(df["estimate"]["min"], 1)
+    N["rpt.dfah.med"] = signed(df["estimate"]["median"], 1)
+    N["rpt.dfah.max"] = signed(df["estimate"]["max"], 1)
+    N["rpt.dfah.hi.min"] = f(df["high"]["min"], 1)
+    N["rpt.forest.comparable"] = pcs["decisions"]["comparable"]
+    bs = rp["bootstrap_seed_repeats"]["summary"]
+    N["rpt.boot.comparable"] = bs["decisions"]["comparable"]
+    N["rpt.boot.dfahlo.min"] = signed(bs["delta_false_alarms_per_hour"]["low"]["min"], 1)
+    N["rpt.boot.dfahlo.max"] = signed(bs["delta_false_alarms_per_hour"]["low"]["max"], 1)
+    N["rpt.boot.dfahhi.min"] = f(bs["delta_false_alarms_per_hour"]["high"]["min"], 1)
+    N["rpt.boot.dfahhi.max"] = f(bs["delta_false_alarms_per_hour"]["high"]["max"], 1)
+    N["rpt.boot.dsenslo.min"] = signed(bs["delta_episode_sensitivity"]["low"]["min"])
+    N["rpt.boot.dsenslo.max"] = signed(bs["delta_episode_sensitivity"]["low"]["max"])
 
 
 if __name__ == "__main__":
