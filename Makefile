@@ -11,7 +11,7 @@ PORT   ?= 8080
 
 .PHONY: help artifacts experiments export vectors figures test test-ml \
         test-escalation test-gateway test-firmware demo replay serve seed clean clean-all \
-        all-research research turn-angle ablations simulation sensitivity formal properties bench esp32-size backend-test numbers \
+        all-research research turn-angle end-to-end repeats ablations simulation sensitivity formal properties bench esp32-size backend-test numbers \
         paper-figures paper paper-check
 
 help:
@@ -31,6 +31,8 @@ help:
 	@echo "  make all-research    every analysis below, in dependency order"
 	@echo "  make research        intervals, shift, nested, continuous -> ml/artifacts/research.json"
 	@echo "  make turn-angle      pre-specified turn-angle evaluation  -> ml/artifacts/turn_angle.json"
+	@echo "  make end-to-end      spin -> alert -> ack timing (added)  -> ml/artifacts/end_to_end.json"
+	@echo "  make repeats         post hoc forest/bootstrap seed repeats -> ml/artifacts/repeats.json"
 	@echo "  make ablations       baselines, ablations, robustness     -> ml/artifacts/ablations.json"
 	@echo "  make simulation      Monte-Carlo escalation outcomes      -> escalation/artifacts/simulation.json"
 	@echo "  make sensitivity     LHS + PRCC over the assumptions      -> ml/artifacts/sim_sensitivity.json"
@@ -97,6 +99,17 @@ research:
 # before this was first run; the simulation reads its bootstrap draws.
 turn-angle:
 	$(PYTHON) ml/scripts/run_turn_angle.py
+
+# Added analysis: measured detection latency on the streams, fed through the
+# real escalation engine with the simulation's (assumed) human responses.
+end-to-end:
+	$(PYTHON) ml/scripts/run_end_to_end.py
+
+# Post hoc: reruns the forest side of the primary comparison over training and
+# bootstrap seeds.  Not part of all-research; reads turn_angle.json to check
+# that seed 42 still reproduces it.
+repeats:
+	$(PYTHON) ml/scripts/run_repeats.py
 
 ablations:
 	$(PYTHON) ml/scripts/run_ablations.py

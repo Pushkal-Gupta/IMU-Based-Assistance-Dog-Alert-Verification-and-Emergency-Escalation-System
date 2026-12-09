@@ -1,0 +1,3447 @@
+{
+ "label": "added analysis",
+ "generated_at_utc": "2026-12-09T17:27:14Z",
+ "design": {
+  "detectors": {
+   "turn_angle_L10": "TA, nested leave-one-group-out selection on streams at L = 10 FA/h",
+   "turn_angle_fixed_3s_360deg": "TA at the fixed point T = 3 s, Theta = 360 deg (no selection)",
+   "forest_L10": "random_forest_embedded, stream-selected gate policy at L = 10 FA/h, outer-fold models"
+  },
+  "source": "alert maps from ml/scripts/run_turn_angle.py (Cache, nested_turn_angle, nested_gate)",
+  "latency_definition": "first alert in the scorer's episode span minus the episode's first spin onset",
+  "time_zero": "first annotated spin onset of the episode",
+  "window_s": 2.6,
+  "stride_s_effective": 1.30859375,
+  "fs_hz": 51.2,
+  "episode_gap_s": 60.0,
+  "refractory_s": 60.0,
+  "reps_per_episode": 2000,
+  "checkpoints_s": [
+   60,
+   180,
+   300
+  ],
+  "common_random_numbers": "the same simulated humans answer a given episode for every detector",
+  "selected_ta_params_L10": {
+   "(2.0, 270.0)": 3,
+   "(3.0, 360.0)": 27,
+   "(4.0, 360.0)": 2,
+   "(5.0, 360.0)": 1
+  }
+ },
+ "assumptions": {
+  "note": "human behaviour is assumed, not measured (escalation/sim/scenario.py)",
+  "owner_awake": {
+   "p_responds": 0.95,
+   "median_s": 15.0,
+   "sigma_log": 0.8
+  },
+  "owner_incapacitated": {
+   "p_responds": 0.0,
+   "median_s": 1.0,
+   "sigma_log": 0.8
+  },
+  "caregiver": {
+   "p_responds": 0.8,
+   "median_s": 45.0,
+   "sigma_log": 0.8
+  },
+  "emergency": {
+   "p_responds": 0.99,
+   "median_s": 30.0,
+   "sigma_log": 0.5
+  },
+  "p_page_lost": 0.02,
+  "t1_s": 60.0,
+  "t2_s": 120.0,
+  "max_repeats": 0,
+  "horizon_s": 900.0,
+  "faults": "none in the response scenarios (p_relay_dies = p_partition = 0)"
+ },
+ "consistency_with_scorer": {
+  "turn_angle_L10": {
+   "episodes_detected_scorer": 54,
+   "n_episodes_scorer": 78,
+   "false_alarms_scorer": 7,
+   "latencies_match_scorer": true
+  },
+  "turn_angle_fixed_3s_360deg": {
+   "episodes_detected_scorer": 54,
+   "n_episodes_scorer": 78,
+   "false_alarms_scorer": 4,
+   "latencies_match_scorer": true
+  },
+  "forest_L10": {
+   "episodes_detected_scorer": 45,
+   "n_episodes_scorer": 78,
+   "false_alarms_scorer": 5,
+   "latencies_match_scorer": true
+  }
+ },
+ "spin_behaviour": {
+  "n_episodes": 78,
+  "spins_per_episode_counts": {
+   "1": 38,
+   "2": 27,
+   "3": 10,
+   "4": 2,
+   "5": 1
+  },
+  "spin_duration_s": {
+   "n": 135,
+   "min": 0.99609375,
+   "q25": 1.97265625,
+   "median": 2.4609375,
+   "q75": 3.046875,
+   "iqr": 1.07421875,
+   "p95": 4.150390625,
+   "max": 5.29296875,
+   "mean": 2.523292824074074
+  },
+  "net_turn_per_annotated_spin_deg": {
+   "n": 135,
+   "min": 2.839299133602492,
+   "q25": 197.1439073560457,
+   "median": 376.930821522312,
+   "q75": 562.6493862487316,
+   "iqr": 365.5054788926859,
+   "p95": 660.9755260377906,
+   "max": 797.6067518499522,
+   "mean": 374.23065028658505
+  },
+  "share_spins_reaching_360deg": 0.5185185185185185,
+  "first_spin_net_turn_deg": {
+   "n": 78,
+   "min": 6.8922531305243595,
+   "q25": 235.05548952971816,
+   "median": 449.77045305186357,
+   "q75": 576.4526488016313,
+   "iqr": 341.39715927191315,
+   "p95": 669.075186178264,
+   "max": 687.3772492680837,
+   "mean": 396.78426920473555
+  },
+  "share_first_spins_reaching_360deg": 0.5384615384615384,
+  "time_to_360deg_from_onset_s_all_episodes": {
+   "n": 60,
+   "min": 1.23046875,
+   "q25": 1.6748046875,
+   "median": 1.89453125,
+   "q75": 2.36328125,
+   "iqr": 0.6884765625,
+   "p95": 9.145507812499996,
+   "max": 39.4921875,
+   "mean": 3.2626953125
+  },
+  "episodes_never_reaching_360deg": 18
+ },
+ "detection_latency": {
+  "turn_angle_L10": {
+   "episodes": 78,
+   "detected": 54,
+   "latency_from_onset_s": {
+    "n": 54,
+    "min": 1.30859375,
+    "q25": 2.158203125,
+    "median": 2.6171875,
+    "q75": 2.94921875,
+    "iqr": 0.791015625,
+    "p95": 6.4111328124999645,
+    "max": 39.6484375,
+    "mean": 3.53515625
+   },
+   "latency_after_first_spin_end_s": {
+    "n": 54,
+    "min": -2.3046875,
+    "q25": -0.8203125,
+    "median": -0.1953125,
+    "q75": 0.537109375,
+    "iqr": 1.357421875,
+    "p95": 3.876953124999961,
+    "max": 37.1875,
+    "mean": 0.8141637731481481
+   },
+   "latency_after_episode_end_s": {
+    "n": 54,
+    "min": -32.48046875,
+    "q25": -12.802734375,
+    "median": -6.640625,
+    "q75": -0.29296875,
+    "iqr": 12.509765625,
+    "p95": 0.6523437499999996,
+    "max": 1.34765625,
+    "mean": -8.029152199074074
+   },
+   "alert_phase_counts": {
+    "gap": 1,
+    "spin1": 34,
+    "spin1_window": 15,
+    "spin2": 3,
+    "spin2_window": 1
+   },
+   "share_before_first_spin_end": 0.6296296296296297,
+   "share_by_first_spin_window": 0.9074074074074074,
+   "multi_spin_episodes_detected": 32,
+   "multi_spin_share_during_first_spin_or_window": 0.84375,
+   "single_spin_episodes_detected": 22,
+   "latency_by_spins": {
+    "single": {
+     "n": 22,
+     "min": 1.4453125,
+     "q25": 2.2021484375,
+     "median": 2.5390625,
+     "q75": 2.7734375,
+     "iqr": 0.5712890625,
+     "p95": 3.1591796875,
+     "max": 3.671875,
+     "mean": 2.508877840909091
+    },
+    "multi": {
+     "n": 32,
+     "min": 1.30859375,
+     "q25": 2.158203125,
+     "median": 2.861328125,
+     "q75": 3.0712890625,
+     "iqr": 0.9130859375,
+     "p95": 10.5771484375,
+     "max": 39.6484375,
+     "mean": 4.24072265625
+    }
+   },
+   "time_to_360deg_s": {
+    "n": 53,
+    "min": 1.23046875,
+    "q25": 1.66015625,
+    "median": 1.81640625,
+    "q75": 2.1875,
+    "iqr": 0.52734375,
+    "p95": 5.320312499999993,
+    "max": 39.4921875,
+    "mean": 2.8788325471698113
+   },
+   "alert_minus_time_to_360deg_s": {
+    "n": 53,
+    "min": -0.234375,
+    "q25": 0.21484375,
+    "median": 0.68359375,
+    "q75": 0.8984375,
+    "iqr": 0.68359375,
+    "p95": 1.3906249999999998,
+    "max": 2.51953125,
+    "mean": 0.6839622641509434
+   },
+   "n_detected_never_reaching_360deg_in_span": 1,
+   "stride_quantisation": {
+    "stride_s": 1.30859375,
+    "expected_added_delay_s": 0.654296875,
+    "note": "alerts are raised only at window ends, every stride_s; the dog's turn completes at an arbitrary phase of that grid, so quantisation adds ~U(0, stride_s) to every latency. For TA, alert_minus_time_to_360deg_s measures it directly (negative values: the trailing turn window also counts rotation just before the annotated onset, or the fold selected Theta = 270 deg)."
+   }
+  },
+  "turn_angle_fixed_3s_360deg": {
+   "episodes": 78,
+   "detected": 54,
+   "latency_from_onset_s": {
+    "n": 54,
+    "min": 1.30859375,
+    "q25": 2.2119140625,
+    "median": 2.63671875,
+    "q75": 3.0078125,
+    "iqr": 0.7958984375,
+    "p95": 6.4111328124999645,
+    "max": 39.6484375,
+    "mean": 3.572410300925926
+   },
+   "latency_after_first_spin_end_s": {
+    "n": 54,
+    "min": -2.3046875,
+    "q25": -0.8203125,
+    "median": -0.1953125,
+    "q75": 0.576171875,
+    "iqr": 1.396484375,
+    "p95": 3.927734374999962,
+    "max": 37.1875,
+    "mean": 0.8351417824074074
+   },
+   "latency_after_episode_end_s": {
+    "n": 54,
+    "min": -32.48046875,
+    "q25": -12.802734375,
+    "median": -6.640625,
+    "q75": -0.29296875,
+    "iqr": 12.509765625,
+    "p95": 0.8671874999999973,
+    "max": 1.5625,
+    "mean": -8.008174189814815
+   },
+   "alert_phase_counts": {
+    "gap": 1,
+    "spin1": 34,
+    "spin1_window": 15,
+    "spin2": 3,
+    "spin2_window": 1
+   },
+   "share_before_first_spin_end": 0.6296296296296297,
+   "share_by_first_spin_window": 0.9074074074074074,
+   "multi_spin_episodes_detected": 32,
+   "multi_spin_share_during_first_spin_or_window": 0.84375,
+   "single_spin_episodes_detected": 22,
+   "latency_by_spins": {
+    "single": {
+     "n": 22,
+     "min": 1.58203125,
+     "q25": 2.3876953125,
+     "median": 2.587890625,
+     "q75": 2.900390625,
+     "iqr": 0.5126953125,
+     "p95": 3.3310546875,
+     "max": 3.671875,
+     "mean": 2.600319602272727
+    },
+    "multi": {
+     "n": 32,
+     "min": 1.30859375,
+     "q25": 2.158203125,
+     "median": 2.861328125,
+     "q75": 3.0712890625,
+     "iqr": 0.9130859375,
+     "p95": 10.5771484375,
+     "max": 39.6484375,
+     "mean": 4.24072265625
+    }
+   },
+   "time_to_360deg_s": {
+    "n": 53,
+    "min": 1.23046875,
+    "q25": 1.66015625,
+    "median": 1.8359375,
+    "q75": 2.1875,
+    "iqr": 0.52734375,
+    "p95": 5.320312499999993,
+    "max": 39.4921875,
+    "mean": 2.895415683962264
+   },
+   "alert_minus_time_to_360deg_s": {
+    "n": 53,
+    "min": -0.05859375,
+    "q25": 0.25390625,
+    "median": 0.68359375,
+    "q75": 0.9375,
+    "iqr": 0.68359375,
+    "p95": 1.3906249999999998,
+    "max": 2.51953125,
+    "mean": 0.7053360849056604
+   },
+   "n_detected_never_reaching_360deg_in_span": 1,
+   "stride_quantisation": {
+    "stride_s": 1.30859375,
+    "expected_added_delay_s": 0.654296875,
+    "note": "alerts are raised only at window ends, every stride_s; the dog's turn completes at an arbitrary phase of that grid, so quantisation adds ~U(0, stride_s) to every latency. For TA, alert_minus_time_to_360deg_s measures it directly (negative values: the trailing turn window also counts rotation just before the annotated onset, or the fold selected Theta = 270 deg)."
+   }
+  },
+  "forest_L10": {
+   "episodes": 78,
+   "detected": 45,
+   "latency_from_onset_s": {
+    "n": 45,
+    "min": 0.76171875,
+    "q25": 2.48046875,
+    "median": 3.06640625,
+    "q75": 4.12109375,
+    "iqr": 1.640625,
+    "p95": 15.007812499999988,
+    "max": 40.95703125,
+    "mean": 5.073350694444445
+   },
+   "latency_after_first_spin_end_s": {
+    "n": 45,
+    "min": -2.28515625,
+    "q25": -0.13671875,
+    "median": 0.546875,
+    "q75": 1.89453125,
+    "iqr": 2.03125,
+    "p95": 12.17578124999999,
+    "max": 38.49609375,
+    "mean": 2.5299479166666665
+   },
+   "latency_after_episode_end_s": {
+    "n": 45,
+    "min": -32.48046875,
+    "q25": -10.546875,
+    "median": -2.28515625,
+    "q75": -0.01953125,
+    "iqr": 10.52734375,
+    "p95": 0.9179687499999989,
+    "max": 2.48046875,
+    "mean": -6.463107638888889
+   },
+   "alert_phase_counts": {
+    "gap": 2,
+    "spin1": 15,
+    "spin1_window": 19,
+    "spin2": 5,
+    "spin2_window": 3,
+    "spin3": 1
+   },
+   "share_before_first_spin_end": 0.3333333333333333,
+   "share_by_first_spin_window": 0.7555555555555555,
+   "multi_spin_episodes_detected": 28,
+   "multi_spin_share_during_first_spin_or_window": 0.6071428571428571,
+   "single_spin_episodes_detected": 17,
+   "latency_by_spins": {
+    "single": {
+     "n": 17,
+     "min": 0.76171875,
+     "q25": 1.4453125,
+     "median": 2.51953125,
+     "q75": 3.22265625,
+     "iqr": 1.77734375,
+     "p95": 4.14453125,
+     "max": 4.23828125,
+     "mean": 2.506893382352941
+    },
+    "multi": {
+     "n": 28,
+     "min": 0.87890625,
+     "q25": 2.8857421875,
+     "median": 3.73046875,
+     "q75": 5.05859375,
+     "iqr": 2.1728515625,
+     "p95": 21.794921874999986,
+     "max": 40.95703125,
+     "mean": 6.631556919642857
+    }
+   },
+   "time_to_360deg_s": {
+    "n": 40,
+    "min": 1.23046875,
+    "q25": 1.66015625,
+    "median": 1.826171875,
+    "q75": 2.2900390625,
+    "iqr": 0.6298828125,
+    "p95": 9.145507812499996,
+    "max": 39.4921875,
+    "mean": 3.470703125
+   },
+   "alert_minus_time_to_360deg_s": {
+    "n": 40,
+    "min": -6.640625,
+    "q25": -0.0146484375,
+    "median": 0.9765625,
+    "q75": 2.0654296875,
+    "iqr": 2.080078125,
+    "p95": 9.515624999999986,
+    "max": 23.49609375,
+    "mean": 1.82373046875
+   },
+   "n_detected_never_reaching_360deg_in_span": 5,
+   "stride_quantisation": {
+    "stride_s": 1.30859375,
+    "expected_added_delay_s": 0.654296875,
+    "note": "alerts are raised only at window ends, every stride_s; the dog's turn completes at an arbitrary phase of that grid, so quantisation adds ~U(0, stride_s) to every latency. For TA, alert_minus_time_to_360deg_s measures it directly (negative values: the trailing turn window also counts rotation just before the annotated onset, or the fold selected Theta = 270 deg)."
+   }
+  }
+ },
+ "end_to_end": {
+  "turn_angle_L10": {
+   "owner_awake": {
+    "n_episodes": 78,
+    "n_detected": 54,
+    "p_ack_within_given_detected": {
+     "60": 0.8981388888888887,
+     "180": 0.9844166666666667,
+     "300": 0.9995185185185186
+    },
+    "p_ack_within_unconditional": {
+     "60": 0.6217884615384615,
+     "180": 0.6815192307692308,
+     "300": 0.691974358974359
+    },
+    "time_to_first_ack_given_detected_s": {
+     "n": 107955,
+     "min": 2.42578125,
+     "q25": 12.42578125,
+     "median": 19.5390625,
+     "q75": 33.1875,
+     "iqr": 20.76171875,
+     "p95": 91.29181700042882,
+     "max": 585.1586122442955,
+     "mean": 30.18854023480046
+    },
+    "share_never_acked_given_detected": 0.0004166666666666667,
+    "p_ack_within_unconditional_ci_bootstrap": {
+     "60": {
+      "estimate": 0.6217884615384615,
+      "low": 0.5058687970890413,
+      "high": 0.7240473214285712,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "180": {
+      "estimate": 0.6815192307692308,
+      "low": 0.5585547958284371,
+      "high": 0.7902753474796145,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "300": {
+      "estimate": 0.6919743589743589,
+      "low": 0.5668163197172035,
+      "high": 0.8022057565789473,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     }
+    }
+   },
+   "owner_incapacitated": {
+    "n_episodes": 78,
+    "n_detected": 54,
+    "p_ack_within_given_detected": {
+     "60": 0.0,
+     "180": 0.6903240740740741,
+     "300": 0.9919259259259258
+    },
+    "p_ack_within_unconditional": {
+     "60": 0.0,
+     "180": 0.4779166666666666,
+     "300": 0.6867179487179487
+    },
+    "time_to_first_ack_given_detected_s": {
+     "n": 107276,
+     "min": 63.418801416048986,
+     "q25": 94.07642520077547,
+     "median": 123.11595849076679,
+     "q75": 198.75715739235287,
+     "iqr": 104.68073219157739,
+     "p95": 230.51641786821895,
+     "max": 700.3558816071028,
+     "mean": 141.28381330510177
+    },
+    "share_never_acked_given_detected": 0.006703703703703704,
+    "p_ack_within_unconditional_ci_bootstrap": {
+     "60": {
+      "estimate": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "180": {
+      "estimate": 0.4779166666666667,
+      "low": 0.38973481359649126,
+      "high": 0.5548872376630744,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "300": {
+      "estimate": 0.6867179487179487,
+      "low": 0.5624231195993716,
+      "high": 0.796038616891065,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     }
+    }
+   }
+  },
+  "turn_angle_fixed_3s_360deg": {
+   "owner_awake": {
+    "n_episodes": 78,
+    "n_detected": 54,
+    "p_ack_within_given_detected": {
+     "60": 0.8983425925925926,
+     "180": 0.9844074074074074,
+     "300": 0.9995185185185185
+    },
+    "p_ack_within_unconditional": {
+     "60": 0.6219294871794872,
+     "180": 0.6815128205128206,
+     "300": 0.691974358974359
+    },
+    "time_to_first_ack_given_detected_s": {
+     "n": 107955,
+     "min": 2.42578125,
+     "q25": 12.46484375,
+     "median": 19.55859375,
+     "q75": 33.1875,
+     "iqr": 20.72265625,
+     "p95": 91.1526502890005,
+     "max": 585.1586122442955,
+     "mean": 30.20527375344478
+    },
+    "share_never_acked_given_detected": 0.0004166666666666667,
+    "p_ack_within_unconditional_ci_bootstrap": {
+     "60": {
+      "estimate": 0.621929487179487,
+      "low": 0.5088761973684212,
+      "high": 0.724012915232358,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "180": {
+      "estimate": 0.6815128205128206,
+      "low": 0.5606441106123049,
+      "high": 0.7898698543233081,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "300": {
+      "estimate": 0.6919743589743589,
+      "low": 0.5695001306299676,
+      "high": 0.802154605263158,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     }
+    }
+   },
+   "owner_incapacitated": {
+    "n_episodes": 78,
+    "n_detected": 54,
+    "p_ack_within_given_detected": {
+     "60": 0.0,
+     "180": 0.6903240740740743,
+     "300": 0.9919351851851852
+    },
+    "p_ack_within_unconditional": {
+     "60": 0.0,
+     "180": 0.4779166666666666,
+     "300": 0.686724358974359
+    },
+    "time_to_first_ack_given_detected_s": {
+     "n": 107277,
+     "min": 63.890342807859184,
+     "q25": 94.17624190499227,
+     "median": 123.18096000281754,
+     "q75": 198.78062698266845,
+     "iqr": 104.60438507767618,
+     "p95": 230.5022948637458,
+     "max": 693.6822659067659,
+     "mean": 141.33132374192184
+    },
+    "share_never_acked_given_detected": 0.006694444444444445,
+    "p_ack_within_unconditional_ci_bootstrap": {
+     "60": {
+      "estimate": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "180": {
+      "estimate": 0.4779166666666667,
+      "low": 0.3930237892316017,
+      "high": 0.5541201182041643,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "300": {
+      "estimate": 0.6867243589743589,
+      "low": 0.5653995397286822,
+      "high": 0.7958912828947368,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     }
+    }
+   }
+  },
+  "forest_L10": {
+   "owner_awake": {
+    "n_episodes": 78,
+    "n_detected": 45,
+    "p_ack_within_given_detected": {
+     "60": 0.8935888888888889,
+     "180": 0.9842333333333334,
+     "300": 0.9995222222222223
+    },
+    "p_ack_within_unconditional": {
+     "60": 0.5155320512820513,
+     "180": 0.5678269230769231,
+     "300": 0.576647435897436
+    },
+    "time_to_first_ack_given_detected_s": {
+     "n": 89962,
+     "min": 1.76171875,
+     "q25": 13.36328125,
+     "median": 21.12109375,
+     "q75": 35.5234375,
+     "iqr": 22.16015625,
+     "p95": 92.90017405007968,
+     "max": 334.3711901591909,
+     "mean": 31.65992816275176
+    },
+    "share_never_acked_given_detected": 0.0004222222222222222,
+    "p_ack_within_unconditional_ci_bootstrap": {
+     "60": {
+      "estimate": 0.5155320512820513,
+      "low": 0.40455377677021037,
+      "high": 0.6216648028169014,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "180": {
+      "estimate": 0.567826923076923,
+      "low": 0.4487712025316455,
+      "high": 0.6813723333333331,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "300": {
+      "estimate": 0.5766474358974358,
+      "low": 0.4555501582278481,
+      "high": 0.6919809166666666,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     }
+    }
+   },
+   "owner_incapacitated": {
+    "n_episodes": 78,
+    "n_detected": 45,
+    "p_ack_within_given_detected": {
+     "60": 0.0,
+     "180": 0.6883555555555555,
+     "300": 0.9921111111111112
+    },
+    "p_ack_within_unconditional": {
+     "60": 0.0,
+     "180": 0.3971282051282051,
+     "300": 0.5723717948717949
+    },
+    "time_to_first_ack_given_detected_s": {
+     "n": 89419,
+     "min": 63.418801416048986,
+     "q25": 95.52326451681351,
+     "median": 124.86830456184848,
+     "q75": 199.53672960276404,
+     "iqr": 104.01346508595053,
+     "p95": 232.68077297391756,
+     "max": 694.9908596567659,
+     "mean": 142.66683286806546
+    },
+    "share_never_acked_given_detected": 0.0064555555555555555,
+    "p_ack_within_unconditional_ci_bootstrap": {
+     "60": {
+      "estimate": 0.0,
+      "low": 0.0,
+      "high": 0.0,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "180": {
+      "estimate": 0.3971282051282052,
+      "low": 0.313317762605042,
+      "high": 0.4780026041666667,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "300": {
+      "estimate": 0.5723717948717949,
+      "low": 0.4522271477103499,
+      "high": 0.6867650238095236,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     }
+    }
+   }
+  }
+ },
+ "pipeline_checks": {
+  "fault_injection_sim": {
+   "incapacitated_relay_dies": {
+    "status": "pass",
+    "n": 2000,
+    "p_detected": 0.7,
+    "p_human_within": {
+     "60": 0.0,
+     "120": 0.3165,
+     "180": 0.541,
+     "300": 0.6795,
+     "600": 0.681,
+     "660": 0.681
+    },
+    "p_detected_but_lost": 0.019,
+    "p_duplicate_emergency": 0.0,
+    "p_caregiver_skipped": 0.179
+   },
+   "incapacitated_partition": {
+    "status": "pass",
+    "n": 2000,
+    "p_detected": 0.689,
+    "p_human_within": {
+     "60": 0.0,
+     "120": 0.359,
+     "180": 0.528,
+     "300": 0.6865,
+     "600": 0.6865,
+     "660": 0.6865
+    },
+    "p_detected_but_lost": 0.0025,
+    "p_duplicate_emergency": 0.0935,
+    "p_caregiver_skipped": 0.0
+   },
+   "awake_partition": {
+    "status": "pass",
+    "n": 2000,
+    "p_detected": 0.6855,
+    "p_human_within": {
+     "60": 0.614,
+     "120": 0.6685,
+     "180": 0.6775,
+     "300": 0.6855,
+     "600": 0.6855,
+     "660": 0.6855
+    },
+    "p_detected_but_lost": 0.0,
+    "p_duplicate_emergency": 0.0035,
+    "p_caregiver_skipped": 0.024
+   },
+   "awake_relay_dies": {
+    "status": "pass",
+    "n": 2000,
+    "p_detected": 0.681,
+    "p_human_within": {
+     "60": 0.5635,
+     "120": 0.642,
+     "180": 0.6635,
+     "300": 0.669,
+     "600": 0.669,
+     "660": 0.669
+    },
+    "p_detected_but_lost": 0.012,
+    "p_duplicate_emergency": 0.0,
+    "p_caregiver_skipped": 0.057
+   },
+   "incapacitated_relay_restarts": {
+    "status": "pass",
+    "n": 2000,
+    "p_detected": 0.6845,
+    "p_human_within": {
+     "60": 0.0,
+     "120": 0.2605,
+     "180": 0.4165,
+     "300": 0.5235,
+     "600": 0.5265,
+     "660": 0.6455
+    },
+    "p_detected_but_lost": 0.02,
+    "p_duplicate_emergency": 0.0,
+    "p_caregiver_skipped": 0.177
+   }
+  },
+  "gateway_replay": {
+   "responsive": {
+    "returncode": 0,
+    "final_states": [
+     "ACKNOWLEDGED_BY_OWNER"
+    ],
+    "expected": "ACKNOWLEDGED_BY_OWNER",
+    "status": "pass"
+   },
+   "asleep": {
+    "returncode": 0,
+    "final_states": [
+     "ESCALATED_EMERGENCY"
+    ],
+    "expected": "ESCALATED_EMERGENCY",
+    "status": "pass"
+   },
+   "delayed": {
+    "returncode": 0,
+    "final_states": [
+     "ACKNOWLEDGED_BY_OWNER"
+    ],
+    "expected": "ACKNOWLEDGED_BY_OWNER",
+    "status": "pass"
+   },
+   "false-alarm": {
+    "returncode": 0,
+    "final_states": [
+     "DISMISSED_FALSE_POSITIVE"
+    ],
+    "expected": "DISMISSED_FALSE_POSITIVE",
+    "status": "pass"
+   }
+  }
+ },
+ "per_episode": {
+  "turn_angle_L10": [
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-1",
+    "episode": 0,
+    "n_spins": 4,
+    "onset_s": 3.515625,
+    "alert_s": 43.1640625,
+    "latency_s": 39.6484375,
+    "after_first_spin_end_s": 37.1875,
+    "alert_spin": "gap",
+    "time_to_360_s": 39.4921875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.8125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-3",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-4",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 1.3671875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 108.59375,
+    "alert_s": 109.90234375,
+    "latency_s": 1.30859375,
+    "after_first_spin_end_s": -0.859375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.23046875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 25.390625,
+    "alert_s": 27.4609375,
+    "latency_s": 2.0703125,
+    "after_first_spin_end_s": -0.09765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 24.8046875,
+    "alert_s": 27.4609375,
+    "latency_s": 2.65625,
+    "after_first_spin_end_s": 0.09765625,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.7578125
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-4",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 36.71875,
+    "alert_s": 39.23828125,
+    "latency_s": 2.51953125,
+    "after_first_spin_end_s": -0.0390625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.81640625
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 48.828125,
+    "alert_s": 51.015625,
+    "latency_s": 2.1875,
+    "after_first_spin_end_s": -0.76171875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.9921875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 34.765625,
+    "alert_s": 37.9296875,
+    "latency_s": 3.1640625,
+    "after_first_spin_end_s": 0.703125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.85546875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 14.2578125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-4",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 53.3203125,
+    "alert_s": 64.1015625,
+    "latency_s": 10.78125,
+    "after_first_spin_end_s": 8.3203125,
+    "alert_spin": "spin2",
+    "time_to_360_s": 8.26171875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-007-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 75.5859375,
+    "alert_s": 77.1875,
+    "latency_s": 1.6015625,
+    "after_first_spin_end_s": -1.34765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.54296875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-007-2",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 28.61328125,
+    "alert_s": 30.078125,
+    "latency_s": 1.46484375,
+    "after_first_spin_end_s": -1.2890625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.34765625
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-007-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 1.7578125,
+    "alert_s": 3.90625,
+    "latency_s": 2.1484375,
+    "after_first_spin_end_s": -1.38671875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.6015625
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-008-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 38.57421875,
+    "alert_s": 40.546875,
+    "latency_s": 1.97265625,
+    "after_first_spin_end_s": -1.07421875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.93359375
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-008-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 33.69140625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-008-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 32.3828125,
+    "alert_s": 35.3125,
+    "latency_s": 2.9296875,
+    "after_first_spin_end_s": -0.703125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.1875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-009-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 42.1875,
+    "alert_s": 44.47265625,
+    "latency_s": 2.28515625,
+    "after_first_spin_end_s": -0.76171875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.6796875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-009-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 56.640625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.89453125
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-010-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 62.6953125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-010-3",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 31.8359375,
+    "alert_s": 35.3125,
+    "latency_s": 3.4765625,
+    "after_first_spin_end_s": 0.33203125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.9921875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-010-4",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 31.640625,
+    "alert_s": 34.00390625,
+    "latency_s": 2.36328125,
+    "after_first_spin_end_s": 0.0,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.24609375
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-011-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 27.34375,
+    "alert_s": 28.76953125,
+    "latency_s": 1.42578125,
+    "after_first_spin_end_s": -2.3046875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.484375
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-014-3",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.6875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-000-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.2734375,
+    "alert_s": 7.83203125,
+    "latency_s": 2.55859375,
+    "after_first_spin_end_s": -0.9765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.81640625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-001-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.6328125,
+    "alert_s": 5.21484375,
+    "latency_s": 1.58203125,
+    "after_first_spin_end_s": -1.0546875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.3671875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-001-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 8.69140625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.078125,
+    "alert_s": 6.5234375,
+    "latency_s": 1.4453125,
+    "after_first_spin_end_s": 0.25390625,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.6796875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.8125,
+    "alert_s": 10.44921875,
+    "latency_s": 2.63671875,
+    "after_first_spin_end_s": 1.34765625,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.796875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.859375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 2.6171875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-4",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 1.07421875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.421875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-003-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.98046875,
+    "alert_s": 7.83203125,
+    "latency_s": 2.8515625,
+    "after_first_spin_end_s": -0.1953125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.54296875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-003-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 1.3671875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.34375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-004-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.921875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 17.1484375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-005-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.37109375,
+    "alert_s": 7.83203125,
+    "latency_s": 2.4609375,
+    "after_first_spin_end_s": 1.171875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.66015625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-005-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.0390625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-006-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.734375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.48046875,
+    "after_first_spin_end_s": 0.5078125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.54296875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-007-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 12.59765625,
+    "alert_s": 15.68359375,
+    "latency_s": 3.0859375,
+    "after_first_spin_end_s": 1.11328125,
+    "alert_spin": "spin2",
+    "time_to_360_s": 2.890625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-007-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 5.2734375,
+    "alert_s": 7.83203125,
+    "latency_s": 2.55859375,
+    "after_first_spin_end_s": -0.9765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.109375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-007-3",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 5.2734375,
+    "alert_s": 15.68359375,
+    "latency_s": 10.41015625,
+    "after_first_spin_end_s": 9.31640625,
+    "alert_spin": "spin2_window",
+    "time_to_360_s": 9.08203125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 0.78125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.890625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.5390625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 10.3515625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-3",
+    "episode": 0,
+    "n_spins": 5,
+    "onset_s": 2.34375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.87109375,
+    "after_first_spin_end_s": 1.484375,
+    "alert_spin": "spin2",
+    "time_to_360_s": 2.1875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-4",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.2265625,
+    "alert_s": 9.140625,
+    "latency_s": 1.9140625,
+    "after_first_spin_end_s": -1.03515625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.66015625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-5",
+    "episode": 0,
+    "n_spins": 4,
+    "onset_s": 12.890625,
+    "alert_s": 15.68359375,
+    "latency_s": 2.79296875,
+    "after_first_spin_end_s": -0.15625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.8359375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-009-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 9.140625,
+    "latency_s": 4.2578125,
+    "after_first_spin_end_s": -0.25390625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 3.359375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-009-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.9296875,
+    "alert_s": 5.21484375,
+    "latency_s": 2.28515625,
+    "after_first_spin_end_s": -0.6640625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.73828125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.58984375,
+    "alert_s": 6.5234375,
+    "latency_s": 1.93359375,
+    "after_first_spin_end_s": -0.33203125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.34765625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.421875,
+    "alert_s": 10.44921875,
+    "latency_s": 3.02734375,
+    "after_first_spin_end_s": -0.703125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.578125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.1484375,
+    "alert_s": 5.21484375,
+    "latency_s": 3.06640625,
+    "after_first_spin_end_s": -0.078125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.1875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-4",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.1484375,
+    "alert_s": 5.21484375,
+    "latency_s": 3.06640625,
+    "after_first_spin_end_s": 0.3125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.89453125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-011-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 5.2734375,
+    "alert_s": 9.140625,
+    "latency_s": 3.8671875,
+    "after_first_spin_end_s": -0.83984375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.71875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-011-2",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 4.6875,
+    "alert_s": 7.83203125,
+    "latency_s": 3.14453125,
+    "after_first_spin_end_s": -0.390625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.1484375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-012-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 10.25390625,
+    "alert_s": 13.06640625,
+    "latency_s": 2.8125,
+    "after_first_spin_end_s": -0.234375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.9140625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-015-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.46875,
+    "alert_s": 7.83203125,
+    "latency_s": 2.36328125,
+    "after_first_spin_end_s": -0.9765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.81640625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-015-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 5.76171875,
+    "alert_s": 7.83203125,
+    "latency_s": 2.0703125,
+    "after_first_spin_end_s": -0.87890625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.953125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-016-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": -0.1953125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.97265625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-016-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": 6.5234375,
+    "latency_s": 2.6171875,
+    "after_first_spin_end_s": 0.546875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.640625
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-001-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.34375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.87109375,
+    "after_first_spin_end_s": 0.703125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.109375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-003-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 3.22265625,
+    "alert_s": 5.21484375,
+    "latency_s": 1.9921875,
+    "after_first_spin_end_s": -1.25,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.3671875
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-003-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 0.5859375,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.7578125
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-003-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.7109375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-004-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.5390625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-004-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 3.8671875
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-004-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.7109375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 6.25,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 4.62890625
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.296875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 1.3671875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-4",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.46875,
+    "alert_s": 9.140625,
+    "latency_s": 3.671875,
+    "after_first_spin_end_s": 0.13671875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 3.0859375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-006-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-009-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-010-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 1.3671875,
+    "alert_s": 3.90625,
+    "latency_s": 2.5390625,
+    "after_first_spin_end_s": -0.21484375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.71875
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-010-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 0.78125,
+    "alert_s": 2.59765625,
+    "latency_s": 1.81640625,
+    "after_first_spin_end_s": -0.7421875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.62109375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-011-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.734375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.48046875,
+    "after_first_spin_end_s": -0.078125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.62109375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-011-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": 6.5234375,
+    "latency_s": 2.6171875,
+    "after_first_spin_end_s": -0.52734375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.77734375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-012-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.61328125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-012-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 4.4921875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 2.67578125
+   }
+  ],
+  "turn_angle_fixed_3s_360deg": [
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-1",
+    "episode": 0,
+    "n_spins": 4,
+    "onset_s": 3.515625,
+    "alert_s": 43.1640625,
+    "latency_s": 39.6484375,
+    "after_first_spin_end_s": 37.1875,
+    "alert_spin": "gap",
+    "time_to_360_s": 39.4921875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.8125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-3",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-4",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 1.3671875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 108.59375,
+    "alert_s": 109.90234375,
+    "latency_s": 1.30859375,
+    "after_first_spin_end_s": -0.859375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.23046875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 25.390625,
+    "alert_s": 27.4609375,
+    "latency_s": 2.0703125,
+    "after_first_spin_end_s": -0.09765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 24.8046875,
+    "alert_s": 27.4609375,
+    "latency_s": 2.65625,
+    "after_first_spin_end_s": 0.09765625,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.7578125
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-4",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 36.71875,
+    "alert_s": 39.23828125,
+    "latency_s": 2.51953125,
+    "after_first_spin_end_s": -0.0390625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.81640625
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 48.828125,
+    "alert_s": 51.015625,
+    "latency_s": 2.1875,
+    "after_first_spin_end_s": -0.76171875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.9921875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 34.765625,
+    "alert_s": 37.9296875,
+    "latency_s": 3.1640625,
+    "after_first_spin_end_s": 0.703125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.85546875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 14.2578125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-4",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 53.3203125,
+    "alert_s": 64.1015625,
+    "latency_s": 10.78125,
+    "after_first_spin_end_s": 8.3203125,
+    "alert_spin": "spin2",
+    "time_to_360_s": 8.26171875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-007-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 75.5859375,
+    "alert_s": 77.1875,
+    "latency_s": 1.6015625,
+    "after_first_spin_end_s": -1.34765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.54296875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-007-2",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 28.61328125,
+    "alert_s": 30.078125,
+    "latency_s": 1.46484375,
+    "after_first_spin_end_s": -1.2890625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.34765625
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-007-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 1.7578125,
+    "alert_s": 3.90625,
+    "latency_s": 2.1484375,
+    "after_first_spin_end_s": -1.38671875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.6015625
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-008-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 38.57421875,
+    "alert_s": 40.546875,
+    "latency_s": 1.97265625,
+    "after_first_spin_end_s": -1.07421875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.93359375
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-008-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 33.69140625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-008-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 32.3828125,
+    "alert_s": 35.3125,
+    "latency_s": 2.9296875,
+    "after_first_spin_end_s": -0.703125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.1875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-009-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 42.1875,
+    "alert_s": 44.47265625,
+    "latency_s": 2.28515625,
+    "after_first_spin_end_s": -0.76171875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.6796875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-009-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 56.640625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.89453125
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-010-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 62.6953125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-010-3",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 31.8359375,
+    "alert_s": 35.3125,
+    "latency_s": 3.4765625,
+    "after_first_spin_end_s": 0.33203125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.9921875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-010-4",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 31.640625,
+    "alert_s": 34.00390625,
+    "latency_s": 2.36328125,
+    "after_first_spin_end_s": 0.0,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.24609375
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-011-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 27.34375,
+    "alert_s": 28.76953125,
+    "latency_s": 1.42578125,
+    "after_first_spin_end_s": -2.3046875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.484375
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-014-3",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.6875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-000-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.2734375,
+    "alert_s": 7.83203125,
+    "latency_s": 2.55859375,
+    "after_first_spin_end_s": -0.9765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.81640625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-001-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.6328125,
+    "alert_s": 5.21484375,
+    "latency_s": 1.58203125,
+    "after_first_spin_end_s": -1.0546875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.3671875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-001-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 8.69140625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.078125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.75390625,
+    "after_first_spin_end_s": 1.5625,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.6796875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.8125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.796875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.859375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 2.6171875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-4",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 1.07421875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.421875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-003-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.98046875,
+    "alert_s": 7.83203125,
+    "latency_s": 2.8515625,
+    "after_first_spin_end_s": -0.1953125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.54296875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-003-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 1.3671875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.34375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-004-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.921875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 17.1484375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-005-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.37109375,
+    "alert_s": 7.83203125,
+    "latency_s": 2.4609375,
+    "after_first_spin_end_s": 1.171875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.66015625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-005-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.0390625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-006-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.734375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.48046875,
+    "after_first_spin_end_s": 0.5078125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.54296875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-007-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 12.59765625,
+    "alert_s": 15.68359375,
+    "latency_s": 3.0859375,
+    "after_first_spin_end_s": 1.11328125,
+    "alert_spin": "spin2",
+    "time_to_360_s": 2.890625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-007-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 5.2734375,
+    "alert_s": 7.83203125,
+    "latency_s": 2.55859375,
+    "after_first_spin_end_s": -0.9765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.109375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-007-3",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 5.2734375,
+    "alert_s": 15.68359375,
+    "latency_s": 10.41015625,
+    "after_first_spin_end_s": 9.31640625,
+    "alert_spin": "spin2_window",
+    "time_to_360_s": 9.08203125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 0.78125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.890625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.5390625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 10.3515625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-3",
+    "episode": 0,
+    "n_spins": 5,
+    "onset_s": 2.34375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.87109375,
+    "after_first_spin_end_s": 1.484375,
+    "alert_spin": "spin2",
+    "time_to_360_s": 2.1875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-4",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.2265625,
+    "alert_s": 9.140625,
+    "latency_s": 1.9140625,
+    "after_first_spin_end_s": -1.03515625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.66015625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-5",
+    "episode": 0,
+    "n_spins": 4,
+    "onset_s": 12.890625,
+    "alert_s": 15.68359375,
+    "latency_s": 2.79296875,
+    "after_first_spin_end_s": -0.15625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.8359375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-009-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 9.140625,
+    "latency_s": 4.2578125,
+    "after_first_spin_end_s": -0.25390625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 3.359375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-009-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.9296875,
+    "alert_s": 5.21484375,
+    "latency_s": 2.28515625,
+    "after_first_spin_end_s": -0.6640625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.73828125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.58984375,
+    "alert_s": 6.5234375,
+    "latency_s": 1.93359375,
+    "after_first_spin_end_s": -0.33203125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.34765625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.421875,
+    "alert_s": 10.44921875,
+    "latency_s": 3.02734375,
+    "after_first_spin_end_s": -0.703125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.578125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.1484375,
+    "alert_s": 5.21484375,
+    "latency_s": 3.06640625,
+    "after_first_spin_end_s": -0.078125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.1875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-4",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.1484375,
+    "alert_s": 5.21484375,
+    "latency_s": 3.06640625,
+    "after_first_spin_end_s": 0.3125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.89453125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-011-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 5.2734375,
+    "alert_s": 9.140625,
+    "latency_s": 3.8671875,
+    "after_first_spin_end_s": -0.83984375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.71875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-011-2",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 4.6875,
+    "alert_s": 7.83203125,
+    "latency_s": 3.14453125,
+    "after_first_spin_end_s": -0.390625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.1484375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-012-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 10.25390625,
+    "alert_s": 13.06640625,
+    "latency_s": 2.8125,
+    "after_first_spin_end_s": -0.234375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.9140625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-015-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.46875,
+    "alert_s": 7.83203125,
+    "latency_s": 2.36328125,
+    "after_first_spin_end_s": -0.9765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.81640625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-015-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 5.76171875,
+    "alert_s": 7.83203125,
+    "latency_s": 2.0703125,
+    "after_first_spin_end_s": -0.87890625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.953125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-016-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": -0.1953125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.97265625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-016-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": 6.5234375,
+    "latency_s": 2.6171875,
+    "after_first_spin_end_s": 0.546875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.640625
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-001-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.34375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.87109375,
+    "after_first_spin_end_s": 0.703125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.109375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-003-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 3.22265625,
+    "alert_s": 5.21484375,
+    "latency_s": 1.9921875,
+    "after_first_spin_end_s": -1.25,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.3671875
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-003-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 0.5859375,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.7578125
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-003-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.7109375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-004-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.5390625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-004-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 3.8671875
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-004-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.7109375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 6.25,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 4.62890625
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.296875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 1.3671875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-4",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.46875,
+    "alert_s": 9.140625,
+    "latency_s": 3.671875,
+    "after_first_spin_end_s": 0.13671875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 3.0859375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-006-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-009-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-010-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 1.3671875,
+    "alert_s": 3.90625,
+    "latency_s": 2.5390625,
+    "after_first_spin_end_s": -0.21484375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.71875
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-010-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 0.78125,
+    "alert_s": 2.59765625,
+    "latency_s": 1.81640625,
+    "after_first_spin_end_s": -0.7421875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.62109375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-011-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.734375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.48046875,
+    "after_first_spin_end_s": -0.078125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.62109375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-011-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": 6.5234375,
+    "latency_s": 2.6171875,
+    "after_first_spin_end_s": -0.52734375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.77734375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-012-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.61328125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-012-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 4.4921875,
+    "alert_s": 7.83203125,
+    "latency_s": 3.33984375,
+    "after_first_spin_end_s": 1.171875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.67578125
+   }
+  ],
+  "forest_L10": [
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-1",
+    "episode": 0,
+    "n_spins": 4,
+    "onset_s": 3.515625,
+    "alert_s": 44.47265625,
+    "latency_s": 40.95703125,
+    "after_first_spin_end_s": 38.49609375,
+    "alert_spin": "gap",
+    "time_to_360_s": 39.4921875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.8125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-3",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-004-4",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 1.3671875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 108.59375,
+    "alert_s": 111.2109375,
+    "latency_s": 2.6171875,
+    "after_first_spin_end_s": 0.44921875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.23046875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 25.390625,
+    "alert_s": 26.15234375,
+    "latency_s": 0.76171875,
+    "after_first_spin_end_s": -1.40625,
+    "alert_spin": "spin1",
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 24.8046875,
+    "alert_s": 26.15234375,
+    "latency_s": 1.34765625,
+    "after_first_spin_end_s": -1.2109375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.7578125
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-005-4",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 36.71875,
+    "alert_s": 39.23828125,
+    "latency_s": 2.51953125,
+    "after_first_spin_end_s": -0.0390625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.81640625
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 48.828125,
+    "alert_s": 49.70703125,
+    "latency_s": 0.87890625,
+    "after_first_spin_end_s": -2.0703125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.9921875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 34.765625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.85546875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 14.2578125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-006-4",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 53.3203125,
+    "alert_s": 54.94140625,
+    "latency_s": 1.62109375,
+    "after_first_spin_end_s": -0.83984375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 8.26171875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-007-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 75.5859375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.54296875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-007-2",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 28.61328125,
+    "alert_s": 32.6953125,
+    "latency_s": 4.08203125,
+    "after_first_spin_end_s": 1.328125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.34765625
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-007-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 1.7578125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.6015625
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-008-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 38.57421875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.93359375
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-008-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 33.69140625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-008-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 32.3828125,
+    "alert_s": 36.62109375,
+    "latency_s": 4.23828125,
+    "after_first_spin_end_s": 0.60546875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.1875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-009-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 42.1875,
+    "alert_s": 51.015625,
+    "latency_s": 8.828125,
+    "after_first_spin_end_s": 5.78125,
+    "alert_spin": "spin2",
+    "time_to_360_s": 1.6796875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-009-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 56.640625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.89453125
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-010-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 62.6953125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-010-3",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 31.8359375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.9921875
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-010-4",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 31.640625,
+    "alert_s": 43.1640625,
+    "latency_s": 11.5234375,
+    "after_first_spin_end_s": 9.16015625,
+    "alert_spin": "spin2",
+    "time_to_360_s": 2.24609375
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-011-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 27.34375,
+    "alert_s": 52.32421875,
+    "latency_s": 24.98046875,
+    "after_first_spin_end_s": 21.25,
+    "alert_spin": "spin2_window",
+    "time_to_360_s": 1.484375
+   },
+   {
+    "source_id": "1st_A22C/Shimmer_A22C-014-3",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.6875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-000-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.2734375,
+    "alert_s": 6.5234375,
+    "latency_s": 1.25,
+    "after_first_spin_end_s": -2.28515625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.81640625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-001-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.6328125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.3671875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-001-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 8.69140625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.078125,
+    "alert_s": 6.5234375,
+    "latency_s": 1.4453125,
+    "after_first_spin_end_s": 0.25390625,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.6796875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.8125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.796875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.859375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 2.6171875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-002-4",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 1.07421875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.421875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-003-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.98046875,
+    "alert_s": 7.83203125,
+    "latency_s": 2.8515625,
+    "after_first_spin_end_s": -0.1953125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.54296875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-003-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 2.34375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-004-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.921875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 17.1484375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-005-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.37109375,
+    "alert_s": 9.140625,
+    "latency_s": 3.76953125,
+    "after_first_spin_end_s": 2.48046875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.66015625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-005-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.0390625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-006-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.734375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.48046875,
+    "after_first_spin_end_s": 0.5078125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.54296875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-007-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 12.59765625,
+    "alert_s": 16.9921875,
+    "latency_s": 4.39453125,
+    "after_first_spin_end_s": 2.421875,
+    "alert_spin": "spin2_window",
+    "time_to_360_s": 2.890625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-007-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 5.2734375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 2.109375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-007-3",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 5.2734375,
+    "alert_s": 9.140625,
+    "latency_s": 3.8671875,
+    "after_first_spin_end_s": 2.7734375,
+    "alert_spin": "gap",
+    "time_to_360_s": 9.08203125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": 0.78125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.890625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.5390625,
+    "alert_s": 6.5234375,
+    "latency_s": 3.984375,
+    "after_first_spin_end_s": 1.81640625,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 10.3515625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-3",
+    "episode": 0,
+    "n_spins": 5,
+    "onset_s": 2.34375,
+    "alert_s": 5.21484375,
+    "latency_s": 2.87109375,
+    "after_first_spin_end_s": 1.484375,
+    "alert_spin": "spin2",
+    "time_to_360_s": 2.1875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-4",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.2265625,
+    "alert_s": 10.44921875,
+    "latency_s": 3.22265625,
+    "after_first_spin_end_s": 0.2734375,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.66015625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-008-5",
+    "episode": 0,
+    "n_spins": 4,
+    "onset_s": 12.890625,
+    "alert_s": 28.76953125,
+    "latency_s": 15.87890625,
+    "after_first_spin_end_s": 12.9296875,
+    "alert_spin": "spin3",
+    "time_to_360_s": 1.8359375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-009-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 3.359375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-009-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.9296875,
+    "alert_s": 6.5234375,
+    "latency_s": 3.59375,
+    "after_first_spin_end_s": 0.64453125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.73828125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.58984375,
+    "alert_s": 7.83203125,
+    "latency_s": 3.2421875,
+    "after_first_spin_end_s": 0.9765625,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.34765625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 7.421875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 2.578125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.1484375,
+    "alert_s": 5.21484375,
+    "latency_s": 3.06640625,
+    "after_first_spin_end_s": -0.078125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.1875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-010-4",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.1484375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.89453125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-011-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 5.2734375,
+    "alert_s": 9.140625,
+    "latency_s": 3.8671875,
+    "after_first_spin_end_s": -0.83984375,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.71875
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-011-2",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 4.6875,
+    "alert_s": 9.140625,
+    "latency_s": 4.453125,
+    "after_first_spin_end_s": 0.91796875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 2.1484375
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-012-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 10.25390625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.9140625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-015-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.46875,
+    "alert_s": 7.83203125,
+    "latency_s": 2.36328125,
+    "after_first_spin_end_s": -0.9765625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.81640625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-015-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 5.76171875,
+    "alert_s": 7.83203125,
+    "latency_s": 2.0703125,
+    "after_first_spin_end_s": -0.87890625,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.953125
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-016-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 4.8828125,
+    "alert_s": 7.83203125,
+    "latency_s": 2.94921875,
+    "after_first_spin_end_s": -0.1953125,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.97265625
+   },
+   {
+    "source_id": "2nd_0098/Shimmer_0098-016-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": 6.5234375,
+    "latency_s": 2.6171875,
+    "after_first_spin_end_s": 0.546875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.640625
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-001-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 2.34375,
+    "alert_s": 13.06640625,
+    "latency_s": 10.72265625,
+    "after_first_spin_end_s": 8.5546875,
+    "alert_spin": "spin2",
+    "time_to_360_s": 2.109375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-003-1",
+    "episode": 0,
+    "n_spins": 3,
+    "onset_s": 3.22265625,
+    "alert_s": 6.5234375,
+    "latency_s": 3.30078125,
+    "after_first_spin_end_s": 0.05859375,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.3671875
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-003-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 9.140625,
+    "latency_s": 4.2578125,
+    "after_first_spin_end_s": 1.89453125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 1.7578125
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-003-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.7109375,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-004-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.5390625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-004-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 3.8671875
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-004-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.7109375,
+    "alert_s": 7.83203125,
+    "latency_s": 4.12109375,
+    "after_first_spin_end_s": 1.953125,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 6.25,
+    "alert_s": 9.140625,
+    "latency_s": 2.890625,
+    "after_first_spin_end_s": 1.69921875,
+    "alert_spin": "spin2",
+    "time_to_360_s": 4.62890625
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.296875,
+    "alert_s": 6.5234375,
+    "latency_s": 2.2265625,
+    "after_first_spin_end_s": 0.25390625,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-3",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 1.3671875,
+    "alert_s": 3.90625,
+    "latency_s": 2.5390625,
+    "after_first_spin_end_s": -0.01953125,
+    "alert_spin": "spin1",
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-005-4",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 5.46875,
+    "alert_s": 9.140625,
+    "latency_s": 3.671875,
+    "after_first_spin_end_s": 0.13671875,
+    "alert_spin": "spin1_window",
+    "time_to_360_s": 3.0859375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-006-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-009-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 4.8828125,
+    "alert_s": 11.7578125,
+    "latency_s": 6.875,
+    "after_first_spin_end_s": 4.90234375,
+    "alert_spin": "spin2_window",
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-010-1",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 1.3671875,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.71875
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-010-2",
+    "episode": 0,
+    "n_spins": 2,
+    "onset_s": 0.78125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.62109375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-011-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 2.734375,
+    "alert_s": 3.90625,
+    "latency_s": 1.171875,
+    "after_first_spin_end_s": -1.38671875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 1.62109375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-011-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.90625,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": 1.77734375
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-012-1",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 3.61328125,
+    "alert_s": null,
+    "latency_s": null,
+    "after_first_spin_end_s": null,
+    "alert_spin": null,
+    "time_to_360_s": null
+   },
+   {
+    "source_id": "3rd_A22C/Shimmer_A22C-012-2",
+    "episode": 0,
+    "n_spins": 1,
+    "onset_s": 4.4921875,
+    "alert_s": 6.5234375,
+    "latency_s": 2.03125,
+    "after_first_spin_end_s": -0.13671875,
+    "alert_spin": "spin1",
+    "time_to_360_s": 2.67578125
+   }
+  ]
+ },
+ "runtime_seconds": 159.0
+}
