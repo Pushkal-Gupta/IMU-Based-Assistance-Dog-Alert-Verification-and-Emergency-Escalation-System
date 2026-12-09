@@ -106,7 +106,7 @@ static const uint8_t MPU_WHO_AM_I = 0x75;
  * Ranges: +/-8 g covers the impulsive paw-strikes during a rapid turn.  The gyro
  * is configured at +/-2000 deg/s so it never wraps, but every reading is then
  * clamped to the training full scale (GYRO_TRAINING_FULL_SCALE_DPS, see
- * mpu_read_sample()). */
+ * mpu_read_sample()) in the forest build only. */
 static const float ACCEL_LSB_PER_G = 4096.0f;   /* +/-8 g  */
 static const float GYRO_LSB_PER_DPS = 16.4f;    /* +/-2000 deg/s */
 static const float GRAVITY_M_S2 = 9.80665f;
@@ -313,11 +313,17 @@ static bool mpu_read_sample(ca_real *out)
     out[1] = ((ca_real)raw[1] / ACCEL_LSB_PER_G) * GRAVITY_M_S2;
     out[2] = ((ca_real)raw[2] / ACCEL_LSB_PER_G) * GRAVITY_M_S2;
     /* raw[3] is temperature, unused. */
-    /* Clamp to the training sensor's full scale; see GYRO_TRAINING_FULL_SCALE_DPS. */
+    /* Forest build: clamp to the training sensor's full scale; see
+     * GYRO_TRAINING_FULL_SCALE_DPS.  The turn-angle build reads the full
+     * +/-2000 deg/s range unclamped: its rotation invariance assumes no axis
+     * saturates, and clipping per axis would make a mounting rotation change
+     * which components are cut. */
     for (int axis = 0; axis < 3; ++axis) {
         ca_real dps = (ca_real)raw[4 + axis] / GYRO_LSB_PER_DPS;
+#if !CA_DETECTOR_TURN_ANGLE
         if (dps > GYRO_TRAINING_FULL_SCALE_DPS) dps = GYRO_TRAINING_FULL_SCALE_DPS;
         if (dps < -GYRO_TRAINING_FULL_SCALE_DPS) dps = -GYRO_TRAINING_FULL_SCALE_DPS;
+#endif
         out[3 + axis] = dps;
     }
     return true;

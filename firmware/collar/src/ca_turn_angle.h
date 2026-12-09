@@ -34,7 +34,7 @@
 extern "C" {
 #endif
 
-/* Pre-specified operating point (docs/12-analysis-plan.md, fixed point). */
+/* Fixed point (post hoc; seen in the exploratory probe), docs/12-analysis-plan.md. */
 #define CA_TA_TURN_S 3.0
 #define CA_TA_THETA_DEG 360.0
 /* Gravity-estimate span: a fixed design choice of the reference, not tuned. */
