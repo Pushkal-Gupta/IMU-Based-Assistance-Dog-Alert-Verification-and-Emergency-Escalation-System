@@ -985,6 +985,12 @@ def ta_embedded_numbers(N, te, tb) -> None:
     N["tae.flashratio"] = f((m["forest_core_code_bytes"] + m["forest_core_rodata_bytes"])
                             / (m["esp32_code_bytes_text"] + m["esp32_literal_bytes"] + m["esp32_rodata_bytes"]), 0)
     N["tae.ramratio"] = f(m["forest_sketch_buffers_bytes"] / m["state_bytes"], 0)
+    # Buffers the turn-angle build drops (collar.ino #if !CA_DETECTOR_TURN_ANGLE):
+    # features, window and DFT scratch.  The sample ring and gate are in both builds.
+    esp = load("firmware/test/esp32_build.json")["sketch_core_buffers_bytes"]
+    detbuf = esp["g_features"] + esp["g_window"] + esp["g_scratch"]
+    N["tae.forest.detbuf"] = _bytes(detbuf)
+    N["tae.detramratio"] = f(detbuf / m["state_bytes"], 0)
     e = te["cost_esp32_estimate"]
     N["tae.cyc.samplelo"] = i(e["cycles_per_sample"][0])
     N["tae.cyc.samplehi"] = i(e["cycles_per_sample"][1])
@@ -1107,6 +1113,18 @@ def repeats_numbers(N, rp) -> None:
     N["rpt.boot.dfahhi.max"] = f(bs["delta_false_alarms_per_hour"]["high"]["max"], 1)
     N["rpt.boot.dsenslo.min"] = signed(bs["delta_episode_sensitivity"]["low"]["min"])
     N["rpt.boot.dsenslo.max"] = signed(bs["delta_episode_sensitivity"]["low"]["max"])
+    for r in runs:  # one row per forest seed (supplement table)
+        k = f"rpt.s{r['forest_seed']}"
+        v = r["fronts"][L]
+        N[f"{k}.epdet"] = v["episodes_detected"]
+        N[f"{k}.fa"] = v["false_alarms"]
+        N[f"{k}.fah"] = f(v["false_alarms_per_hour"], 1)
+        pc = r["primary_comparison"]
+        N[f"{k}.dsens"] = signed(pc["delta_episode_sensitivity"]["estimate"])
+        N[f"{k}.dsensCI"] = ci(pc["delta_episode_sensitivity"])
+        N[f"{k}.dfah"] = signed(pc["delta_false_alarms_per_hour"]["estimate"], 1)
+        N[f"{k}.dfahCI"] = ci(pc["delta_false_alarms_per_hour"], 1)
+        N[f"{k}.decision"] = pc["decision"].replace("_", " ")
 
 
 if __name__ == "__main__":
