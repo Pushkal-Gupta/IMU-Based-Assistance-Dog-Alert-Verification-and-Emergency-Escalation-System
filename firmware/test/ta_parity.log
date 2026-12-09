@@ -1,0 +1,22 @@
+turn-angle detector, C (float32) vs ml/canine_alert/turn_angle.py (float64)
+T = 3.0 s, Theta = 360 deg, gravity span 1.0 s, refractory 60 s; 78 recordings, 150375 samples
+
+configuration (turn_n, gravity_n vs Python round())   identical
+windows compared                                      2123
+max |Psi_C - Psi_Python|                              4.418e-04 deg (1st_A22C/Shimmer_A22C-010-4)
+  of which float32 input (double C on float32 input)  4.233e-06 deg
+  of which float32 arithmetic (C vs double C)         4.420e-04 deg
+closest | |Psi| - Theta | over all windows            1.228 deg
+window votes differing                                0
+alerts: C 58, Python 58, times identical              yes
+outcome C   : spins 55, episodes 54/78, false alarms 4, duplicates 0
+outcome Py  : spins 55, episodes 54/78, false alarms 4, duplicates 0
+per-recording outcomes identical                      yes
+state: sizeof(ca_turn_angle) = 1364 bytes
+
+long wear: 24 h of the recordings back to back (4423680 samples, 66024 windows)
+  max |Psi_f32 - Psi_exact|   resync on   first h 7.073e-04, last h 7.601e-04, all 7.676e-04 deg; votes differing 0
+                              resync off  first h 4.781e-03, last h 1.639e-01, all 1.755e-01 deg; votes differing 0
+
+PASS
+RESULT {"n_recordings": 78, "n_samples": 150375, "n_windows": 2123, "max_abs_dpsi_deg": 4.418312e-04, "max_abs_dpsi_from_float32_input_deg": 4.233016e-06, "max_abs_dpsi_from_float32_arithmetic_deg": 4.420469e-04, "min_abs_margin_to_theta_deg": 1.227747, "window_votes_differing": 0, "config_identical": true, "n_alerts": 58, "n_alerts_python": 58, "alerts_identical": true, "outcomes_identical": true, "outcome_c": {"spins_detected": 55, "episodes_detected": 54, "n_episodes": 78, "false_alarms": 4, "duplicate_alerts": 0}, "outcome_python": {"spins_detected": 55, "episodes_detected": 54, "n_episodes": 78, "false_alarms": 4, "duplicate_alerts": 0}, "state_bytes": 1364, "long_wear": {"hours": 24.0, "samples": 4423680, "windows": 66024, "resync_on": {"max_abs_dpsi_deg": 7.675713e-04, "first_hour_deg": 7.072718e-04, "last_hour_deg": 7.601172e-04, "votes_differing": 0}, "resync_off": {"max_abs_dpsi_deg": 1.755042e-01, "first_hour_deg": 4.780588e-03, "last_hour_deg": 1.638565e-01, "votes_differing": 0}}, "pass": true}

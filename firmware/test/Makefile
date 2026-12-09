@@ -48,7 +48,7 @@ $(VECTORS):
 	@false
 
 clean:
-	rm -f $(BINARY) bench bench_direct
+	rm -f $(BINARY) bench bench_direct test_ta bench_ta
 
 # --- benchmark ------------------------------------------------------------ #
 BENCH_SOURCES := bench.c $(SRC_DIR)/ca_features.c $(SRC_DIR)/ca_forest.c
@@ -61,3 +61,30 @@ bench: $(BENCH_SOURCES) $(HEADERS)
 bench-direct: $(BENCH_SOURCES) $(HEADERS)
 	$(CC) $(CFLAGS) -DCA_DFT_DIRECT_TRIG -o bench_direct $(BENCH_SOURCES) $(LDFLAGS)
 	./bench_direct bench_direct.json
+
+# --- turn-angle detector (ca_turn_angle.c) -------------------------------- #
+# Separate from `run`: parity against ml/canine_alert/turn_angle.py on all 78
+# recordings (ta_parity.log), host cost (ta_bench.json), and the ESP32 estimate
+# plus everything else in ta_embedded.json.  Regenerate the vectors with
+#   python ../../ml/scripts/export_ta_vectors.py
+PYTHON     ?= $(if $(wildcard ../../.venv/bin/python),../../.venv/bin/python,python3)
+TA_VECTORS := ta_vectors.bin
+TA_SOURCES := $(SRC_DIR)/ca_turn_angle.c
+TA_HEADERS := $(SRC_DIR)/ca_turn_angle.h $(SRC_DIR)/ca_features.h
+
+.PHONY: ta
+test_ta: test_ta.c $(TA_SOURCES) $(SRC_DIR)/ca_verify.c $(TA_HEADERS) $(SRC_DIR)/ca_verify.h
+	$(CC) $(CFLAGS) -o $@ test_ta.c $(TA_SOURCES) $(SRC_DIR)/ca_verify.c $(LDFLAGS)
+
+bench_ta: bench_ta.c $(TA_SOURCES) $(TA_HEADERS)
+	$(CC) $(CFLAGS) -o $@ bench_ta.c $(TA_SOURCES) $(LDFLAGS)
+
+$(TA_VECTORS):
+	@echo "ta_vectors.bin is missing -- generate it with:"
+	@echo "  python ../../ml/scripts/export_ta_vectors.py"
+	@false
+
+ta: test_ta bench_ta $(TA_VECTORS)
+	./test_ta $(TA_VECTORS) > ta_parity.log; status=$$?; cat ta_parity.log; test $$status -eq 0
+	./bench_ta $(TA_VECTORS) ta_bench.json
+	$(PYTHON) ../../tools/esp32_cycle_estimate.py --turn-angle

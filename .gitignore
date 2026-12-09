@@ -11,6 +11,7 @@ gateway/relay_config.json
 # Generated and NOT committed: large binaries that add nothing to a diff.
 ml/artifacts/*.joblib
 firmware/test/vectors.bin
+firmware/test/ta_vectors.bin
 
 # Runtime state
 data/
@@ -18,6 +19,7 @@ data/
 
 # Build output
 firmware/test/test_native
+firmware/test/test_ta
 backend/target/
 *.o
 
@@ -36,6 +38,7 @@ venv/
 # Research tooling
 firmware/test/bench
 firmware/test/bench_direct
+firmware/test/bench_ta
 formal/tla2tools.jar
 formal/logs/
 formal/states/
