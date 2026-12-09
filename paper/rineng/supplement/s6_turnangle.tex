@@ -57,3 +57,30 @@ Session & Episodes & FA & Episodes & FA\\
 \end{table}
 
 The signed (clockwise-only) variant with nested selection detected \R{ta.tas.L20.epdet}, \R{ta.tas.L10.epdet} and \R{ta.tas.L5.epdet} episodes with \R{ta.tas.L20.fa}, \R{ta.tas.L10.fa} and \R{ta.tas.L5.fa} false alarms at $L=20$, 10 and 5\,FA/h. As a veto on the gyroscope-magnitude heuristic the turn angle gave \R{ta.veto.base.epdet} episodes with \R{ta.veto.base.fa} false alarms.
+
+\textbf{Further secondary results.} The nested signed variant at the primary limit detected \R{ta.tas.L10.epdet} episodes with \R{ta.tas.L10.fa} false alarms. With a refractory period of 30\,s the turn-angle detector raised \R{ta.R30.ta.fa} false alarms and the forest \R{ta.R30.rfe.fa}. Per-session spin-free exposure was \R{ta.sess1.exposure}, \R{ta.sess2.exposure} and \R{ta.sess3.exposure}\,min. Dropping one recording group at a time moved the pooled false-alarm rate between \R{ta.exp.ta.loofahmin} and \R{ta.exp.ta.loofahmax}~FA/h (turn angle) and \R{ta.exp.rfe.loofahmin} and \R{ta.exp.rfe.loofahmax}~FA/h (forest). In the paired bootstrap the turn-angle detector was better on both sensitivity and FA/h in \R{ta.exp.dom.both}\% of resamples and the forest in \R{ta.exp.dom.forest}\%. With the forest's and heuristic's threshold grids extended to \R{ta.grid.thrmax} so that no fold selected an edge value (before: \R{ta.grid.edge.rfe.orig.L10} of \R{ta.grid.nfolds} forest folds at $L=10$), the stream-selected forest detected \R{ta.grid.rfe.L10.epdet} episodes with \R{ta.grid.rfe.L10.fa} false alarms; the paired differences became \R{ta.grid.vsrfe.dsens} \R{ta.grid.vsrfe.dsensCI} in sensitivity and \R{ta.grid.vsrfe.dfah} \R{ta.grid.vsrfe.dfahCI}~FA/h, and the decision was unchanged. A gravity span of 2\,s instead of the pre-specified 1\,s detected \R{ta.abl.netvtwo.L10.epdet} episodes with \R{ta.abl.netvtwo.L10.fa} false alarms; it was not tuned for and shows only that the pre-specified span is not a favourable choice. Of the turn-angle detector's \R{ta.sat.miss.n} missed episodes, \R{ta.sat.miss.below} never reached the selected $\Theta$ (\R{ta.sat.miss.belowsat} of them saturated) and \R{ta.sat.miss.blocked} were blocked by an earlier alert within the refractory period; rotating then clipping at the release's full scale left its sensitivity between \R{ta.sat.rotclip.ta.sensmin} and \R{ta.sat.rotclip.ta.sensmax}. Clipping at 300 and 400\,\textdegree{}/s gave the turn-angle detector \R{ta.sat.clip300.ta.epdet} and \R{ta.sat.clip400.ta.epdet} episodes, and the forest \R{ta.sat.clip300.rfe.epdet} and \R{ta.sat.clip400.rfe.epdet}.
+
+\subsection{Repeatability over forest and bootstrap seeds}
+\label{sec:s-repeats}
+Post hoc. The nested stream selection of the forest and the primary comparison were rerun for \R{rpt.nforest} random-forest seeds (the random state of every inner and outer model), with the turn-angle detector and the bootstrap seed fixed; separately, the primary comparison was rerun for \R{rpt.nboot} bootstrap seeds with the published forest seed \R{rpt.pubseed}. Seeds were fixed before running; every run is reported (Table~\ref{tab:repeats}), and a rerun with seed \R{rpt.pubseed} reproduced the published fronts and comparison exactly. The turn-angle detector is deterministic: at $L=\R{ta.primaryL}$ it detected \R{ta.ta.L10.epdet} episodes with \R{ta.ta.L10.fa} false alarms in every run. Over bootstrap seeds the 95\% interval of the FA/h difference had lower bounds \R{rpt.boot.dfahlo.min} to \R{rpt.boot.dfahlo.max} and upper bounds \R{rpt.boot.dfahhi.min} to \R{rpt.boot.dfahhi.max}, and the lower bound of the sensitivity difference ranged from \R{rpt.boot.dsenslo.min} to \R{rpt.boot.dsenslo.max}; the decision was ``comparable'' in all \R{rpt.boot.comparable}. Only one forest seed gave a sensitivity-difference interval excluding zero (\R{rpt.dsens.lowpos} of \R{rpt.nforest}); its FA/h interval included zero, so the decision there too was ``comparable''.
+
+\begin{table}[H]
+\caption{Forest seeds (post hoc): the stream-selected forest at $L=\R{ta.primaryL}$\,FA/h and the primary comparison (turn angle minus forest, 95\% cluster-bootstrap intervals). The published seed \R{rpt.pubseed} detected \R{rpt.pub.epdet} episodes with \R{ta.rfe.L10.fa} false alarms (\R{ta.rfe.L10.fah}~FA/h); differences \R{ta.primary.dsens} \R{ta.primary.dsensCI} and \R{ta.primary.dfah} \R{ta.primary.dfahCI}.\label{tab:repeats}}
+\small
+\begin{tabular}{lcccccl}
+\toprule
+Seed & Episodes & FA & FA/h & $\Delta$ sensitivity & $\Delta$ FA/h & Decision\\
+\midrule
+0 & \R{rpt.s0.epdet} & \R{rpt.s0.fa} & \R{rpt.s0.fah} & \R{rpt.s0.dsens} \R{rpt.s0.dsensCI} & \R{rpt.s0.dfah} \R{rpt.s0.dfahCI} & \R{rpt.s0.decision}\\
+1 & \R{rpt.s1.epdet} & \R{rpt.s1.fa} & \R{rpt.s1.fah} & \R{rpt.s1.dsens} \R{rpt.s1.dsensCI} & \R{rpt.s1.dfah} \R{rpt.s1.dfahCI} & \R{rpt.s1.decision}\\
+2 & \R{rpt.s2.epdet} & \R{rpt.s2.fa} & \R{rpt.s2.fah} & \R{rpt.s2.dsens} \R{rpt.s2.dsensCI} & \R{rpt.s2.dfah} \R{rpt.s2.dfahCI} & \R{rpt.s2.decision}\\
+3 & \R{rpt.s3.epdet} & \R{rpt.s3.fa} & \R{rpt.s3.fah} & \R{rpt.s3.dsens} \R{rpt.s3.dsensCI} & \R{rpt.s3.dfah} \R{rpt.s3.dfahCI} & \R{rpt.s3.decision}\\
+4 & \R{rpt.s4.epdet} & \R{rpt.s4.fa} & \R{rpt.s4.fah} & \R{rpt.s4.dsens} \R{rpt.s4.dsensCI} & \R{rpt.s4.dfah} \R{rpt.s4.dfahCI} & \R{rpt.s4.decision}\\
+5 & \R{rpt.s5.epdet} & \R{rpt.s5.fa} & \R{rpt.s5.fah} & \R{rpt.s5.dsens} \R{rpt.s5.dsensCI} & \R{rpt.s5.dfah} \R{rpt.s5.dfahCI} & \R{rpt.s5.decision}\\
+6 & \R{rpt.s6.epdet} & \R{rpt.s6.fa} & \R{rpt.s6.fah} & \R{rpt.s6.dsens} \R{rpt.s6.dsensCI} & \R{rpt.s6.dfah} \R{rpt.s6.dfahCI} & \R{rpt.s6.decision}\\
+7 & \R{rpt.s7.epdet} & \R{rpt.s7.fa} & \R{rpt.s7.fah} & \R{rpt.s7.dsens} \R{rpt.s7.dsensCI} & \R{rpt.s7.dfah} \R{rpt.s7.dfahCI} & \R{rpt.s7.decision}\\
+8 & \R{rpt.s8.epdet} & \R{rpt.s8.fa} & \R{rpt.s8.fah} & \R{rpt.s8.dsens} \R{rpt.s8.dsensCI} & \R{rpt.s8.dfah} \R{rpt.s8.dfahCI} & \R{rpt.s8.decision}\\
+9 & \R{rpt.s9.epdet} & \R{rpt.s9.fa} & \R{rpt.s9.fah} & \R{rpt.s9.dsens} \R{rpt.s9.dsensCI} & \R{rpt.s9.dfah} \R{rpt.s9.dfahCI} & \R{rpt.s9.decision}\\
+\bottomrule
+\end{tabular}
+\end{table}
