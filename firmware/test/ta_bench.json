@@ -1,0 +1,19 @@
+{
+  "label": "host-measured (the machine that ran make ta); not an ESP32 time",
+  "compiler_flags": "-std=c99 -O2",
+  "samples_per_pass": 150375,
+  "passes": 20,
+  "repeats": 7,
+  "host_ns_per_sample_median": 10.404,
+  "host_ns_per_sample_min": 10.029,
+  "host_ns_per_sample_max": 11.084,
+  "host_us_per_stride": 0.6971,
+  "stride_samples": 67,
+  "windows_per_pass": 2244,
+  "positive_votes_per_pass": 146,
+  "state_bytes": 1364,
+  "turn_samples": 154,
+  "gravity_samples": 51,
+  "ring_capacity_turn": 160,
+  "ring_capacity_gravity": 56
+}

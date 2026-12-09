@@ -27,6 +27,13 @@ Method
    and every code line missing in the worst case).
 
 Usage:  python3 tools/esp32_cycle_estimate.py [--no-compile]
+        python3 tools/esp32_cycle_estimate.py --turn-angle [--no-compile]
+
+``--turn-angle`` applies the same method to the streaming turn-angle detector
+(firmware/collar/src/ca_turn_angle.c) and writes firmware/test/ta_embedded.json
+together with its measured host parity and cost (``make -C firmware/test ta``);
+it does not touch esp32_cycles.json, whose forest figures it reads for the
+comparison.
 """
 
 from __future__ import annotations
@@ -158,7 +165,11 @@ def loop_bodies(dis: str) -> list[Counter]:
 def main() -> int:
     ap = argparse.ArgumentParser()
     ap.add_argument("--no-compile", action="store_true", help="use the recorded counts only")
+    ap.add_argument("--turn-angle", action="store_true",
+                    help="estimate the turn-angle detector and write ta_embedded.json")
     args = ap.parse_args()
+    if args.turn_angle:
+        return write_turn_angle(compile_=not args.no_compile)
 
     model = (SRC / "model.h").read_text()
     feats = (SRC / "ca_features.h").read_text()
@@ -313,6 +324,257 @@ def main() -> int:
     print(json.dumps({k: result[k] for k in (
         "instruction_count_source", "cycles_per_window", "ms_per_window_at_240mhz",
         "fraction_of_stride_at_240mhz", "dft_share_of_cycles")}, indent=2))
+    return 0
+
+
+
+# --------------------------------------------------------------------------- #
+# Turn-angle detector (ca_turn_angle.c): same method, per sample, not per window
+# --------------------------------------------------------------------------- #
+TA_OUT = REPO / "firmware" / "test" / "ta_embedded.json"
+TA_PARITY_LOG = REPO / "firmware" / "test" / "ta_parity.log"
+TA_BENCH = REPO / "firmware" / "test" / "ta_bench.json"
+BUILD = REPO / "firmware" / "test" / "esp32_build.json"
+
+# Hand path counts from the -Os -mlongcalls disassembly of ca_ta_push (esp-14.2.0
+# toolchain).  ca_ta_push has no zero-overhead loops: its two resync loops are
+# branch-closed, so the loop bodies are found from back edges (below) and the
+# straight-line paths are hand counts, as for the forest's branch-closed loops
+# (all path counts were checked by walking the disassembly with the branch
+# outcomes of each case).
+TA_HAND = {
+    # entry .. retw with both rings full, no ring wrap, no window end.
+    "steady_path": 109,
+    "call_overhead": 4,        # caller: argument setup + call8
+    # extra on the wrap path outside the loop body, incl. the final loop test
+    "gravity_resync_setup": 13,
+    "turn_resync_setup": 9,
+    "window_end_extra": 12,    # next_end += stride, Psi = rate_sum / fs, store
+    "vote": 11,                # ca_ta_vote, whole function
+}
+# Recorded from the same build; used without the toolchain or if the back-edge
+# scan disagrees.
+TA_RECORDED = {"ca_ta_push_instructions": 163, "gravity_loop_body": 10, "turn_loop_body": 4,
+               "text_bytes": 846, "literal_bytes": 92, "push_vote_code_bytes": 494}
+
+
+def _function_insns(dis: str, name: str) -> list[tuple[int, str, str]]:
+    out, inside = [], False
+    for line in dis.splitlines():
+        if re.match(rf"^[0-9a-f]+ <{name}>:", line):
+            inside = True
+            continue
+        if inside and re.match(r"^[0-9a-f]+ <", line):
+            break
+        m = re.match(r"^\s*([0-9a-f]+):\s+[0-9a-f]+\s+(\S+)\s*(.*)$", line) if inside else None
+        if m and not m.group(2).startswith("."):
+            out.append((int(m.group(1), 16), m.group(2), m.group(3)))
+    return out
+
+
+def _back_edge_bodies(insns: list[tuple[int, str, str]]) -> list[int]:
+    """Instruction counts of branch-closed loops: target .. backward branch."""
+    bodies = []
+    for idx, (addr, mnem, ops) in enumerate(insns):
+        if mnem.startswith("b") and mnem not in ("break",):
+            m = re.search(r"([0-9a-f]+)\s+<", ops)
+            if m and int(m.group(1), 16) < addr:
+                target = int(m.group(1), 16)
+                bodies.append(sum(1 for a, _, _ in insns[: idx + 1] if a >= target))
+    return bodies
+
+
+def disassemble_ta() -> dict | None:
+    gcc, objdump = find_tool("xtensa-esp32-elf-gcc"), find_tool("xtensa-esp32-elf-objdump")
+    size = find_tool("xtensa-esp32-elf-size")
+    if not gcc or not objdump or not size:
+        return None
+    with tempfile.TemporaryDirectory() as tmp:
+        obj = Path(tmp) / "ca_turn_angle.o"
+        subprocess.run([gcc, "-std=gnu99", "-Os", "-mlongcalls", "-c", str(SRC / "ca_turn_angle.c"),
+                        "-I", str(SRC), "-o", str(obj)], check=True)
+        dis = subprocess.run([objdump, "-d", str(obj)], check=True, capture_output=True, text=True).stdout
+        sizes = subprocess.run([size, "-A", str(obj)], check=True, capture_output=True, text=True).stdout
+        version = subprocess.run([gcc, "--version"], check=True, capture_output=True,
+                                 text=True).stdout.splitlines()[0]
+    sec = {m.group(1): int(m.group(2)) for m in re.finditer(r"^(\.\S+)\s+(\d+)", sizes, re.M)}
+    push = _function_insns(dis, "ca_ta_push")
+    vote = _function_insns(dis, "ca_ta_vote")
+    bodies = sorted(_back_edge_bodies(push), reverse=True)
+    last = vote[-1][0] + 2 if vote else 0  # retw.n is 2 bytes
+    return {
+        "toolchain": version,
+        "ca_ta_push_instructions": len(push),
+        "gravity_loop_body": bodies[0] if len(bodies) == 2 else None,
+        "turn_loop_body": bodies[1] if len(bodies) == 2 else None,
+        "text_bytes": sec.get(".text"),
+        "literal_bytes": sec.get(".literal"),
+        "push_vote_code_bytes": last - push[0][0] if push and vote else None,
+    }
+
+
+def _parity_result() -> dict:
+    for line in reversed(TA_PARITY_LOG.read_text().splitlines()):
+        if line.startswith("RESULT "):
+            return json.loads(line[len("RESULT "):])
+    raise SystemExit(f"no RESULT line in {TA_PARITY_LOG}; run make -C firmware/test ta")
+
+
+def write_turn_angle(compile_: bool = True) -> int:
+    parity = _parity_result()
+    bench = json.loads(TA_BENCH.read_text())
+    forest = json.loads(OUT.read_text())
+    build = json.loads(BUILD.read_text())
+    forest_host = json.loads(BENCH.read_text())
+    model = (SRC / "model.h").read_text()
+    fs = float(re.search(r"#define\s+CA_SAMPLE_RATE_HZ\s+([\d.]+)", model).group(1))
+    stride = parse_header_int(model, "CA_STRIDE_SAMPLES")
+    gravity_n, turn_n = bench["gravity_samples"], bench["turn_samples"]
+
+    counts, source, toolchain = dict(TA_RECORDED), "recorded -Os disassembly (toolchain not run)", None
+    if compile_:
+        got = disassemble_ta()
+        if got:
+            toolchain = got.pop("toolchain")
+            if got["ca_ta_push_instructions"] != TA_RECORDED["ca_ta_push_instructions"]:
+                print("warning: ca_ta_push changed since the hand path counts were taken; "
+                      "re-derive TA_HAND from the disassembly")
+            counts.update({k: v for k, v in got.items() if v is not None})
+            source = "disassembly (loop bodies, sizes); hand path counts (straight-line paths)"
+
+    H = TA_HAND
+    resync = (counts["gravity_loop_body"] * gravity_n + H["gravity_resync_setup"]) / gravity_n + \
+             (counts["turn_loop_body"] * turn_n + H["turn_resync_setup"]) / turn_n
+    insn_sample = H["steady_path"] + H["call_overhead"] + resync
+    calls_sample = {"sqrtf": 1, "divsf3": 1}
+    calls_window = {"divsf3": 1}
+    insn_window = H["window_end_extra"] + H["vote"] + H["call_overhead"]
+
+    def cyc(insn, calls):
+        return (insn * CPI[0] + sum(CALL_CYCLES[k][0] * v for k, v in calls.items()),
+                insn * CPI[1] + sum(CALL_CYCLES[k][1] * v for k, v in calls.items()))
+
+    per_sample = cyc(insn_sample, calls_sample)
+    per_window = cyc(insn_window, calls_window)
+    code_lines = -(-counts["push_vote_code_bytes"] // 32)
+    cache_stride = code_lines * CACHE_MISS_CYCLES[1]
+    per_stride = (per_sample[0] * stride + per_window[0],
+                  per_sample[1] * stride + per_window[1] + cache_stride)
+    us = lambda c, mhz=CLOCK_MHZ: c / mhz  # noqa: E731
+    f_lo, f_hi = forest["cycles_per_window"]
+    stride_s = stride / fs
+
+    result = {
+        "label": "parity and host cost measured on the host; ESP32 cycles ESTIMATED from compiled "
+                 "code / operation counts, not measured on silicon",
+        "detector": {
+            "source": "firmware/collar/src/ca_turn_angle.{h,c}",
+            "reference": "ml/canine_alert/turn_angle.py",
+            "turn_s": 3.0, "theta_deg": 360.0, "gravity_span_s": 1.0, "refractory_s": 60.0,
+            "gate": "ca_verify 1-of-1, vote threshold 0.5 (the shipped gate, as the Python reuses "
+                    "VerificationGate)",
+            "fs_hz": fs, "turn_samples": turn_n, "gravity_samples": gravity_n,
+            "window_samples": parse_header_int(model, "CA_WINDOW_SAMPLES"), "stride_samples": stride,
+            "precision": "float32 throughout (ca_real); sample counts rounded in double at init",
+        },
+        "parity": {
+            "source": "make -C firmware/test ta -> ta_parity.log (test_ta.c vs ta_vectors.bin from "
+                      "ml/scripts/export_ta_vectors.py)",
+            **{k: parity[k] for k in (
+                "n_recordings", "n_samples", "n_windows", "max_abs_dpsi_deg",
+                "max_abs_dpsi_from_float32_input_deg", "max_abs_dpsi_from_float32_arithmetic_deg",
+                "min_abs_margin_to_theta_deg", "window_votes_differing", "config_identical",
+                "n_alerts", "n_alerts_python", "alerts_identical", "outcomes_identical",
+                "outcome_c", "outcome_python", "pass")},
+            "long_wear": parity["long_wear"],
+        },
+        "float32_vs_float64": (
+            "The C core is float32 (the ESP32 FPU is single precision); the reference is float64. "
+            f"Over {parity['n_windows']} windows the largest |dPsi| is {parity['max_abs_dpsi_deg']:.2e} deg, "
+            f"almost all from float32 arithmetic ({parity['max_abs_dpsi_from_float32_arithmetic_deg']:.2e}); "
+            f"rounding the input to float32 contributes {parity['max_abs_dpsi_from_float32_input_deg']:.2e}. "
+            f"No window lies within {parity['min_abs_margin_to_theta_deg']:.2f} deg of Theta, so no vote "
+            "can flip. Over 24 h of continuous replay the float32 running sums with the periodic exact "
+            f"resync stay within {parity['long_wear']['resync_on']['max_abs_dpsi_deg']:.2e} deg of an exact "
+            "double recomputation (first and last hour alike); without the resync the error grows "
+            f"from {parity['long_wear']['resync_off']['first_hour_deg']:.2e} deg in the first hour to "
+            f"{parity['long_wear']['resync_off']['last_hour_deg']:.2e} deg in the last."
+        ),
+        "cost_host": {
+            "label": bench["label"],
+            "compiler_flags": bench["compiler_flags"],
+            "host_ns_per_sample": bench["host_ns_per_sample_median"],
+            "host_us_per_stride": bench["host_us_per_stride"],
+            "forest_host_us_per_window_total": forest_host["host_us_per_window_total"],
+            "forest_over_ta_host_ratio": round(forest_host["host_us_per_window_total"]
+                                               / bench["host_us_per_stride"], 1),
+        },
+        "memory": {
+            "state_bytes": parity["state_bytes"],
+            "state_bytes_note": f"sizeof(ca_turn_angle) on the host: rings of {bench['ring_capacity_turn']} "
+                                f"rates and {bench['ring_capacity_gravity']} x 3 accelerations (float32) "
+                                "plus sums and counters; the same layout on the 32-bit ESP32",
+            "esp32_code_bytes_text": counts["text_bytes"],
+            "esp32_literal_bytes": counts["literal_bytes"],
+            "esp32_rodata_bytes": 0,
+            "forest_sketch_buffers_bytes": build["sketch_core_buffers_total_bytes"],
+            "forest_core_code_bytes": build["core_code_bytes"],
+            "forest_core_rodata_bytes": build["core_rodata_bytes"],
+        },
+        "cost_esp32_estimate": {
+            "label": "estimated from compiled code / operation counts; not measured on silicon",
+            "method": (
+                "Same method and constants as esp32_cycles.json: instructions from the -Os -mlongcalls "
+                "disassembly of ca_turn_angle.c (resync loop bodies found from back edges; straight-line "
+                "paths hand-counted), x CPI "
+                f"{CPI[0]}-{CPI[1]}, + library calls at the same assumed cycle ranges (one sqrtf and one "
+                "__divsf3 per sample, one __divsf3 per window), + flash-cache refills of the "
+                "ca_ta_push/ca_ta_vote code once per stride in the worst case. The resync loops are "
+                "amortised over their period (gravity_n and turn_n samples). Gate excluded, as for the "
+                "forest. Generated by tools/esp32_cycle_estimate.py --turn-angle."
+            ),
+            "toolchain": toolchain or "not run; recorded counts from an xtensa-esp32-elf-gcc -Os build",
+            "instruction_count_source": source,
+            "instructions_static_ca_ta_push": counts["ca_ta_push_instructions"],
+            "loop_bodies": {"gravity_resync": counts["gravity_loop_body"], "turn_resync": counts["turn_loop_body"]},
+            "hand_counts": H,
+            "instructions_per_sample": round(insn_sample, 1),
+            "resync_instructions_per_sample_amortised": round(resync, 1),
+            "library_calls_per_sample": calls_sample,
+            "cycles_per_sample": [round(per_sample[0]), round(per_sample[1])],
+            "us_per_sample_at_240mhz": [round(us(per_sample[0]), 3), round(us(per_sample[1]), 3)],
+            "instructions_per_window_end": insn_window,
+            "cycles_per_window_end": [round(per_window[0]), round(per_window[1])],
+            "flash_cache_refill_cycles_per_stride": [0, cache_stride],
+            "worst_case_refill_cycles_per_sample_if_code_misses_every_sample": code_lines * CACHE_MISS_CYCLES[1],
+            "cycles_per_stride": [round(per_stride[0]), round(per_stride[1])],
+            "ms_per_stride_at_240mhz": [round(us(per_stride[0]) / 1e3, 4), round(us(per_stride[1]) / 1e3, 4)],
+            "fraction_of_stride_at_240mhz": [round(us(per_stride[0]) / 1e6 / stride_s, 6),
+                                             round(us(per_stride[1]) / 1e6 / stride_s, 6)],
+            "fraction_of_sample_period_at_240mhz": [round(us(per_sample[0]) * fs / 1e6, 6),
+                                                    round(us(per_sample[1]) * fs / 1e6, 6)],
+            "assumed_clock_mhz": CLOCK_MHZ,
+        },
+        "forest_per_window_for_comparison": {
+            "source": "firmware/test/esp32_cycles.json (same method; estimate, not silicon)",
+            "cycles_per_window": forest["cycles_per_window"],
+            "ms_per_window_at_240mhz": forest["ms_per_window_at_240mhz"],
+            "fraction_of_stride_at_240mhz": forest["fraction_of_stride_at_240mhz"],
+            "forest_over_ta_cycles_ratio": [round(f_lo / per_stride[1], 1), round(f_hi / per_stride[0], 1)],
+            "ratio_note": "forest window cost / TA cost per stride (67 samples + one window end); "
+                          "low = forest best / TA worst, high = forest worst / TA best",
+        },
+        "not_covered": (
+            "Interrupt and BLE-stack preemption, the sampler task's I2C read, the gate, and any effect of "
+            "running ca_ta_push on core 0 next to the sampler. A board's PERF counter would replace this "
+            "estimate; the TA path in collar.ino (CA_DETECTOR_TURN_ANGLE) is compiled, not executed."
+        ),
+    }
+    TA_OUT.write_text(json.dumps(result, indent=2) + "\n")
+    print(json.dumps({k: result["cost_esp32_estimate"][k] for k in (
+        "instructions_per_sample", "cycles_per_sample", "cycles_per_stride", "ms_per_stride_at_240mhz")}
+        | {"forest_over_ta": result["forest_per_window_for_comparison"]["forest_over_ta_cycles_ratio"]},
+        indent=2))
     return 0
 
 
