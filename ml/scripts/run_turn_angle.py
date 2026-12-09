@@ -802,6 +802,54 @@ def a4_saturation(cache, ta_chosen, ta_out, forest, rotations):
     return out
 
 
+def a5_clamp500(cache, ta_chosen, ta_out):
+    """The forest build of the collar clamps the gyroscope at +-500 deg/s.
+
+    The recordings already saturate near that rail, but a few readings lie just
+    beyond it.  Clamping them before the vertical rate is the closest offline
+    stand-in for a device that clips at the training range: it tells whether
+    Theta, selected on these (clipped) data, depends on anything above 500.
+    """
+    print("[rev A5] gyroscope clamped at 500 deg/s ...", flush=True)
+    n_over = n_rec = 0
+    peak = 0.0
+    psi = {}
+    max_dpsi = 0.0
+    for s in cache.streams:
+        g = s.signals[:, 3:6]
+        over = int(np.sum(np.abs(g) > SENSOR_RANGE_DPS))
+        n_over += over
+        n_rec += over > 0
+        peak = max(peak, float(np.max(np.abs(g), initial=0.0)))
+        sig = s.signals.copy()
+        sig[:, 3:6] = np.clip(sig[:, 3:6], -SENSOR_RANGE_DPS, SENSOR_RANGE_DPS)
+        rate = vertical_rate(sig, s.fs_hz)
+        psi[s.source_id] = {T: trailing_turn(rate, s.fs_hz, cache.ends[s.source_id], T) for T in TURN_GRID_S}
+        for T in TURN_GRID_S:
+            max_dpsi = max(max_dpsi, float(np.max(np.abs(psi[s.source_id][T] - cache.psi[s.source_id][T]),
+                                                  initial=0.0)))
+    chosen = nested_statistic(cache, psi, THETA_GRID_DEG, limits=LIMITS_FAH)
+    same_sel = all(chosen[L][g] == tuple(ta_chosen[L][g]) for L in LIMITS_FAH for g in cache.groups)
+    alerts = ta_alert_map(cache, chosen[PRIMARY_L], psi_by_sid=psi)
+    ref = {o.source_id: list(o.alerts_s) for o in ta_out}
+    same_alerts = all(list(alerts[sid]) == ref[sid] for sid in cache.by_id)
+    fixed = {sid: TurnAngleDetector(*FIXED_POINT).alerts(psi[sid], cache.ends[sid], REFRACTORY_S)
+             for sid in cache.by_id}
+    fixed_ref = {sid: TurnAngleDetector(*FIXED_POINT).alerts(cache.psi[sid], cache.ends[sid], REFRACTORY_S)
+                 for sid in cache.by_id}
+    same_fixed = all(list(fixed[sid]) == list(fixed_ref[sid]) for sid in cache.by_id)
+    return {
+        "label": REVISION_LABEL, "clamp_dps": SENSOR_RANGE_DPS,
+        "axis_samples_over_clamp": n_over, "recordings_with_samples_over_clamp": int(n_rec),
+        "max_abs_gyro_dps": peak, "max_abs_psi_change_deg": max_dpsi,
+        "selections_identical": bool(same_sel), "alerts_identical_L10": bool(same_alerts),
+        "fixed_point_alerts_identical": bool(same_fixed),
+        "turn_angle_L10": _short(summarise_outcomes(outcomes_for(cache, alerts))),
+        "fixed_point": _short(summarise_outcomes(outcomes_for(cache, fixed))),
+        "note": "gyroscope clipped per axis at +-500 deg/s before the vertical rate; nested selection rerun",
+    }
+
+
 def revision(cache, args, ta_chosen, outs, rotations, forest, heur):
     ta_out = outs["turn_angle"]
     rev = {
@@ -811,6 +859,7 @@ def revision(cache, args, ta_chosen, outs, rotations, forest, heur):
         "evidence_ablation": a2_evidence_ablation(cache, ta_out),
         "exposure_accounting": a3_exposure(cache, ta_chosen, ta_out, forest, heur),
         "saturation_rotation": a4_saturation(cache, ta_chosen, ta_out, forest, rotations),
+        "clamp500": a5_clamp500(cache, ta_chosen, ta_out),
     }
     rows = rev["exposure_accounting"]["per_group"]
     path = args.artifact_dir / "turn_angle_groups.csv"

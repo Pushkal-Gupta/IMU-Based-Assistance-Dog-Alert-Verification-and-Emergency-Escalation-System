@@ -1,5 +1,5 @@
 {
- "generated_at_utc": "2026-12-05T15:24:38Z",
+ "generated_at_utc": "2026-12-09T18:09:35Z",
  "analysis_plan": {
   "tag": "analysis-plan-v1",
   "commit": "2b7f4b6515270379c62463e669afcac679c1cecd",
@@ -15205,7 +15205,37 @@
     "pooled_ratio_fixed_over_tracking": 0.9036751295320412,
     "definition": "tilt: per-spin median angle between g_hat(t) and the mean acceleration direction over the 1.5 s before onset; ratio: integral |w . g0| / integral |w . g_hat| over the spin"
    }
+  },
+  "clamp500": {
+   "label": "post hoc secondary (added in revision)",
+   "clamp_dps": 500.0,
+   "axis_samples_over_clamp": 1338,
+   "recordings_with_samples_over_clamp": 70,
+   "max_abs_gyro_dps": 500.2748091603053,
+   "max_abs_psi_change_deg": 0.07195112276218651,
+   "selections_identical": true,
+   "alerts_identical_L10": true,
+   "fixed_point_alerts_identical": true,
+   "turn_angle_L10": {
+    "episodes_detected": 54,
+    "n_episodes": 78,
+    "episode_sensitivity": 0.6923076923076923,
+    "false_alarms": 7,
+    "false_alarms_per_hour": 12.752718789029377,
+    "exposure_hours": 0.5489025607638901,
+    "median_latency_s": 2.6171875
+   },
+   "fixed_point": {
+    "episodes_detected": 54,
+    "n_episodes": 78,
+    "episode_sensitivity": 0.6923076923076923,
+    "false_alarms": 4,
+    "false_alarms_per_hour": 7.287267879445357,
+    "exposure_hours": 0.5489025607638901,
+    "median_latency_s": 2.63671875
+   },
+   "note": "gyroscope clipped per axis at +-500 deg/s before the vertical rate; nested selection rerun"
   }
  },
- "runtime_seconds": 53.7
+ "runtime_seconds": 224.7
 }

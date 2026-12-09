@@ -822,6 +822,18 @@ def turn_angle_revision_numbers(N, rev) -> None:
     N["ta.sat.ratio.pct"] = i(round(100 * abs(1 - t["median_ratio_fixed_over_tracking"])))
     N["ta.sat.ratio.pooled"] = f(t["pooled_ratio_fixed_over_tracking"], 2)
 
+    # A5: gyroscope clamped at the forest build's +-500 deg/s before the vertical rate
+    if "clamp500" in rev:
+        c = rev["clamp500"]
+        assert c["selections_identical"] and c["alerts_identical_L10"] and c["fixed_point_alerts_identical"]
+        N["ta.clamp.dps"] = f(c["clamp_dps"], 0)
+        N["ta.clamp.nover"] = i(c["axis_samples_over_clamp"])
+        N["ta.clamp.nrec"] = c["recordings_with_samples_over_clamp"]
+        N["ta.clamp.maxgyro"] = f(c["max_abs_gyro_dps"], 1)
+        N["ta.clamp.maxdpsi"] = f(c["max_abs_psi_change_deg"], 3)
+        _short_outcome(N, "ta.clamp.L10", c["turn_angle_L10"])
+        _short_outcome(N, "ta.clamp.fixed", c["fixed_point"])
+
 
 def write_hazard_table() -> None:
     """docs/hazards.csv as a LaTeX table for the supplement."""
@@ -985,6 +997,10 @@ def ta_embedded_numbers(N, te, tb) -> None:
     N["tae.flashratio"] = f((m["forest_core_code_bytes"] + m["forest_core_rodata_bytes"])
                             / (m["esp32_code_bytes_text"] + m["esp32_literal_bytes"] + m["esp32_rodata_bytes"]), 0)
     N["tae.ramratio"] = f(m["forest_sketch_buffers_bytes"] / m["state_bytes"], 0)
+    # A gyroscope-only net turn (||sum of w over T||) needs no accelerometer ring
+    # but must keep T seconds of three-axis rates instead of one vertical rate:
+    # its ring alone, in float32, by construction (not compiled).
+    N["tae.gyroonly.ring"] = _bytes(3 * d["turn_samples"] * 4)
     # Buffers the turn-angle build drops (collar.ino #if !CA_DETECTOR_TURN_ANGLE):
     # features, window and DFT scratch.  The sample ring and gate are in both builds.
     esp = load("firmware/test/esp32_build.json")["sketch_core_buffers_bytes"]
@@ -1099,6 +1115,9 @@ def repeats_numbers(N, rp) -> None:
     N["rpt.dsens.atleastpub"] = sum(r["primary_comparison"]["delta_episode_sensitivity"]["estimate"] >= pub_ds - 1e-12
                                     for r in runs)
     N["rpt.dsens.lowpos"] = sum(r["primary_comparison"]["delta_episode_sensitivity"]["low"] > 0 for r in runs)
+    # The plan's sensitivity condition (lower 95% bound above -0.10), seed by seed.
+    N["rpt.senscond.met"] = sum(r["primary_comparison"]["delta_episode_sensitivity"]["low"] > -0.10 for r in runs)
+    N["rpt.senscond.fail"] = sum(r["primary_comparison"]["delta_episode_sensitivity"]["low"] <= -0.10 for r in runs)
     df = pcs["delta_false_alarms_per_hour"]
     N["rpt.dfah.min"] = signed(df["estimate"]["min"], 1)
     N["rpt.dfah.med"] = signed(df["estimate"]["median"], 1)
