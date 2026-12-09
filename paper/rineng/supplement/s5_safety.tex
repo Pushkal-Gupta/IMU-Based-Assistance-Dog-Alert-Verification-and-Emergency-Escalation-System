@@ -1,7 +1,7 @@
-\section{Hazard analysis and estimated on-device cost}
+\section{Hazard analysis}
 \label{sec:s-hazards}
 
-Table~\ref{tab:hazards} lists the hazards of the alerting system as built, the control in place, and whether it is open. The formal model covers the relay--backend part of the chain only (Section~\ref{sec:s-formal}); the collar--relay link and the phone's operating system are outside it. Firmware changes made for this revision (collar-side retransmission only over a live link, a local audible alarm after 30\,s without acknowledgement, clamping the gyroscope to the training range, an accelerometer low-pass filter on MPU-6500-class parts, and rejection of bench test alerts by the relay) compile for the ESP32 but have not been tested on hardware.
+Table~\ref{tab:hazards} lists the hazards of the alerting system as built, the control in place, and whether it is open. The formal model covers the relay--backend part of the chain only (Section~\ref{sec:s-formal}); the collar--relay link and the phone's operating system are outside it. Several firmware controls (collar-side retransmission only over a live link, a local audible alarm after 30\,s without acknowledgement, clamping the gyroscope to the training range in the forest build, an accelerometer low-pass filter on MPU-6500-class parts, and rejection of bench test alerts by the relay) compile for the ESP32 but have not been tested on hardware. Two hazards of the turn-angle build are not listed in the table: the build has not been run on any board, so none of its controls is tested on hardware; and its threshold $\Theta$ was selected on Shimmer3 data clipped at $\pm$\R{sr.gyrofs}\,\textdegree{}/s, while the build reads the full $\pm$2000\,\textdegree{}/s range, so its operating point on an unclipped sensor is unverified (Section~\ref{sec:s-clamp}). The default build is the forest with its curated policy, the configuration exercised on the bench prototype; the main text does not recommend it for deployment, and switching the default awaits on-board testing of the turn-angle build.
 
 \begin{table}[H]
 \caption{Hazards of the alerting system (from \texttt{docs/hazards.csv}).\label{tab:hazards}}
@@ -14,5 +14,3 @@ Table~\ref{tab:hazards} lists the hazards of the alerting system as built, the c
 \bottomrule
 \end{tabularx}
 \end{table}
-
-\textbf{Estimated cost of the learned pipeline on the ESP32.} The per-window cost was not measured on the device. Estimated from the compiled code (loop trip counts from the C sources, instructions per iteration from the \texttt{-Os} disassembly, CPI 1.0--1.5, stated ranges for library calls and flash-cache refills), feature extraction and the forest walk take \R{cyc.mlo}--\R{cyc.mhi} million cycles per window, \R{cyc.mslo}--\R{cyc.mshi}\,ms at 240\,MHz, or \R{cyc.stridelo}--\R{cyc.stridehi}\% of the stride. Most of it is the discrete Fourier transform. The turn-angle detector's estimate, by the same method, is in Section~\ref{sec:s-ta-embedded}.
