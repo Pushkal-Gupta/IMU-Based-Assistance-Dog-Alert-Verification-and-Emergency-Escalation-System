@@ -47,6 +47,7 @@ extern "C" {
 #include "src/ca_ring.h"
 #include "src/ca_verify.h"
 #include "src/model.h"
+#include "src/ca_turn_angle.h"
 }
 
 /* ------------------------------------------------------------------------ */
@@ -64,6 +65,15 @@ extern "C" {
 #define ENABLE_SERIAL_TEST_ALERTS 0
 /* MicroSD is deferred. Do not initialise SPI while GPIO18/19 are used by the red LED and buzzer. */
 #define ENABLE_SD_LOGGING 0
+
+/* Detector.  0 (default): the forest pipeline -- the one every on-device figure
+ * in the paper refers to.  1: the turn-angle detector (src/ca_turn_angle.c,
+ * T = 3 s, Theta = 360 deg, through the same gate as a 1-of-1 vote).  The
+ * turn-angle path is parity-tested on the host (make -C firmware/test ta) and
+ * compiles for the ESP32, but has not been run on a board. */
+#ifndef CA_DETECTOR_TURN_ANGLE
+#define CA_DETECTOR_TURN_ANGLE 0
+#endif
 
 /* Identifies this collar, and therefore this dog, in every alert. */
 #define DOG_ID "stuart"
@@ -139,9 +149,25 @@ static const uint32_t ALERT_LOCAL_ALARM_REPEAT_MS = 10000u;
 
 static ca_ring g_ring;
 static ca_verify_gate g_gate;
+#if !CA_DETECTOR_TURN_ANGLE
 static ca_scratch g_scratch;                    /* ~6.7 kB; must not be on a stack */
 static ca_real g_features[CA_FEATURE_COUNT];
 static ca_real g_window[CA_WINDOW_SAMPLES * CA_N_CHANNELS];
+#endif
+
+#if CA_DETECTOR_TURN_ANGLE
+/* The turn-angle state is updated per sample, so it lives with the sampler on
+ * core 0 and only the sampler writes it (loop() reads only the constant
+ * Theta, through ca_ta_vote).  Each window end is handed to loop()
+ * on core 1 as (count, Psi, cycles spent over the stride) under a spinlock;
+ * loop() polls every ~5 ms against a 1.3 s stride, so a hand-off is never
+ * overwritten before it is read in practice (a skipped one is counted). */
+static ca_turn_angle g_ta;
+static portMUX_TYPE g_ta_mux = portMUX_INITIALIZER_UNLOCKED;
+static volatile uint32_t g_ta_windows = 0u;
+static volatile float g_ta_psi = 0.0f;
+static volatile uint32_t g_ta_stride_cycles = 0u;
+#endif
 
 static BLEServer *g_server = nullptr;
 static BLECharacteristic *g_alert_characteristic = nullptr;
@@ -680,6 +706,23 @@ static void sampling_task(void *parameter)
 
         if (mpu_read_sample(sample)) {
             ca_ring_push(&g_ring, sample);
+#if CA_DETECTOR_TURN_ANGLE
+            {
+                static uint32_t stride_cycles = 0u;
+                ca_real psi;
+                const uint32_t c0 = ESP.getCycleCount();
+                const bool window_end = ca_ta_push(&g_ta, sample, &psi);
+                stride_cycles += ESP.getCycleCount() - c0;
+                if (window_end) {
+                    portENTER_CRITICAL(&g_ta_mux);
+                    g_ta_psi = psi;
+                    g_ta_stride_cycles = stride_cycles;
+                    g_ta_windows = g_ta_windows + 1u;
+                    portEXIT_CRITICAL(&g_ta_mux);
+                    stride_cycles = 0u;
+                }
+            }
+#endif
             const uint32_t t_us = micros();
             if (g_perf_samples == 0u) {
                 g_perf_first_sample_us = t_us;
@@ -729,7 +772,22 @@ void setup()
     digitalWrite(PIN_LED_ALERT, LOW);
 
     ca_ring_init(&g_ring);
+#if CA_DETECTOR_TURN_ANGLE
+    /* Must precede the sampler task, which owns g_ta from then on. */
+    if (!ca_ta_init(&g_ta, CA_SAMPLE_RATE_HZ, CA_TA_TURN_S, CA_TA_THETA_DEG, CA_TA_GRAVITY_SPAN_S,
+                    CA_WINDOW_SAMPLES, CA_STRIDE_SAMPLES)) {
+        Serial.println("turn-angle init failed (ring capacity)");
+        for (;;) {
+            digitalWrite(PIN_LED_ALERT, !digitalRead(PIN_LED_ALERT));
+            delay(100);
+        }
+    }
+    ca_verify_init_with(&g_gate, 1, 1, 0.5f, CA_REFRACTORY_MS);
+    Serial.printf("detector: turn angle, T=%.1f s, Theta=%.0f deg (1-of-1 gate)\n",
+                  (double)CA_TA_TURN_S, (double)CA_TA_THETA_DEG);
+#else
     ca_verify_init(&g_gate);
+#endif
 
     if (!mpu_begin()) {
         /* Without an IMU there is nothing to detect.  Blink the alert LED
@@ -778,6 +836,36 @@ void loop()
         (uint32_t)(1000.0f * CA_STRIDE_SAMPLES / CA_SAMPLE_RATE_HZ);
 
     uint32_t now = millis();
+#if CA_DETECTOR_TURN_ANGLE
+    (void)last_classification_ms;
+    (void)stride_ms;
+    static uint32_t ta_seen = 0u;
+    uint32_t ta_windows, ta_cycles;
+    float ta_psi;
+    portENTER_CRITICAL(&g_ta_mux);
+    ta_windows = g_ta_windows;
+    ta_psi = g_ta_psi;
+    ta_cycles = g_ta_stride_cycles;
+    portEXIT_CRITICAL(&g_ta_mux);
+    if (!g_threshold_test_mode && ta_windows != ta_seen) {
+        if (ta_windows - ta_seen > 1u) {
+            Serial.printf("turn-angle: %lu window(s) not voted\n",
+                          (unsigned long)(ta_windows - ta_seen - 1u));
+        }
+        ta_seen = ta_windows;
+        /* PERF's window_us is, here, the sampler's ca_ta_push time over one stride. */
+        const uint32_t dt_us = ta_cycles / getCpuFrequencyMhz();
+        ++g_perf_windows;
+        g_perf_us_sum += dt_us;
+        g_perf_us_sq_sum += (uint64_t)dt_us * dt_us;
+        if (dt_us > g_perf_us_max) g_perf_us_max = dt_us;
+        if (dt_us < g_perf_us_min) g_perf_us_min = dt_us;
+        ca_alert alert;
+        if (ca_verify_push(&g_gate, ca_ta_vote(&g_ta, ta_psi), now, &alert)) {
+            raise_alert(alert);
+        }
+    }
+#else
     if (!g_threshold_test_mode && (now - last_classification_ms) >= stride_ms && ca_ring_ready(&g_ring)) {
         last_classification_ms = now;
 
@@ -803,6 +891,7 @@ void loop()
         }
         /* A torn window is simply skipped -- the next stride brings another. */
     }
+#endif
 
     /* Threshold test mode consumes real IMU samples but deliberately bypasses
      * the ML classifier. Telemetry helps tune the provisional threshold. */
