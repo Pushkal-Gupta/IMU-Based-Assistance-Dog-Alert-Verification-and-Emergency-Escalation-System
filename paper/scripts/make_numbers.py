@@ -972,6 +972,7 @@ def ta_embedded_numbers(N, te, tb) -> None:
     lw = par["long_wear"]
     N["tae.wear.hours"] = f(lw["hours"], 0)
     N["tae.wear.samples"] = i(lw["samples"])
+    N["tae.wear.loops"] = f(lw["samples"] / par["n_samples"], 0)  # times the 78 recordings are replayed
     N["tae.wear.windows"] = i(lw["windows"])
     N["tae.wear.on.max"] = sci(lw["resync_on"]["max_abs_dpsi_deg"], 1)
     N["tae.wear.off.first"] = sci(lw["resync_off"]["first_hour_deg"], 1)
@@ -1068,6 +1069,10 @@ def end_to_end_numbers(N, ee) -> None:
                 N[f"e2e.{k}.{s}.p{t}cond"] = f(v["p_ack_within_given_detected"][t], 3)
                 N[f"e2e.{k}.{s}.p{t}"] = f(v["p_ack_within_unconditional"][t], 3)
                 N[f"e2e.{k}.{s}.p{t}CI"] = ci(v["p_ack_within_unconditional_ci_bootstrap"][t], 2)
+                # Two-decimal forms for prose that should not imply false precision.
+                N[f"e2e.{k}.{s}.p{t}cond2"] = f(v["p_ack_within_given_detected"][t], 2)
+                if t == "300":
+                    N[f"e2e.{k}.{s}.p{t}two"] = f(v["p_ack_within_unconditional"][t], 2)
             tt = v["time_to_first_ack_given_detected_s"]
             N[f"e2e.{k}.{s}.ackmed"] = f(tt["median"], 0)
             N[f"e2e.{k}.{s}.ackp95"] = f(tt["p95"], 0)
