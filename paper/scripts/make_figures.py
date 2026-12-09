@@ -483,6 +483,68 @@ def fig_streams():
     save(fig, "fig_streams")
 
 
+# --------------------------------------------------------------------------- #
+# end-to-end timing (ml/artifacts/end_to_end.json)
+# --------------------------------------------------------------------------- #
+def fig_latency():
+    """Detection latency from spin onset, and onset-to-acknowledgement."""
+    ee = load("ml/artifacts/end_to_end.json")
+    dets = (("turn_angle_L10", "turn angle", BLUE, "o"), ("forest_L10", "forest", ORANGE, "s"))
+    fig, (a1, a2) = plt.subplots(1, 2, figsize=(7.0, 2.8), gridspec_kw={"width_ratios": [1.1, 1]})
+    xmax = 12.0
+    for det, label, color, m in dets:
+        rows = ee["per_episode"][det]
+        n = len(rows)
+        lat = np.sort([r["latency_s"] for r in rows if r["latency_s"] is not None])
+        x = np.concatenate([[0.0], lat, [xmax]])
+        y = np.concatenate([[0.0], np.arange(1, lat.size + 1) / n, [lat.size / n]])
+        a1.step(x, y, where="post", color=color, lw=1.6, label=f"{label} ({lat.size}/{n} detected)")
+        med = float(np.median(lat))
+        a1.plot([med], [np.searchsorted(lat, med, side="right") / n], marker=m, color=color, ms=5,
+                markeredgecolor=WHITE, zorder=3)
+    sb = ee["spin_behaviour"]["spin_duration_s"]
+    a1.axvspan(sb["q25"], sb["q75"], color=GRID, alpha=0.45, lw=0, zorder=0)
+    a1.text((sb["q25"] + sb["q75"]) / 2, 0.98, "duration of\none spin\n(IQR)", ha="center", va="top",
+            fontsize=6.2, color=INK_SECONDARY)
+    a1.set_xlim(0, xmax)
+    a1.set_ylim(0, 1)
+    a1.set_xlabel("time from first spin onset (s)")
+    a1.set_ylabel("share of all episodes alerted")
+    a1.legend(loc="lower right", fontsize=6.6)
+    tidy(a1)
+    panel(a1, "a", "detection latency (markers: medians)")
+
+    ts = ("60", "180", "300")
+    groups = (("owner_awake", "owner awake"), ("owner_incapacitated", "owner incapacitated"))
+    xt, xl = [], []
+    for g, (sc, gl) in enumerate(groups):
+        for j, t in enumerate(ts):
+            x0 = g * 3.6 + j
+            xt.append(x0)
+            xl.append(f"{t} s")
+            for k, (det, label, color, m) in enumerate(dets):
+                v = ee["end_to_end"][det][sc]
+                xx = x0 + (k - 0.5) * 0.32
+                c = v["p_ack_within_unconditional_ci_bootstrap"][t]
+                a2.plot([xx, xx], [c["low"], c["high"]], color=color, lw=0.9, alpha=0.7)
+                a2.scatter([xx], [v["p_ack_within_unconditional"][t]], s=26, marker=m, color=color,
+                           edgecolors=WHITE, linewidths=0.7, zorder=3,
+                           label=f"{label}, all episodes" if (g, j) == (0, 0) else None)
+                a2.scatter([xx], [v["p_ack_within_given_detected"][t]], s=22, marker=m, facecolors=WHITE,
+                           edgecolors=color, linewidths=0.9, zorder=3,
+                           label=f"{label}, detected only" if (g, j) == (0, 0) else None)
+        a2.text(g * 3.6 + 1, 1.07, gl, ha="center", fontsize=7, color=INK_SECONDARY)
+    a2.set_xticks(xt, xl)
+    a2.set_ylim(-0.02, 1.12)
+    a2.set_xlabel("acknowledged within (from first spin onset)")
+    a2.set_ylabel("P(a human acknowledges)")
+    a2.legend(loc="lower left", fontsize=6.0, frameon=False)
+    tidy(a2)
+    panel(a2, "b")
+    fig.tight_layout()
+    save(fig, "fig_latency")
+
+
 def main() -> int:
     style()
     print("figures:")
@@ -495,6 +557,7 @@ def main() -> int:
     fig_burden()
     fig_turn()
     fig_streams()
+    fig_latency()
     (REPO / "paper" / "generated").mkdir(parents=True, exist_ok=True)
     (REPO / "paper" / "generated" / "timeline_source.tex").write_text(
         "\\newcommand{\\TimelineRecording}{\\texttt{" + sid.replace("_", "\\_") + "}}\n")
