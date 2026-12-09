@@ -24,6 +24,7 @@
 \makeatother
 \newcolumntype{C}{>{\centering\arraybackslash}X}
 
+\biboptions{sort&compress}
 \journal{Biomedical Signal Processing and Control}
 
 \begin{document}
@@ -32,10 +33,12 @@
 
 \title{Turn-angle detection of a trained assistance-dog alert from a collar IMU: continuous-recording evaluation against the false-alarm rate an escalation chain can tolerate}
 
-\author{Pushkal Gupta\corref{cor1}}
+\author[vit]{Pushkal Gupta}
 \ead{pushkal.gupta2023@vitstudent.ac.in}
+\author[vit]{Syamasudha Veeragandham\corref{cor1}}
+\ead{syamasudha.v@vit.ac.in}
 \cortext[cor1]{Corresponding author.}
-\affiliation{organization={School of Computer Science and Engineering, Vellore Institute of Technology},
+\affiliation[vit]{organization={School of Computer Science and Engineering, Vellore Institute of Technology},
             city={Vellore},
             postcode={632014},
             state={Tamil Nadu},
@@ -59,10 +62,10 @@ wearable inertial sensing \sep assistance dogs \sep event detection \sep continu
 \input{sections/conclusions}
 
 \section*{CRediT authorship contribution statement}
-\textbf{Pushkal Gupta:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization.
+\textbf{Pushkal Gupta:} Conceptualization, Methodology, Software, Validation, Formal analysis, Investigation, Data curation, Writing -- original draft, Writing -- review \& editing, Visualization. \textbf{Syamasudha Veeragandham:} Supervision, Writing -- review \& editing.
 
 \section*{Declaration of competing interest}
-The author declares no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
+The authors declare no known competing financial interests or personal relationships that could have appeared to influence the work reported in this paper.
 
 \section*{Funding}
 This research did not receive any specific grant from funding agencies in the public, commercial, or not-for-profit sectors.
@@ -73,11 +76,8 @@ This study is a secondary analysis of a publicly released dataset of collar-moun
 \section*{Data availability}
 The dataset analysed is available on figshare at \url{https://doi.org/10.6084/m9.figshare.30022441}~\cite{song2025figshare}. All code, the pre-specified analysis plan (repository tag \texttt{\R{ta.tag}}), every generated artifact, and the scripts that regenerate each number, table and figure in this paper from the dataset are available at \url{https://github.com/Pushkal-Gupta/IMU-Based-Assistance-Dog-Alert-Verification-and-Emergency-Escalation-System}.
 
-\section*{Declaration of generative AI and AI-assisted technologies in the manuscript preparation process}
-During the preparation of this work the author used Claude (Anthropic) to assist with implementing analysis software, checking bibliographic metadata, and drafting and revising the manuscript, and used several publicly available chatbots to obtain critical comments on drafts. After using these tools, the author reviewed and edited the content as needed, reproduced every reported number from the released code, and takes full responsibility for the content of the published article.
-
 \section*{Acknowledgements}
-The author thanks Brady et al.\ for releasing their annotated dataset.
+The authors thank Brady et al.\ for releasing their annotated dataset.
 
 \appendix
 \section*{Supplementary material}

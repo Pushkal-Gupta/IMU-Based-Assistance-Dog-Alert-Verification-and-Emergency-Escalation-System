@@ -34,7 +34,7 @@ The pre-specified analysis plan is `docs/12-analysis-plan.md`, tag `analysis-pla
 
 ### Should do
 
-- **Authorship.** Add your supervisor if they contributed, and update CRediT accordingly.
+- **Authorship.** Syamasudha Veeragandham is second and corresponding author; CRediT lists Supervision and Writing – review & editing. Confirm the roles with him.
 - **Zenodo DOI** for a tagged release matching the manuscript. Add it to Data availability.
 - **Suggested reviewers.** Name them yourself; do not suggest the source study's authors. Useful profiles:
   - wearable seizure-detection validation;
