@@ -33,6 +33,11 @@ def main() -> int:
     numbers = json.loads((PAPER / "generated" / "numbers.json").read_text())
     sources = [PAPER / "main.tex", PAPER / "supplement.tex", *sorted((PAPER / "sections").glob("*.tex")),
                *sorted((PAPER / "supplement").glob("*.tex"))]
+    rineng = PAPER / "rineng"  # the Results in Engineering manuscript copy
+    if rineng.is_dir():
+        sources += [rineng / "main.tex", rineng / "supplement.tex",
+                    *sorted((rineng / "sections").glob("*.tex")),
+                    *sorted((rineng / "supplement").glob("*.tex"))]
     missing, typed = [], []
     generated_values = {v for v in numbers.values() if re.fullmatch(r"\d+\.\d+", v)}
     for path in sources:

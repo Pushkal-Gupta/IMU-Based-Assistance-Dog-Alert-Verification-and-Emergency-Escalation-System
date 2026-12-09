@@ -1,0 +1,40 @@
+%  Supplementary material S1.  Build: `make paper`.  Every number is a \R{key}.
+\documentclass[11pt]{article}
+\usepackage[margin=2.2cm]{geometry}
+\usepackage{amsmath,amssymb,graphicx,booktabs,tabularx,xcolor,float,xurl,array}
+\usepackage[hidelinks]{hyperref}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,calc}
+\usepackage[numbers,sort&compress]{natbib}
+\input{generated/numbers.tex}
+\input{generated/timeline_source.tex}
+\makeatletter
+\newcommand{\inputtable}[1]{\@@input #1 }
+\makeatother
+\newcolumntype{C}{>{\centering\arraybackslash}X}
+% Layout helpers used by the wide tables below.
+\newenvironment{adjustwidth}[2]{\begin{list}{}{\leftmargin=0pt\rightmargin=0pt}\item[]}{\end{list}}
+\newlength{\extralength}\setlength{\extralength}{0pt}
+\newlength{\fulllength}\setlength{\fulllength}{\textwidth}
+\renewcommand{\thesection}{S\arabic{section}}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\theequation}{S\arabic{equation}}
+\title{Supplementary material S1 for ``Turn-angle detection of a trained assistance-dog alert from a collar IMU''}
+\author{Pushkal Gupta and Syamasudha Veeragandham}
+\date{}
+\begin{document}
+\maketitle
+\noindent Section, table and figure numbers prefixed with S refer to this document; others refer to the main text. Tables S1--S3 of per-recording and per-configuration results are provided as CSV files.
+
+\input{supplement/s6_turnangle}
+\input{supplement/s1_reproduction}
+\input{supplement/s2_formal}
+\input{supplement/s3_simulation}
+\input{supplement/s4_embedded}
+\input{supplement/s5_safety}
+\input{supplement/s7_arrive}
+
+\bibliographystyle{unsrtnat}
+\bibliography{references}
+\end{document}
