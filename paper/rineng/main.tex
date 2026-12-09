@@ -31,7 +31,7 @@
 
 \begin{frontmatter}
 
-\title{A verified collar-to-caregiver alert pipeline for assistance dogs: an embedded turn-angle detector, continuous-recording evaluation and a model-checked escalation ladder}
+\title{A collar-to-caregiver alert pipeline for assistance dogs: an embedded turn-angle detector, full-recording evaluation and a model-checked escalation ladder}
 
 \author[vit]{Pushkal Gupta}
 \ead{pushkal.gupta2023@vitstudent.ac.in}
@@ -49,7 +49,7 @@
 \end{abstract}
 
 \begin{keyword}
-wearable inertial sensing \sep assistance dogs \sep embedded event detection \sep continuous-recording evaluation \sep false-alarm rate \sep model checking \sep TLA$^{+}$ \sep alert escalation
+wearable inertial sensing \sep assistance dogs \sep embedded event detection \sep full-recording evaluation \sep false-alarm rate \sep model checking \sep TLA$^{+}$ \sep alert escalation
 \end{keyword}
 
 \end{frontmatter}
@@ -74,14 +74,14 @@ This research did not receive any specific grant from funding agencies in the pu
 This study is a secondary analysis of a publicly released dataset of collar-mounted IMU recordings from six assistance dogs~\cite{song2025figshare}. No animals or human participants were involved in the work reported here, and every human-behaviour parameter in the simulation describes a hypothetical person. In the source study the animal protocol was approved by the Dublin City University Research Ethics Committee (protocol 065), and research involving human participants by the Beaumont Hospital Research Ethics Committee (25/16) and the Dublin City University Research Ethics Committee (DCUREC/2025/065), with written informed consent~\cite{brady2025collar}. Reporting follows the applicable items of the ARRIVE 2.0 guidelines~\cite{perciedusert2020arrive} (Supplementary Section S7).
 
 \section*{Data availability}
-The dataset analysed is available on figshare at \url{https://doi.org/10.6084/m9.figshare.30022441}~\cite{song2025figshare}. All code, the pre-specified analysis plan (repository tag \texttt{\R{ta.tag}}), every generated artifact, and the scripts that regenerate each number, table and figure in this paper from the dataset are available at \url{https://github.com/Pushkal-Gupta/IMU-Based-Assistance-Dog-Alert-Verification-and-Emergency-Escalation-System}.
+The dataset analysed is available on figshare at \url{https://doi.org/10.6084/m9.figshare.30022441}~\cite{song2025figshare}. All code, the analysis plan (repository tag \texttt{\R{ta.tag}}), every generated artifact, and the scripts that regenerate each number, table and figure in this paper from the dataset are available at \url{https://github.com/Pushkal-Gupta/IMU-Based-Assistance-Dog-Alert-Verification-and-Emergency-Escalation-System}.
 
 \section*{Acknowledgements}
 The authors thank Brady et al.\ for releasing their annotated dataset.
 
 \appendix
 \section*{Supplementary material}
-Supplementary material (file S1) contains: additional turn-angle results and the per-seed repeatability runs; the reproduction of the source pipeline with paired tests, ablations and shift protocols; the formal model of the escalation protocol, its TLC results and counterexamples, and the conformance tests; the simulation scenarios, fault injection and sensitivity analysis; the embedded implementation of both detectors, their host verification and estimated cost, and the sensor-transfer simulation; the hazard analysis; the ARRIVE checklist; and per-recording outcomes.
+Supplementary material (file S1) contains: additional turn-angle results, the per-seed repeatability runs and the gyroscope-clamp analysis; the reproduction of the source pipeline with paired tests, ablations and shift protocols; the formal model of the escalation protocol, its TLC results and counterexamples, and the conformance tests; the simulation scenarios, fault injection and sensitivity analysis; the embedded implementation of both detectors, their host verification and estimated cost, and the sensor-transfer simulation; the hazard analysis; the ARRIVE checklist; and per-recording outcomes.
 
 \bibliographystyle{elsarticle-num}
 \bibliography{references}

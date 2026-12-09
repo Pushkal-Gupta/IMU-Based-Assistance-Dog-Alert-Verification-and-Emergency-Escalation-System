@@ -20,10 +20,10 @@ LIMIT = 85
 
 HIGHLIGHTS = (
     "Collar-to-caregiver alert pipeline for assistance dogs, from IMU to acknowledged page",
-    "Turn-angle detector with no learned weights; C port gives identical alerts to Python",
-    "Comparable to a random forest on continuous data; verdict held over {rpt.nforest} forest seeds",
+    "Net-turn detector with no learned weights; C core matches Python alerts on same input",
+    "On full recordings, not distinguishable from a random forest at this sample size",
     "TLA+ model checking found two escalation-watchdog design flaws, both now fixed",
-    "Weekly-page target ~{req.maxfah} FA/h needs {req.hours}+ h of alarm-free wear to demonstrate",
+    "Weekly-page scenario target ~{req.maxfah} FA/h needs {req.hours}+ h of alarm-free wear",
 )
 
 
