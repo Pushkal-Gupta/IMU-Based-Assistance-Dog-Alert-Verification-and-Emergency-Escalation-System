@@ -1,0 +1,1528 @@
+{
+ "label": "post hoc repeatability analysis",
+ "note": "Added after the pre-specified analysis; turn_angle.json and its primary result are unchanged. Every seed run is reported; none is selected or dropped. Seeds were fixed before running.",
+ "design": {
+  "label": "post hoc repeatability analysis",
+  "forest_model": "random_forest_embedded",
+  "forest_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9
+  ],
+  "published_forest_seed": 42,
+  "bootstrap_seeds": [
+   0,
+   1,
+   2,
+   3,
+   4,
+   5,
+   6,
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16,
+   17,
+   18,
+   19
+  ],
+  "primary_bootstrap_seed": 0,
+  "n_boot": 2000,
+  "limits_fah": [
+   20.0,
+   10.0,
+   5.0
+  ],
+  "primary_limit_fah": 10.0,
+  "what_varies": "forest block: RandomForestClassifier random_state for every pair and outer model of the nested stream selection (TA and bootstrap seed fixed); bootstrap block: cluster-bootstrap seed only (forest seed 42, TA fixed)",
+  "decision_rule": "fewer if FA/h-difference CI < 0 and sensitivity-difference lower bound > -0.10; worse_on_both if both point estimates favour the forest; else comparable"
+ },
+ "reproduction_check": {
+  "label": "post hoc repeatability analysis",
+  "forest_seed": 42,
+  "fronts_match_turn_angle_json": true,
+  "primary_match_turn_angle_json": true,
+  "seeded_helper_equals_plan_function": true,
+  "run": {
+   "forest_seed": 42,
+   "fronts": {
+    "20.0": {
+     "episodes_detected": 61,
+     "n_episodes": 78,
+     "episode_sensitivity": 0.782051282051282,
+     "false_alarms": 11,
+     "false_alarms_per_hour": 20.039986668474732,
+     "exposure_hours": 0.5489025607638901,
+     "selections": {
+      "0.7/1/1": 17,
+      "0.75/1/1": 13,
+      "0.65/1/1": 2,
+      "0.6/1/1": 1
+     }
+    },
+    "10.0": {
+     "episodes_detected": 45,
+     "n_episodes": 78,
+     "episode_sensitivity": 0.5769230769230769,
+     "false_alarms": 5,
+     "false_alarms_per_hour": 9.109084849306697,
+     "exposure_hours": 0.5489025607638901,
+     "selections": {
+      "0.8/1/1": 17,
+      "0.75/2/3": 4,
+      "0.75/2/4": 3,
+      "0.6/3/4": 2,
+      "0.75/1/1": 1,
+      "0.7/2/3": 1,
+      "0.5/3/4": 1,
+      "0.6/3/3": 1,
+      "0.55/3/5": 1,
+      "0.7/2/4": 1,
+      "0.8/2/3": 1
+     }
+    },
+    "5.0": {
+     "episodes_detected": 26,
+     "n_episodes": 78,
+     "episode_sensitivity": 0.3333333333333333,
+     "false_alarms": 3,
+     "false_alarms_per_hour": 5.4654509095840185,
+     "exposure_hours": 0.5489025607638901,
+     "selections": {
+      "0.8/2/2": 9,
+      "0.8/2/3": 6,
+      "0.8/3/5": 5,
+      "0.8/3/3": 4,
+      "0.75/2/3": 3,
+      "0.75/3/3": 2,
+      "0.75/2/2": 1,
+      "0.75/3/5": 1,
+      "0.8/2/4": 1,
+      "0.7/3/3": 1
+     }
+    }
+   },
+   "primary_comparison": {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.159804842300113,
+     "high": 17.651073473373945,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.03614457831325301,
+     "high": 0.2609103260869563,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable"
+   },
+   "seconds": 51.6
+  }
+ },
+ "turn_angle_fronts": {
+  "label": "post hoc repeatability analysis",
+  "note": "deterministic; identical in every run",
+  "fronts": {
+   "20.0": {
+    "episodes_detected": 56,
+    "n_episodes": 78,
+    "false_alarms": 9,
+    "false_alarms_per_hour": 16.396352728752056
+   },
+   "10.0": {
+    "episodes_detected": 54,
+    "n_episodes": 78,
+    "false_alarms": 7,
+    "false_alarms_per_hour": 12.752718789029377
+   },
+   "5.0": {
+    "episodes_detected": 52,
+    "n_episodes": 78,
+    "false_alarms": 1,
+    "false_alarms_per_hour": 1.8218169698613393
+   }
+  }
+ },
+ "forest_seed_repeats": {
+  "label": "post hoc repeatability analysis",
+  "runs": [
+   {
+    "forest_seed": 0,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 61,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.782051282051282,
+      "false_alarms": 9,
+      "false_alarms_per_hour": 16.396352728752056,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.75/1/1": 15,
+       "0.7/1/1": 13,
+       "0.65/2/4": 2,
+       "0.65/1/1": 1,
+       "0.35/3/4": 1,
+       "0.8/1/1": 1
+      }
+     },
+     "10.0": {
+      "episodes_detected": 51,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.6538461538461539,
+      "false_alarms": 7,
+      "false_alarms_per_hour": 12.752718789029377,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 17,
+       "0.75/2/4": 6,
+       "0.75/2/2": 2,
+       "0.7/2/4": 2,
+       "0.75/1/1": 1,
+       "0.75/2/3": 1,
+       "0.5/3/4": 1,
+       "0.55/3/5": 1,
+       "0.8/2/3": 1,
+       "0.65/2/3": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 26,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.3333333333333333,
+      "false_alarms": 3,
+      "false_alarms_per_hour": 5.4654509095840185,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/2/3": 9,
+       "0.8/2/4": 5,
+       "0.8/3/5": 5,
+       "0.8/2/2": 3,
+       "0.8/3/3": 2,
+       "0.7/3/4": 1,
+       "0.75/3/3": 1,
+       "0.7/2/4": 1,
+       "0.75/3/5": 1,
+       "0.7/3/5": 1,
+       "0.75/2/4": 1,
+       "0.75/2/3": 1,
+       "0.8/1/1": 1,
+       "0.6/3/3": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": 0.0,
+      "low": -9.264447480063401,
+      "high": 9.633027057949167,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.038461538461538464,
+      "low": -0.09640645917001335,
+      "high": 0.16666666666666666,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 40.6
+   },
+   {
+    "forest_seed": 1,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 59,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.7564102564102564,
+      "false_alarms": 14,
+      "false_alarms_per_hour": 25.505437578058753,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.75/1/1": 17,
+       "0.7/1/1": 12,
+       "0.65/1/1": 3,
+       "0.8/1/1": 1
+      }
+     },
+     "10.0": {
+      "episodes_detected": 45,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.5769230769230769,
+      "false_alarms": 7,
+      "false_alarms_per_hour": 12.752718789029377,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 10,
+       "0.75/2/3": 4,
+       "0.8/2/4": 3,
+       "0.75/2/4": 3,
+       "0.7/2/2": 2,
+       "0.7/2/3": 2,
+       "0.65/3/3": 1,
+       "0.8/2/2": 1,
+       "0.65/2/3": 1,
+       "0.65/3/4": 1,
+       "0.5/3/3": 1,
+       "0.55/3/4": 1,
+       "0.75/2/2": 1,
+       "0.65/2/4": 1,
+       "0.6/3/4": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 16,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.20512820512820512,
+      "false_alarms": 2,
+      "false_alarms_per_hour": 3.6436339397226787,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/3/5": 6,
+       "0.8/2/2": 6,
+       "0.8/2/3": 5,
+       "0.8/3/3": 5,
+       "0.75/3/3": 3,
+       "0.7/3/4": 2,
+       "0.8/2/4": 2,
+       "0.75/2/2": 1,
+       "0.75/3/4": 1,
+       "0.75/3/5": 1,
+       "0.8/1/1": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": 0.0,
+      "low": -9.330744685445879,
+      "high": 10.066100892614259,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.11538461538461539,
+      "low": -0.03847402597402595,
+      "high": 0.24289036544850479,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 38.7
+   },
+   {
+    "forest_seed": 2,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 60,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.7692307692307693,
+      "false_alarms": 11,
+      "false_alarms_per_hour": 20.039986668474732,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.75/1/1": 21,
+       "0.7/1/1": 12
+      }
+     },
+     "10.0": {
+      "episodes_detected": 54,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.6923076923076923,
+      "false_alarms": 6,
+      "false_alarms_per_hour": 10.930901819168037,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 14,
+       "0.75/1/1": 6,
+       "0.75/2/2": 3,
+       "0.75/2/4": 3,
+       "0.75/2/3": 3,
+       "0.7/2/2": 1,
+       "0.55/3/3": 1,
+       "0.8/2/3": 1,
+       "0.65/2/4": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 25,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.32051282051282054,
+      "false_alarms": 4,
+      "false_alarms_per_hour": 7.287267879445357,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/2/3": 9,
+       "0.8/3/5": 7,
+       "0.8/2/4": 5,
+       "0.8/2/2": 4,
+       "0.75/2/4": 2,
+       "0.75/3/3": 2,
+       "0.75/2/2": 1,
+       "0.7/3/4": 1,
+       "0.7/3/3": 1,
+       "0.65/3/3": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": 1.821816969861343,
+      "low": -4.936236779622446,
+      "high": 8.955471227236352,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.0,
+      "low": -0.12162986156888596,
+      "high": 0.1160040045766587,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 46.5
+   },
+   {
+    "forest_seed": 3,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 60,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.7692307692307693,
+      "false_alarms": 9,
+      "false_alarms_per_hour": 16.396352728752056,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.75/1/1": 16,
+       "0.7/1/1": 12,
+       "0.65/1/1": 3,
+       "0.65/2/4": 1,
+       "0.8/1/1": 1
+      }
+     },
+     "10.0": {
+      "episodes_detected": 52,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.6666666666666666,
+      "false_alarms": 9,
+      "false_alarms_per_hour": 16.396352728752056,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 19,
+       "0.7/2/4": 4,
+       "0.75/2/4": 2,
+       "0.8/2/4": 2,
+       "0.75/1/1": 1,
+       "0.6/2/4": 1,
+       "0.75/2/3": 1,
+       "0.6/3/4": 1,
+       "0.7/2/2": 1,
+       "0.55/3/4": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 26,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.3333333333333333,
+      "false_alarms": 8,
+      "false_alarms_per_hour": 14.574535758890715,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/2/3": 7,
+       "0.8/2/2": 5,
+       "0.8/2/4": 4,
+       "0.8/3/5": 3,
+       "0.75/3/3": 3,
+       "0.75/2/2": 2,
+       "0.75/2/3": 2,
+       "0.65/3/4": 2,
+       "0.8/3/3": 2,
+       "0.75/3/4": 2,
+       "0.7/2/4": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": -3.643633939722686,
+      "low": -16.849203699444747,
+      "high": 9.525445054394693,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.02564102564102564,
+      "low": -0.07794771018455224,
+      "high": 0.125,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 50.2
+   },
+   {
+    "forest_seed": 4,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 59,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.7564102564102564,
+      "false_alarms": 12,
+      "false_alarms_per_hour": 21.861803638336074,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.7/1/1": 14,
+       "0.75/1/1": 13,
+       "0.65/1/1": 5,
+       "0.8/1/1": 1
+      }
+     },
+     "10.0": {
+      "episodes_detected": 47,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.6025641025641025,
+      "false_alarms": 5,
+      "false_alarms_per_hour": 9.109084849306697,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 15,
+       "0.7/2/4": 5,
+       "0.75/1/1": 4,
+       "0.75/2/3": 3,
+       "0.65/2/4": 2,
+       "0.75/2/4": 2,
+       "0.75/2/2": 1,
+       "0.8/2/4": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 31,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.3974358974358974,
+      "false_alarms": 6,
+      "false_alarms_per_hour": 10.930901819168037,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/2/3": 7,
+       "0.8/2/2": 5,
+       "0.8/2/4": 5,
+       "0.8/3/5": 4,
+       "0.75/3/5": 3,
+       "0.75/3/3": 3,
+       "0.8/1/1": 1,
+       "0.7/2/2": 1,
+       "0.75/2/4": 1,
+       "0.75/2/2": 1,
+       "0.75/2/3": 1,
+       "0.8/3/4": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": 3.643633939722686,
+      "low": -6.547298251715968,
+      "high": 16.526181244143125,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.08974358974358974,
+      "low": -0.03896103896103896,
+      "high": 0.20588235294117646,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 51.2
+   },
+   {
+    "forest_seed": 5,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 61,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.782051282051282,
+      "false_alarms": 8,
+      "false_alarms_per_hour": 14.574535758890715,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.75/1/1": 18,
+       "0.7/1/1": 9,
+       "0.65/1/1": 3,
+       "0.3/3/5": 1,
+       "0.55/2/4": 1,
+       "0.8/1/1": 1
+      }
+     },
+     "10.0": {
+      "episodes_detected": 49,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.6282051282051282,
+      "false_alarms": 8,
+      "false_alarms_per_hour": 14.574535758890715,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 16,
+       "0.75/1/1": 5,
+       "0.75/2/4": 2,
+       "0.7/2/3": 2,
+       "0.4/3/5": 1,
+       "0.7/2/4": 1,
+       "0.7/2/2": 1,
+       "0.5/3/3": 1,
+       "0.75/2/2": 1,
+       "0.75/2/3": 1,
+       "0.8/2/2": 1,
+       "0.6/3/4": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 27,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.34615384615384615,
+      "false_alarms": 5,
+      "false_alarms_per_hour": 9.109084849306697,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/2/3": 11,
+       "0.75/2/3": 3,
+       "0.8/3/3": 3,
+       "0.8/3/5": 3,
+       "0.8/2/4": 2,
+       "0.75/3/3": 2,
+       "0.7/3/4": 1,
+       "0.7/2/4": 1,
+       "0.7/3/5": 1,
+       "0.65/3/3": 1,
+       "0.8/2/2": 1,
+       "0.7/3/3": 1,
+       "0.75/3/4": 1,
+       "0.75/3/5": 1,
+       "0.8/1/1": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": -1.821816969861343,
+      "low": -14.011711016586215,
+      "high": 9.384874314326952,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.0641025641025641,
+      "low": -0.03450304259634885,
+      "high": 0.15584415584415584,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 47.1
+   },
+   {
+    "forest_seed": 6,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 60,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.7692307692307693,
+      "false_alarms": 12,
+      "false_alarms_per_hour": 21.861803638336074,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.7/1/1": 20,
+       "0.75/1/1": 12,
+       "0.65/1/1": 1
+      }
+     },
+     "10.0": {
+      "episodes_detected": 47,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.6025641025641025,
+      "false_alarms": 7,
+      "false_alarms_per_hour": 12.752718789029377,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 17,
+       "0.75/2/4": 7,
+       "0.75/2/2": 4,
+       "0.75/1/1": 2,
+       "0.65/2/4": 2,
+       "0.8/2/4": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 22,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.28205128205128205,
+      "false_alarms": 4,
+      "false_alarms_per_hour": 7.287267879445357,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/2/3": 9,
+       "0.8/2/4": 7,
+       "0.75/2/4": 3,
+       "0.8/2/2": 3,
+       "0.75/3/3": 2,
+       "0.8/3/3": 2,
+       "0.8/3/5": 2,
+       "0.7/3/3": 1,
+       "0.8/1/1": 1,
+       "0.75/3/4": 1,
+       "0.8/3/4": 1,
+       "0.75/3/5": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": 0.0,
+      "low": -9.573465710552247,
+      "high": 12.899709317444163,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.08974358974358974,
+      "low": -0.02667567567567566,
+      "high": 0.20834478021978017,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 42.9
+   },
+   {
+    "forest_seed": 7,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 62,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.7948717948717948,
+      "false_alarms": 8,
+      "false_alarms_per_hour": 14.574535758890715,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.75/1/1": 16,
+       "0.7/1/1": 14,
+       "0.65/1/1": 3
+      }
+     },
+     "10.0": {
+      "episodes_detected": 45,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.5769230769230769,
+      "false_alarms": 6,
+      "false_alarms_per_hour": 10.930901819168037,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 18,
+       "0.75/2/4": 5,
+       "0.75/2/3": 3,
+       "0.75/1/1": 2,
+       "0.6/2/2": 1,
+       "0.6/3/4": 1,
+       "0.65/2/4": 1,
+       "0.7/2/3": 1,
+       "0.8/2/2": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 22,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.28205128205128205,
+      "false_alarms": 3,
+      "false_alarms_per_hour": 5.4654509095840185,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/2/3": 9,
+       "0.8/2/2": 8,
+       "0.8/3/3": 5,
+       "0.8/2/4": 3,
+       "0.75/2/2": 2,
+       "0.8/3/5": 1,
+       "0.7/2/4": 1,
+       "0.65/3/3": 1,
+       "0.75/3/5": 1,
+       "0.75/3/3": 1,
+       "0.75/2/3": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": 1.821816969861343,
+      "low": -7.899299803820774,
+      "high": 14.070972072360858,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.11538461538461539,
+      "low": -0.024691358024691357,
+      "high": 0.2428667953667953,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 34.6
+   },
+   {
+    "forest_seed": 8,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 58,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.7435897435897436,
+      "false_alarms": 9,
+      "false_alarms_per_hour": 16.396352728752056,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.75/1/1": 16,
+       "0.7/1/1": 12,
+       "0.65/1/1": 2,
+       "0.8/1/1": 2,
+       "0.6/2/4": 1
+      }
+     },
+     "10.0": {
+      "episodes_detected": 47,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.6025641025641025,
+      "false_alarms": 4,
+      "false_alarms_per_hour": 7.287267879445357,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 16,
+       "0.55/3/3": 3,
+       "0.75/2/4": 3,
+       "0.75/2/3": 2,
+       "0.7/2/4": 2,
+       "0.65/2/4": 1,
+       "0.7/2/3": 1,
+       "0.75/2/2": 1,
+       "0.45/3/4": 1,
+       "0.8/2/4": 1,
+       "0.8/2/2": 1,
+       "0.8/2/3": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 23,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.2948717948717949,
+      "false_alarms": 6,
+      "false_alarms_per_hour": 10.930901819168037,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/2/3": 8,
+       "0.8/2/4": 6,
+       "0.8/3/5": 5,
+       "0.75/3/3": 4,
+       "0.75/3/5": 3,
+       "0.75/2/4": 1,
+       "0.8/2/2": 1,
+       "0.6/3/4": 1,
+       "0.75/2/2": 1,
+       "0.7/3/4": 1,
+       "0.75/3/4": 1,
+       "0.7/3/3": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": 5.465450909584029,
+      "low": -3.9396282307779256,
+      "high": 17.90972495474616,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.08974358974358974,
+      "low": -0.04112112472963225,
+      "high": 0.22225877192982435,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 47.4
+   },
+   {
+    "forest_seed": 9,
+    "fronts": {
+     "20.0": {
+      "episodes_detected": 60,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.7692307692307693,
+      "false_alarms": 10,
+      "false_alarms_per_hour": 18.218169698613394,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.75/1/1": 17,
+       "0.7/1/1": 15,
+       "0.65/1/1": 1
+      }
+     },
+     "10.0": {
+      "episodes_detected": 44,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.5641025641025641,
+      "false_alarms": 9,
+      "false_alarms_per_hour": 16.396352728752056,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/1/1": 16,
+       "0.7/2/4": 3,
+       "0.75/2/3": 2,
+       "0.75/2/2": 2,
+       "0.75/1/1": 2,
+       "0.8/2/4": 2,
+       "0.7/2/2": 1,
+       "0.55/3/4": 1,
+       "0.8/2/3": 1,
+       "0.6/3/3": 1,
+       "0.6/3/4": 1,
+       "0.75/2/4": 1
+      }
+     },
+     "5.0": {
+      "episodes_detected": 23,
+      "n_episodes": 78,
+      "episode_sensitivity": 0.2948717948717949,
+      "false_alarms": 4,
+      "false_alarms_per_hour": 7.287267879445357,
+      "exposure_hours": 0.5489025607638901,
+      "selections": {
+       "0.8/2/3": 6,
+       "0.8/2/4": 5,
+       "0.8/2/2": 4,
+       "0.8/3/5": 4,
+       "0.7/3/3": 2,
+       "0.75/2/3": 2,
+       "0.7/3/4": 2,
+       "0.75/2/2": 2,
+       "0.75/3/5": 2,
+       "0.8/3/3": 2,
+       "0.7/2/3": 1,
+       "0.75/3/4": 1
+      }
+     }
+    },
+    "primary_comparison": {
+     "delta_false_alarms_per_hour": {
+      "estimate": -3.643633939722686,
+      "low": -17.12571340767059,
+      "high": 9.522896555499827,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "delta_episode_sensitivity": {
+      "estimate": 0.1282051282051282,
+      "low": 0.03569352159468442,
+      "high": 0.21953909612625525,
+      "level": 0.95,
+      "method": "cluster percentile bootstrap"
+     },
+     "decision": "comparable"
+    },
+    "seconds": 46.5
+   }
+  ],
+  "summary": {
+   "fronts": {
+    "20.0": {
+     "episodes_detected": {
+      "min": 58.0,
+      "median": 60.0,
+      "max": 62.0,
+      "mean": 60.0,
+      "sd": 1.1547005383792515,
+      "n": 10
+     },
+     "false_alarms": {
+      "min": 8.0,
+      "median": 9.5,
+      "max": 14.0,
+      "mean": 10.2,
+      "sd": 1.9888578520235065,
+      "n": 10
+     },
+     "false_alarms_per_hour": {
+      "min": 14.574535758890715,
+      "median": 17.307261213682725,
+      "max": 25.505437578058753,
+      "mean": 18.582533092585663,
+      "sd": 3.6233349854583965,
+      "n": 10
+     }
+    },
+    "10.0": {
+     "episodes_detected": {
+      "min": 44.0,
+      "median": 47.0,
+      "max": 54.0,
+      "mean": 48.1,
+      "sd": 3.3149493041204847,
+      "n": 10
+     },
+     "false_alarms": {
+      "min": 4.0,
+      "median": 7.0,
+      "max": 9.0,
+      "mean": 6.8,
+      "sd": 1.6193277068654823,
+      "n": 10
+     },
+     "false_alarms_per_hour": {
+      "min": 7.287267879445357,
+      "median": 12.752718789029377,
+      "max": 16.396352728752056,
+      "mean": 12.388355395057108,
+      "sd": 2.950118696134185,
+      "n": 10
+     }
+    },
+    "5.0": {
+     "episodes_detected": {
+      "min": 16.0,
+      "median": 24.0,
+      "max": 31.0,
+      "mean": 24.1,
+      "sd": 3.956710193526379,
+      "n": 10
+     },
+     "false_alarms": {
+      "min": 2.0,
+      "median": 4.0,
+      "max": 8.0,
+      "mean": 4.5,
+      "sd": 1.7795130420052185,
+      "n": 10
+     },
+     "false_alarms_per_hour": {
+      "min": 3.6436339397226787,
+      "median": 7.287267879445357,
+      "max": 14.574535758890715,
+      "mean": 8.198176364376028,
+      "sd": 3.241947058014681,
+      "n": 10
+     }
+    }
+   },
+   "primary_comparison": {
+    "delta_false_alarms_per_hour": {
+     "estimate": {
+      "min": -3.643633939722686,
+      "median": 0.0,
+      "max": 5.465450909584029,
+      "mean": 0.3643633939722686,
+      "sd": 2.9501186961341905,
+      "n": 10
+     },
+     "low": {
+      "min": -17.12571340767059,
+      "median": -9.297596082754641,
+      "max": -3.9396282307779256,
+      "mean": -9.94777490657002,
+      "sd": 4.638350998376802,
+      "n": 10
+     },
+     "high": {
+      "min": 8.955471227236352,
+      "median": 9.849563975281713,
+      "max": 17.90972495474616,
+      "mean": 11.849440269071557,
+      "sd": 3.2997123388053695,
+      "n": 10
+     }
+    },
+    "delta_episode_sensitivity": {
+     "estimate": {
+      "min": 0.0,
+      "median": 0.08974358974358974,
+      "max": 0.1282051282051282,
+      "mean": 0.07564102564102564,
+      "sd": 0.04249935005282673,
+      "n": 10
+     },
+     "low": {
+      "min": -0.12162986156888596,
+      "median": -0.038717532467532456,
+      "max": 0.03569352159468442,
+      "mean": -0.04647167752901802,
+      "sd": 0.04351578052342617,
+      "n": 10
+     },
+     "high": {
+      "min": 0.1160040045766587,
+      "median": 0.2071135665804783,
+      "max": 0.24289036544850479,
+      "mean": 0.19052969891198177,
+      "sd": 0.04655095551713921,
+      "n": 10
+     }
+    },
+    "decisions": {
+     "fewer_false_alarms": 0,
+     "comparable": 10,
+     "worse_on_both": 0
+    }
+   }
+  }
+ },
+ "bootstrap_seed_repeats": {
+  "label": "post hoc repeatability analysis",
+  "forest_seed": 42,
+  "runs": [
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.159804842300113,
+     "high": 17.651073473373945,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.03614457831325301,
+     "high": 0.2609103260869563,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 0
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.162800090587579,
+     "high": 16.947955689805095,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.02702702702702703,
+     "high": 0.2597536025618216,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 1
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.122583016509793,
+     "high": 16.756969369187694,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.02633357041251775,
+     "high": 0.25,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 2
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.74730317945447,
+     "high": 17.533972771285004,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.0348939808481532,
+     "high": 0.2597402597402597,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 3
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.7608731975571095,
+     "high": 17.290920151620515,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.02631578947368421,
+     "high": 0.2619047619047619,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 4
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.865368901715111,
+     "high": 17.861701232393514,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.030303030303030304,
+     "high": 0.2567664092664092,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 5
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.7005866783578885,
+     "high": 17.15700162573735,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.03529411764705882,
+     "high": 0.2465753424657534,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 6
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.603408509270222,
+     "high": 17.48782504418819,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.034482758620689655,
+     "high": 0.2561053783614759,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 7
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.405183716346674,
+     "high": 18.11072448789305,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.027045795795795764,
+     "high": 0.2613920454545453,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 8
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.561719882571514,
+     "high": 17.47060091082017,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.0410958904109589,
+     "high": 0.25,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 9
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.648318065236717,
+     "high": 17.989575508904295,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.03572504302925988,
+     "high": 0.2592712842712842,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 10
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.966743755141508,
+     "high": 16.826760130907946,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.02899616368286443,
+     "high": 0.25333333333333335,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 11
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.5493963574285665,
+     "high": 17.593071826274183,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.029457720588235214,
+     "high": 0.253168776371308,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 12
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.244481631694223,
+     "high": 18.05363771606785,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.032985553772070596,
+     "high": 0.25333333333333335,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 13
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -7.89526354956575,
+     "high": 17.56534083848602,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.02818942641355375,
+     "high": 0.25,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 14
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.44916016648272,
+     "high": 17.290368239764092,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.02703628285820065,
+     "high": 0.2564189189189188,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 15
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.437142964147467,
+     "high": 18.890425472071072,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.036585365853658534,
+     "high": 0.2639093137254901,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 16
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.141374738965595,
+     "high": 18.04955924285677,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.02667567567567566,
+     "high": 0.25,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 17
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.473761038274072,
+     "high": 17.65207506107489,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.032323705926481504,
+     "high": 0.2625,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 18
+   },
+   {
+    "delta_false_alarms_per_hour": {
+     "estimate": 3.643633939722686,
+     "low": -8.318845203425337,
+     "high": 17.09836131410747,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "delta_episode_sensitivity": {
+     "estimate": 0.11538461538461539,
+     "low": -0.036585365853658534,
+     "high": 0.25,
+     "level": 0.95,
+     "method": "cluster percentile bootstrap"
+    },
+    "decision": "comparable",
+    "bootstrap_seed": 19
+   }
+  ],
+  "summary": {
+   "delta_false_alarms_per_hour": {
+    "estimate": {
+     "min": 3.643633939722686,
+     "median": 3.643633939722686,
+     "max": 3.643633939722686,
+     "mean": 3.643633939722686,
+     "sd": 0.0,
+     "n": 20
+    },
+    "low": {
+     "min": -8.473761038274072,
+     "median": -8.04466338582565,
+     "max": -7.5493963574285665,
+     "mean": -8.01070597425162,
+     "sd": 0.3199213074313687,
+     "n": 20
+    },
+    "high": {
+     "min": 16.756969369187694,
+     "median": 17.54965680488551,
+     "max": 18.890425472071072,
+     "mean": 17.563896005340954,
+     "sd": 0.5099754729144301,
+     "n": 20
+    }
+   },
+   "delta_episode_sensitivity": {
+    "estimate": {
+     "min": 0.11538461538461539,
+     "median": 0.11538461538461539,
+     "max": 0.11538461538461539,
+     "mean": 0.11538461538461539,
+     "sd": 0.0,
+     "n": 20
+    },
+    "low": {
+     "min": -0.0410958904109589,
+     "median": -0.03131336811475591,
+     "max": -0.02631578947368421,
+     "mean": -0.031674842125291376,
+     "sd": 0.004470714164770072,
+     "n": 20
+    },
+    "high": {
+     "min": 0.2465753424657534,
+     "median": 0.25626214864019736,
+     "max": 0.2639093137254901,
+     "mean": 0.25575415428978254,
+     "sd": 0.005242873292078228,
+     "n": 20
+    }
+   },
+   "decisions": {
+    "fewer_false_alarms": 0,
+    "comparable": 20,
+    "worse_on_both": 0
+   }
+  }
+ },
+ "runtime_seconds": 499.0
+}
